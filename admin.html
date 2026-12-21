@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Product Manager - Shubh Shringar Creations</title>
+<style>
+:root{--brand:#7b3a3f;--brand-dark:#552528;--accent:#b8863b;--accent-soft:#f6ead3;--bg:#fdf8f4;--text:#2b2024;--muted:#7a6a70;--line:#eadfd6;--card:#fff;--green:#2e8b57;--red:#b3261e;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--brand-dark);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,#552528,#7b3a3f 60%,#a1702a);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top h1{color:#fff;font-size:20px;flex:1 1 auto}
+.top small{display:block;font:12px system-ui;opacity:.8;margin-top:1px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn:hover{background:var(--brand-dark)}
+.btn.gold{background:#e3b860;color:#3b2a0c}.btn.gold:hover{background:#f0c874}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{background:var(--red)}.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.banner{background:var(--accent-soft);border:1px solid #e7d3a6;border-radius:var(--r);padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner.ok{background:#e9f5ee;border-color:#bfe0cc}
+.help{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px}
+.help summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--brand-dark)}
+.help ol{margin:0;padding:0 18px 14px 36px;color:var(--muted)}.help li{margin:4px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tools input{flex:1 1 200px}
+.count{color:var(--muted);font-size:13px;margin:0 0 8px}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.item.out{opacity:.75}
+.th{width:64px;height:64px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:30px;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.meta{flex:1;min-width:0}
+.meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span{color:var(--muted);font-size:13px}
+.price s{color:var(--muted);margin-left:6px}
+.chip{display:inline-block;font-size:11px;border-radius:20px;padding:1px 8px;background:var(--accent-soft);color:#7a5514;margin-right:4px}
+.chip.r{background:#fbe4e2;color:var(--red)}
+.chip.n{background:#e1f0e8;color:#1f6b42}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(43,32,36,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:680px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.mb{padding:16px 18px;display:grid;gap:14px}
+.mf{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
+.mf .left{margin-right:auto}
+label.f{display:grid;gap:5px;font-weight:600;font-size:13px;color:var(--brand-dark)}
+label.f input,label.f select,label.f textarea,.kv input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;font-weight:400;color:var(--text)}
+label.f textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}.item{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+.hint{font-weight:400;color:var(--muted);font-size:12px}
+.err{color:var(--red);font-size:13px;font-weight:600;min-height:0}
+.sec{font-weight:700;color:var(--brand-dark);font-size:13px;margin-bottom:6px}
+.photos{display:flex;flex-wrap:wrap;gap:10px}
+.ph{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#f4ece6}
+.ph.main{border-color:var(--accent)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1}
+.ph .mk{position:absolute;left:0;right:0;bottom:0;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px;cursor:pointer}
+.ph.main .mk{background:var(--accent);color:#2b1d06}
+.add{width:92px;height:92px;border-radius:12px;border:2px dashed #cdb89a;background:#fffaf2;color:var(--brand);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:600;cursor:pointer}
+.checks{display:flex;gap:8px 18px;flex-wrap:wrap}
+.checks label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.kv{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+.kv button{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#2b2024;color:#fff;padding:10px 18px;border-radius:30px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<script src="store-data.js"></script>
+
+<div class="top">
+  <h1>Product Manager<small>Private page - only you use this. Customers never see it.</small></h1>
+  <button class="btn gold" id="addBtn">＋ Add product</button>
+  <button class="btn ghost" id="pubBtn">⬇ Download update package</button>
+</div>
+
+<div class="wrap">
+  <div id="banner"></div>
+
+  <details class="help" id="help">
+    <summary>How do my changes reach the store? (3 steps)</summary>
+    <ol>
+      <li>Add, edit or delete products here. Everything is saved on this device as a draft, and the store does not change yet.</li>
+      <li>Tap <b>Download update package</b>. You get one ZIP file. Unzip it.</li>
+      <li>Upload what is inside (the file <b>store-data.js</b> and the <b>images</b> folder) to the same place where your store's <b>index.html</b> is. Replace the old <b>store-data.js</b>. In a minute or two the store shows your changes.</li>
+    </ol>
+  </details>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search products...">
+    <select id="fcat"></select>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="list" id="list"></div>
+</div>
+
+<!-- product form -->
+<div class="ov" id="formOv">
+  <form class="modal" id="form" autocomplete="off" novalidate>
+    <div class="mh"><h2 id="ftitle">Add product</h2><button type="button" class="btn ghost sm" data-close>✕ Close</button></div>
+    <div class="mb">
+      <label class="f">Product name *<input id="fName" maxlength="90" placeholder="e.g. Pearl & Kundan Saree Brooch"></label>
+      <div class="row2">
+        <label class="f">Category *<select id="fCat"></select></label>
+        <label class="f">Badge <span class="hint">optional, shown on the photo</span><input id="fBadge" maxlength="16" placeholder="e.g. Bestseller, Gift"></label>
+      </div>
+      <div class="row2">
+        <label class="f">Selling price (₹) *<input id="fPrice" type="number" min="1" inputmode="numeric" placeholder="249"></label>
+        <label class="f">MRP (₹) <span class="hint" id="offHint">the crossed-out price</span><input id="fMrp" type="number" min="1" inputmode="numeric" placeholder="399"></label>
+      </div>
+      <label class="f">Description<textarea id="fDesc" placeholder="A few lines about the product"></textarea></label>
+
+      <div>
+        <div class="sec">Photos <span class="hint">- the first one is the main photo. Up to 6.</span></div>
+        <div class="photos" id="photos"></div>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" id="fBest"> Bestseller</label>
+        <label><input type="checkbox" id="fNew"> New arrival</label>
+        <label><input type="checkbox" id="fOut"> Out of stock</label>
+      </div>
+
+      <div>
+        <div class="sec">Collections</div>
+        <div class="checks" id="fColl"></div>
+      </div>
+
+      <div>
+        <div class="sec">Details <span class="hint">- like Material, Size, Includes (optional)</span></div>
+        <div id="specs"></div>
+        <button type="button" class="btn ghost sm" id="addSpec">＋ Add detail</button>
+      </div>
+
+      <div class="row3">
+        <label class="f">Emoji <span class="hint">if no photo</span><input id="fEm" maxlength="4"></label>
+        <label class="f">Tile colour <span class="hint">if no photo</span><input id="fColor" type="color" style="padding:3px;height:42px"></label>
+      </div>
+      <div class="err" id="ferr"></div>
+    </div>
+    <div class="mf">
+      <button type="button" class="btn danger left" id="delBtn" style="display:none">Delete</button>
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn">Save product</button>
+    </div>
+  </form>
+</div>
+
+<!-- confirm -->
+<div class="ov" id="confOv">
+  <div class="modal" style="max-width:420px">
+    <div class="mh"><h2 id="cTitle">Are you sure?</h2></div>
+    <div class="mb"><p id="cText" style="margin:0"></p></div>
+    <div class="mf"><button class="btn ghost" id="cNo">Cancel</button><button class="btn danger" id="cYes">Yes</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const clone=o=>JSON.parse(JSON.stringify(o));
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+let toastT;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400)};
+
+if(!window.STORE){
+  document.body.innerHTML='<div class="wrap"><h2>store-data.js not found</h2><p>Put admin.html in the same folder as index.html and store-data.js, then open it again.</p></div>';
+  return;
+}
+
+/* ---------- draft storage (IndexedDB, with in-memory fallback) ---------- */
+const LIVE=window.STORE, liveStable=stable(LIVE), liveHash=hash(liveStable);
+let D=clone(LIVE), idbOK=true;
+const idb={
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open("ssc-admin",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async del(k){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+};
+async function persist(){
+  if(!idbOK)return;
+  try{ if(stable(D)===liveStable) await idb.del("draft"); else await idb.set("draft",{base:liveHash,data:D}); }
+  catch(e){idbOK=false;toast("Could not save the draft on this device. Download the package before closing this page.")}
+}
+let note="";
+async function loadDraft(){
+  try{
+    const d=await idb.get("draft");
+    if(d&&d.base===liveHash){D=d.data;note="draft"}
+    else if(d){await idb.del("draft");note="fresh"}
+  }catch(e){idbOK=false}
+}
+
+/* ---------- changes vs live ---------- */
+function changes(){
+  const lm=new Map(LIVE.products.map(p=>[p.id,stable(p)])), dm=new Map(D.products.map(p=>[p.id,stable(p)]));
+  let add=0,edit=0,del=0;
+  dm.forEach((v,id)=>{if(!lm.has(id))add++;else if(lm.get(id)!==v)edit++});
+  lm.forEach((v,id)=>{if(!dm.has(id))del++});
+  return{add,edit,del,total:add+edit+del};
+}
+const catBy=s=>D.categories.find(c=>c.slug===s);
+const off=p=>p.mrp>0?Math.max(0,Math.round((1-p.price/p.mrp)*100)):0;
+
+/* ---------- list ---------- */
+function renderBanner(){
+  const c=changes(), b=$("#banner");
+  if(c.total){
+    const parts=[];if(c.add)parts.push(c.add+" added");if(c.edit)parts.push(c.edit+" changed");if(c.del)parts.push(c.del+" deleted");
+    b.innerHTML=`<div class="banner"><span><b>Not published yet:</b> ${parts.join(", ")}. The store still shows the old products.</span><span class="acts"><button class="btn sm" id="bPub">Download update package</button><button class="btn ghost sm" id="bDiscard">Discard changes</button></span></div>`;
+    $("#bPub").onclick=exportPkg;$("#bDiscard").onclick=()=>confirmBox("Discard all changes?","Your draft will be thrown away and the list goes back to what is live in the store.","Discard",()=>{D=clone(LIVE);persist();render();toast("Draft discarded")});
+  }else{
+    b.innerHTML=`<div class="banner ok"><span>${note==="fresh"?"The store was updated, so this page now shows the live products.":"No pending changes. This list is the same as your live store."}</span></div>`;
+  }
+  $("#pubBtn").disabled=!c.total;
+  $("#pubBtn").textContent=c.total?`⬇ Download update package (${c.total})`:"⬇ Download update package";
+}
+function fillCatFilter(){
+  const cur=$("#fcat").value;
+  $("#fcat").innerHTML='<option value="">All categories</option>'+D.categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join("");
+  $("#fcat").value=cur;
+}
+function thumb(p){return p.imgs&&p.imgs[0]?`<img src="${esc(p.imgs[0])}" alt="">`:esc(p.em||"🎁")}
+function render(){
+  renderBanner();
+  const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
+  const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
+  $("#count").textContent=`${rows.length} of ${D.products.length} products`;
+  $("#list").innerHTML=rows.length?rows.map(p=>{
+    const c=catBy(p.cat);
+    return `<div class="item ${p.out?"out":""}" data-id="${p.id}">
+      <div class="th" style="background:${esc(p.color||"#f3e6dc")}">${thumb(p)}</div>
+      <div class="meta"><b>${esc(p.name)}</b>
+        <span class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""} · ${esc(c?c.name:p.cat)}</span><br>
+        ${p.best?'<span class="chip">Bestseller</span>':""}${p.isNew?'<span class="chip n">New</span>':""}${p.out?'<span class="chip r">Out of stock</span>':""}${(p.imgs&&p.imgs.length)?`<span class="chip">${p.imgs.length} photo${p.imgs.length>1?"s":""}</span>`:'<span class="chip r">No photo</span>'}
+      </div>
+      <div class="acts"><button class="btn ghost sm" data-a="edit">Edit</button><button class="btn ghost sm" data-a="stock">${p.out?"Back in stock":"Mark sold out"}</button><button class="btn ghost sm" data-a="del" style="color:var(--red)">Delete</button></div>
+    </div>`}).join(""):'<div class="empty">No products found.</div>';
+}
+$("#list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const id=+b.closest(".item").dataset.id, p=D.products.find(x=>x.id===id);if(!p)return;
+  const a=b.dataset.a;
+  if(a==="edit")openForm(p);
+  if(a==="stock"){if(p.out)delete p.out;else p.out=true;persist();render();toast(p.out?"Marked sold out":"Back in stock")}
+  if(a==="del")askDelete(p);
+});
+$("#q").oninput=render;$("#fcat").onchange=render;
+
+/* ---------- confirm modal ---------- */
+let cbYes=null;
+function confirmBox(title,text,yesLabel,fn){$("#cTitle").textContent=title;$("#cText").textContent=text;$("#cYes").textContent=yesLabel;cbYes=fn;$("#confOv").classList.add("show")}
+$("#cNo").onclick=()=>$("#confOv").classList.remove("show");
+$("#cYes").onclick=()=>{$("#confOv").classList.remove("show");const f=cbYes;cbYes=null;f&&f()};
+function askDelete(p){
+  confirmBox("Delete this product?",`"${p.name}" will be removed from the store when you publish the update.`,"Delete",()=>{
+    D.products=D.products.filter(x=>x.id!==p.id);persist();closeForm();render();toast("Product deleted (not published yet)");
+  });
+}
+
+/* ---------- form ---------- */
+let editing=null, fPhotos=[];
+const MAXPH=6;
+function openForm(p){
+  editing=p||null;
+  $("#ftitle").textContent=p?"Edit product":"Add product";
+  $("#delBtn").style.display=p?"":"none";
+  $("#fCat").innerHTML=D.categories.map(c=>`<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join("");
+  $("#fColl").innerHTML=D.collections.map(c=>`<label><input type="checkbox" value="${esc(c.slug)}"> ${esc(c.icon||"")} ${esc(c.name)}</label>`).join("");
+  const v=p||{};
+  $("#fName").value=v.name||"";
+  $("#fCat").value=v.cat||D.categories[0].slug;
+  $("#fBadge").value=v.badge||"";
+  $("#fPrice").value=v.price||"";
+  $("#fMrp").value=v.mrp||"";
+  $("#fDesc").value=v.desc||"";
+  $("#fBest").checked=!!v.best;$("#fNew").checked=!!v.isNew;$("#fOut").checked=!!v.out;
+  [...$("#fColl").querySelectorAll("input")].forEach(i=>i.checked=(v.coll||[]).includes(i.value));
+  fPhotos=(v.imgs||[]).slice();
+  $("#specs").innerHTML="";
+  const sp=Object.entries(v.specs||{});(sp.length?sp:[["",""]]).forEach(([k,x])=>addSpecRow(k,x));
+  const c=catBy($("#fCat").value);
+  $("#fEm").value=v.em||(c&&c.icon)||"🎁";
+  $("#fColor").value=v.color&&/^#[0-9a-f]{6}$/i.test(v.color)?v.color:(c&&c.color)||"#f3dfe3";
+  $("#ferr").textContent="";
+  renderPhotos();updateOff();
+  $("#formOv").classList.add("show");
+  $("#formOv").scrollTop=0;
+}
+function closeForm(){$("#formOv").classList.remove("show");editing=null}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeForm);
+$("#addBtn").onclick=()=>openForm(null);
+$("#delBtn").onclick=()=>editing&&askDelete(editing);
+$("#fCat").onchange=()=>{ // new product: follow category look
+  if(editing)return;const c=catBy($("#fCat").value);if(c){$("#fEm").value=c.icon||$("#fEm").value;if(/^#[0-9a-f]{6}$/i.test(c.color))$("#fColor").value=c.color}
+};
+function updateOff(){
+  const p=+$("#fPrice").value,m=+$("#fMrp").value;
+  $("#offHint").textContent=(p>0&&m>p)?`customer sees ${Math.round((1-p/m)*100)}% off`:"the crossed-out price";
+}
+$("#fPrice").oninput=$("#fMrp").oninput=updateOff;
+function addSpecRow(k="",v=""){
+  const d=document.createElement("div");d.className="kv";
+  d.innerHTML=`<input placeholder="e.g. Material" value="${esc(k)}"><input placeholder="e.g. Brass, pearls" value="${esc(v)}"><button type="button" title="Remove">✕</button>`;
+  d.querySelector("button").onclick=()=>d.remove();
+  $("#specs").appendChild(d);
+}
+$("#addSpec").onclick=()=>addSpecRow();
+
+function renderPhotos(){
+  $("#photos").innerHTML=fPhotos.map((s,i)=>`<div class="ph ${i===0?"main":""}"><img src="${esc(s)}" alt=""><button type="button" class="x" data-x="${i}" title="Remove">✕</button><button type="button" class="mk" data-m="${i}">${i===0?"★ Main":"Make main"}</button></div>`).join("")
+   +(fPhotos.length<MAXPH?'<button type="button" class="add" id="addPh">＋<br>Add photo</button>':"");
+  const a=$("#addPh");if(a)a.onclick=()=>$("#file").click();
+}
+$("#photos").addEventListener("click",e=>{
+  const x=e.target.closest("[data-x]"),m=e.target.closest("[data-m]");
+  if(x){fPhotos.splice(+x.dataset.x,1);renderPhotos()}
+  if(m){const i=+m.dataset.m;if(i>0){fPhotos.unshift(fPhotos.splice(i,1)[0]);renderPhotos()}}
+});
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const MAX=1100,r=Math.min(1,MAX/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r);
+      const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("bad image"))};
+    img.src=url;
+  });
+}
+$("#file").onchange=async e=>{
+  const files=[...e.target.files];e.target.value="";
+  let bad=0;
+  for(const f of files){
+    if(fPhotos.length>=MAXPH){toast("Maximum "+MAXPH+" photos per product");break}
+    try{fPhotos.push(await shrink(f))}catch(err){bad++}
+  }
+  if(bad)toast(bad+" file(s) could not be read as photos");
+  renderPhotos();
+};
+
+$("#form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#fName").value.trim(), price=Math.round(+$("#fPrice").value), mrpIn=Math.round(+$("#fMrp").value);
+  const err=m=>{$("#ferr").textContent=m};
+  if(!name)return err("Please enter the product name.");
+  if(!(price>0))return err("Please enter the selling price.");
+  if(mrpIn&&mrpIn<price)return err("MRP cannot be less than the selling price.");
+  const o=editing?clone(editing):{};
+  ["best","isNew","out","badge","coll","imgs","specs"].forEach(k=>delete o[k]);
+  o.id=editing?editing.id:D.nextId++;
+  o.name=name;o.cat=$("#fCat").value;o.price=price;o.mrp=mrpIn||price;
+  o.em=$("#fEm").value.trim()||"🎁";o.color=$("#fColor").value;
+  if($("#fBest").checked)o.best=true;
+  if($("#fNew").checked)o.isNew=true;
+  if($("#fOut").checked)o.out=true;
+  const badge=$("#fBadge").value.trim();if(badge)o.badge=badge;
+  const coll=[...$("#fColl").querySelectorAll("input:checked")].map(i=>i.value);if(coll.length)o.coll=coll;
+  if(fPhotos.length)o.imgs=fPhotos.slice();
+  o.desc=$("#fDesc").value.trim();
+  const specs={};$("#specs").querySelectorAll(".kv").forEach(r=>{const [k,v]=r.querySelectorAll("input");if(k.value.trim()&&v.value.trim())specs[k.value.trim()]=v.value.trim()});
+  if(Object.keys(specs).length)o.specs=specs;
+  const wasEdit=!!editing;
+  if(wasEdit){D.products[D.products.findIndex(p=>p.id===editing.id)]=o}else D.products.push(o);
+  persist();closeForm();render();toast(wasEdit?"Changes saved (not published yet)":"Product added (not published yet)");
+});
+
+/* ---------- export ---------- */
+function fmt(d){
+  const L=a=>a.map(o=>"  "+JSON.stringify(o)).join(",\n");
+  return `/* Shubh Shringar Creations - store data.
+   This file is written by admin.html ("Download update package"). You can also edit it by hand.
+   Upload it next to index.html to publish product changes. */
+window.STORE = {
+  nextId: ${d.nextId},
+  categories: [
+${L(d.categories)}
+  ],
+  collections: [
+${L(d.collections)}
+  ],
+  products: [
+${L(d.products)}
+  ]
+};
+`;
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+const dataToBlob=s=>{const [h,b]=s.split(",");const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
+async function exportPkg(){
+  if(!changes().total){toast("Nothing to publish yet");return}
+  const out=clone(D), files=[];
+  out.products.forEach(p=>{
+    if(!p.imgs)return;
+    p.imgs=p.imgs.map(s=>{if(!s.startsWith("data:"))return s;const n=`images/p${p.id}-${hash(s)}.jpg`;files.push([n,s]);return n});
+  });
+  const text=fmt(out);
+  const readme="HOW TO PUBLISH\r\n1. Upload store-data.js to the same place as your store's index.html (replace the old one).\r\n2. Upload the images folder there too (if this package has one).\r\n3. Wait a minute or two, then refresh your store.\r\n";
+  if(window.JSZip){
+    const z=new JSZip();
+    z.file("store-data.js",text);z.file("UPLOAD-INSTRUCTIONS.txt",readme);
+    files.forEach(([n,s])=>z.file(n,s.split(",")[1],{base64:true}));
+    const blob=await z.generateAsync({type:"blob",compression:"DEFLATE"});
+    const d=new Date(),ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    download(blob,`store-update-${ds}.zip`);
+    toast("Package downloaded - unzip it and upload the contents");
+  }else{
+    download(new Blob([text],{type:"text/javascript"}),"store-data.js");
+    for(const [n,s] of files){await new Promise(r=>setTimeout(r,400));download(dataToBlob(s),n.split("/")[1])}
+    toast("ZIP tool could not load, so files were downloaded one by one. Put the photos in an images folder.");
+  }
+}
+$("#pubBtn").onclick=exportPkg;
+
+/* ---------- start ---------- */
+loadDraft().then(()=>{fillCatFilter();render();if(note==="draft")toast("Your saved draft was restored")});
+})();
+</script>
+</body>
+</html>

@@ -1357,13 +1357,13 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       <div class="wl-phone"><span>+91</span><input type="tel" id="wlMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
       <label for="wlEmail">Email address <small>(optional)</small></label>
       <input type="email" id="wlEmail" autocomplete="email" placeholder="you@example.com">
-      <label for="wlPin">Create a 6-digit PIN <small>(optional, keeps your cart on any phone)</small></label>
-      <input type="password" id="wlPin" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 numbers">
+      <label for="wlPin">Create a password <small>(optional, keeps your cart on any phone)</small></label>
+      <input type="password" id="wlPin" maxlength="50" autocomplete="new-password" placeholder="At least 6 characters">
       <div class="wl-err" id="wlErr" aria-live="polite"></div>
       <label class="wl-agree"><input type="checkbox" id="wlAgree" checked><span>I agree that Shubh Shringar Creations may contact me about orders and offers.</span></label>
       <button class="btn" type="submit" id="wlGo">Submit</button>
       <button class="wl-skip" type="button" id="wlSkip">Maybe later</button>
-      <button class="wl-skip" type="button" id="wlLogin">Already have a PIN? Log in</button>
+      <button class="wl-skip" type="button" id="wlLogin">Already have an account? Log in</button>
     </form>
   </div>
 </div>
@@ -1394,7 +1394,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="That email does not look right. You can also leave it empty.";return}
     if(!document.getElementById("wlAgree").checked){err.textContent="Please tick the agreement box.";return}
     var pin=document.getElementById("wlPin").value;
-    if(pin&&!/^\d{6}$/.test(pin)){err.textContent="PIN must be 6 numbers. You can also leave it empty.";return}
+    if(pin&&pin.length<6){err.textContent="Password needs at least 6 characters. You can also leave it empty.";return}
     err.textContent="";
     var btn=document.getElementById("wlGo");btn.disabled=true;btn.textContent="Please wait...";
     var data={name:name,mobile:mobile,email:email};
@@ -1410,10 +1410,10 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     },700);
     }
     if(!pin){finish();return}
-    window.sscLogin(mobile,pin,name).then(function(r){
+    window.sscLogin(mobile,pin,name,email).then(function(r){
       if(r.error){err.textContent=r.error;btn.disabled=false;btn.textContent="Submit";return}
       finish();
-    }).catch(function(){err.textContent="Could not connect. Try again, or leave the PIN empty.";btn.disabled=false;btn.textContent="Submit"});
+    }).catch(function(){err.textContent="Could not connect. Try again, or leave the password empty.";btn.disabled=false;btn.textContent="Submit"});
   });
   setTimeout(open,1200);
 })();
@@ -1446,10 +1446,10 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function pull(){ if(!me||!API)return; if(store.get("ssc_dirty",0))return push();
     auth({action:"load"}).then(function(r){ if(r.cart&&!store.get("ssc_dirty",0))apply(r.cart); }).catch(function(){}); }
   saveCart=function(){ plainSave(); if(me&&API){ store.set("ssc_dirty",1); clearTimeout(timer); timer=setTimeout(push,500); } };
-  window.sscLogin=function(mob,pin,name){
-    return call({action:"login",mobile:mob,pin:pin,name:name}).then(function(r){
+  window.sscLogin=function(mob,pin,name,email){
+    return call({action:"login",mobile:mob,pin:pin,name:name,email:email||""}).then(function(r){
       if(r.error)return r;
-      me={mobile:mob,name:r.name,token:r.token}; store.set("ssc_acct",me);
+      me={mobile:r.mobile||mob,name:r.name,token:r.token}; store.set("ssc_acct",me);
       var c=r.cart||{}; Object.keys(cart).forEach(function(k){c[k]=Math.max(c[k]||0,cart[k])});
       cart=c; saveCart(); show(); return r;
     });
@@ -1469,7 +1469,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       };
       return;
     }
-    box.innerHTML='<b>Log in or create account</b><input id="acM" inputmode="numeric" maxlength="10" placeholder="Mobile number"><input id="acP" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"><input id="acN" placeholder="Name (new customers)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
+    box.innerHTML='<b>Log in or create account</b><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
     var saved=store.get("ssc_member",null);
     if(saved){box.querySelector("#acM").value=saved.mobile||"";box.querySelector("#acN").value=saved.name||"";}
     box.querySelector("#acGo").onclick=function(){

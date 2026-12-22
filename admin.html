@@ -173,6 +173,19 @@ label.f textarea{min-height:84px;resize:vertical}
   </form>
 </div>
 
+<!-- crop -->
+<div class="ov" id="cropOv" style="z-index:60">
+  <div class="modal" style="max-width:380px">
+    <div class="mh"><h2>Crop image</h2></div>
+    <div class="mb">
+      <canvas id="cropC" width="600" height="600" style="width:100%;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:move"></canvas>
+      <label class="f">Zoom<input id="cropZ" type="range" min="0" max="1000"></label>
+      <span class="hint">Drag the photo to move it. Keep the item in the middle.</span>
+    </div>
+    <div class="mf"><button type="button" class="btn ghost" id="cropNo">Cancel</button><button type="button" class="btn" id="cropYes">Use this image</button></div>
+  </div>
+</div>
+
 <!-- confirm -->
 <div class="ov" id="confOv">
   <div class="modal" style="max-width:420px">
@@ -293,7 +306,7 @@ function renderGroups(){
   const typed=[...$("#gbody").querySelectorAll("[data-new]")].map(e=>[e.closest(".grow").dataset.k,e.dataset.new,e.value]);
   const row=(k,x,i)=>{
     const n=D.products.filter(p=>k==="categories"?p.cat===x.slug:(p.coll||[]).includes(x.slug)).length;
-    return `<div class="grow" data-k="${k}" data-i="${i}">${pick(x.img,"Image for "+esc(x.name))}<input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}${x.img?' · <button type="button" class="gx" data-g="noimg">Remove image</button>':""}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
+    return `<div class="grow" data-k="${k}" data-i="${i}">${pick(x.img,"Image for "+esc(x.name))}<input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}${x.img?' · <button type="button" class="gx" data-g="crop">Crop</button> · <button type="button" class="gx" data-g="noimg">Remove image</button>':""}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
   };
   const block=(k,title,one)=>`<h3>${title}</h3>${D[k].map((x,i)=>row(k,x,i)).join("")}
     <div class="grow" data-k="${k}">${pick(newImg[k],"Image for new "+one)}<input class="gn" data-new="name" placeholder="New ${one} name" aria-label="New ${one} name">${k==="collections"?`<select data-new="colour" aria-label="Tile colour">${COLOURS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`:""}<button type="button" class="btn sm" data-g="add">＋ Add ${one}</button></div>`;
@@ -311,6 +324,7 @@ $("#gbody").addEventListener("click",e=>{
   const b=e.target.closest("[data-g]");if(!b)return;
   const r=b.closest(".grow"),k=r.dataset.k;
   if(b.dataset.g==="pick"){picking={k,x:r.dataset.i===undefined?null:D[k][+r.dataset.i]};$("#gfile").click();return}
+  if(b.dataset.g==="crop"){const x=D[k][+r.dataset.i];openCrop(x.img,s=>{x.img=s;saveGroups("Image cropped")});return}
   if(b.dataset.g==="add"){
     const name=r.querySelector('[data-new="name"]').value.trim();
     if(!name){toast("Please type a name");return}
@@ -343,8 +357,47 @@ $("#gfile").onchange=async e=>{
   const {k,x}=picking;
   try{
     const s=await shrink(f);
-    if(x){x.img=s;saveGroups("Image added")}else{newImg[k]=s;renderGroups()}
+    openCrop(s,out=>{if(x){x.img=out;saveGroups("Image added")}else{newImg[k]=out;renderGroups()}});
   }catch(err){toast("That file could not be read as a photo")}
+};
+
+/* ---------- crop ---------- */
+let CR=null;
+const cropC=$("#cropC"), S=600;
+function cropDraw(){
+  const g=cropC.getContext("2d"),w=CR.img.width*CR.s,h=CR.img.height*CR.s;
+  const hold=(v,len)=>len<=S?(S-len)/2:Math.min(0,Math.max(S-len,v));
+  CR.x=hold(CR.x,w);CR.y=hold(CR.y,h);
+  g.fillStyle="#fff";g.fillRect(0,0,S,S);g.drawImage(CR.img,CR.x,CR.y,w,h);
+}
+function openCrop(src,done){
+  const img=new Image();
+  img.onload=()=>{
+    const fit=S/Math.max(img.width,img.height),fill=S/Math.min(img.width,img.height),max=fill*4;
+    CR={img,done,fit,max,s:fill,x:(S-img.width*fill)/2,y:(S-img.height*fill)/2};
+    $("#cropZ").value=Math.round(1000*Math.log(fill/fit)/Math.log(max/fit));
+    $("#cropOv").classList.add("show");cropDraw();
+  };
+  img.onerror=()=>toast("Could not open that image");
+  img.src=src;
+}
+$("#cropZ").oninput=e=>{
+  const s=CR.fit*Math.pow(CR.max/CR.fit,e.target.value/1000),r=s/CR.s;
+  CR.x=S/2-(S/2-CR.x)*r;CR.y=S/2-(S/2-CR.y)*r;CR.s=s;cropDraw();
+};
+let drag=null;
+cropC.onpointerdown=e=>{drag=[e.clientX,e.clientY];cropC.setPointerCapture(e.pointerId)};
+cropC.onpointermove=e=>{
+  if(!drag)return;const k=S/cropC.clientWidth;
+  CR.x+=(e.clientX-drag[0])*k;CR.y+=(e.clientY-drag[1])*k;drag=[e.clientX,e.clientY];cropDraw();
+};
+cropC.onpointerup=cropC.onpointercancel=()=>drag=null;
+const cropClose=()=>{$("#cropOv").classList.remove("show");CR=null;drag=null};
+$("#cropNo").onclick=cropClose;
+$("#cropYes").onclick=()=>{
+  let out;
+  try{out=cropC.toDataURL("image/jpeg",.85)}catch(err){cropClose();toast("Tap the square and choose the photo again to crop it");return}
+  const done=CR.done;cropClose();done(out);
 };
 
 /* ---------- confirm modal ---------- */

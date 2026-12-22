@@ -2,7 +2,7 @@
    This file is written by admin.html ("Download update package"). You can also edit it by hand.
    Upload it next to index.html to publish product changes. */
 window.STORE = {
-  nextId: 22,
+  nextId: 23,
   categories: [
   {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3"},
   {"slug":"wedding","name":"Wedding Articles","icon":"💍","color":"#f7e6c4"},
@@ -37,6 +37,7 @@ window.STORE = {
   {"id":18,"name":"Kundan Bracelet","cat":"bangles","price":399,"mrp":599,"em":"✨","color":"#f3e6c8","isNew":true,"desc":"Delicate kundan bracelet with an adjustable closure.","specs":{"Material":"Alloy, kundan","Size":"Adjustable"}},
   {"id":19,"name":"Macrame Wall Hanging","cat":"home","price":699,"mrp":899,"em":"🧵","color":"#efe3d6","isNew":true,"coll":["art"],"badge":"Handmade","desc":"Hand-knotted cotton macrame wall piece for living rooms and bedrooms.","specs":{"Material":"Cotton cord","Size":"Approx 24 inch"}},
   {"id":20,"name":"Handmade Paper Lanterns (Set of 3)","cat":"home","price":449,"mrp":599,"em":"🏮","color":"#fdd9d0","coll":["art"],"desc":"Colourful lanterns that brighten balconies and party corners.","specs":{"Pack":"Set of 3"}},
-  {"id":21,"name":"Test 1","cat":"brooch","price":299,"mrp":500,"em":"💎","color":"#f3dfe3","imgs":["images/p21-k362ys.jpg"],"desc":""}
+  {"id":21,"name":"Test 1","cat":"brooch","price":299,"mrp":500,"em":"💎","color":"#f3dfe3","imgs":["images/p21-k362ys.jpg"],"desc":""},
+  {"id":22,"name":"Ladki Wale Brooch","cat":"brooch","price":599,"mrp":999,"em":"💎","color":"#f3dfe3","best":true,"badge":"Best Seller","coll":["art"],"imgs":["images/p22-2ydj85.jpg","images/p22-m31wmi.jpg","images/p22-1nqlu25.jpg","images/p22-2ydj85.jpg","images/p22-14wc3s2.jpg"],"desc":"10 Pcs Pairs, stunning style, Limited stock for wedding"}
   ]
 };

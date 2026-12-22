@@ -106,6 +106,17 @@ label.f textarea{min-height:84px;resize:vertical}
   </style>
   <details id="groups"><summary>Categories and collections</summary><p class="hint" style="margin:8px 0 0">Tap the square to add or change its image. Square photos look best.</p><div id="gbody"></div><input type="file" id="gfile" accept="image/*" hidden></details>
 
+  <style>
+  #banners{margin:0 0 14px;padding:14px;border:1px solid #e4d8d0;border-radius:12px;background:#fff}
+  #banners summary{font-weight:700;cursor:pointer}
+  #banners h3{margin:16px 0 4px;font-size:15px}
+  .bn{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .bpic{width:200px;max-width:100%;aspect-ratio:5/2;padding:0;border:1px dashed #cdb89a;border-radius:10px;background:#fffaf2;color:#7b3a3f;cursor:pointer;overflow:hidden;font-weight:600}
+  .bpic img{width:100%;height:100%;object-fit:cover;display:block}
+  .bn label{flex:1 1 180px}
+  </style>
+  <details id="banners"><summary>Home page banners</summary><p class="hint" style="margin:8px 0 0">Use wide pictures. Big banner: 1500 × 600. Small banners: 1000 × 400. Put any words inside the picture itself. An empty place keeps the current design.</p><div id="bbody"></div><input type="file" id="bfile" accept="image/*" hidden></details>
+
   <details class="help" id="help">
     <summary>How do my changes reach the store? (3 steps)</summary>
     <ol>
@@ -247,6 +258,7 @@ function changes(){
   dm.forEach((v,id)=>{if(!lm.has(id))add++;else if(lm.get(id)!==v)edit++});
   lm.forEach((v,id)=>{if(!dm.has(id))del++});
   const groups=["categories","collections"].filter(k=>stable(LIVE[k])!==stable(D[k]));
+  if(stable(LIVE.banners||null)!==stable(D.banners||null))groups.push("banners");
   return{add,edit,del,groups,total:add+edit+del+groups.length};
 }
 const catBy=s=>D.categories.find(c=>c.slug===s);
@@ -274,6 +286,7 @@ function thumb(p){return p.imgs&&p.imgs[0]?`<img src="${esc(p.imgs[0])}" alt="">
 function render(){
   renderBanner();
   renderGroups();
+  renderBanners();
   const sel=$("#fcat").value;fillCatFilter();$("#fcat").value=D.categories.some(c=>c.slug===sel)?sel:"";
   const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
   const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
@@ -364,20 +377,62 @@ $("#gfile").onchange=async e=>{
   }catch(err){toast("That file could not be read as a photo")}
 };
 
+/* ---------- home page banners ---------- */
+const MAXSLIDES=5;
+const bGet=()=>{const b=D.banners||{};return{main:clone(b.main||[]),side:clone(b.side||[null,null])}};
+function bSave(b,msg){
+  if(b.main.length||b.side.some(Boolean))D.banners=b;else delete D.banners;
+  persist();render();toast(msg+" (not published yet)");
+}
+const linkOptions=to=>[["#/all","All products"],...D.categories.map(c=>["#/c/"+c.slug,"Category: "+c.name]),...D.collections.map(c=>["#/col/"+c.slug,"Collection: "+c.name])]
+  .map(([v,n])=>`<option value="${esc(v)}" ${v===to?"selected":""}>${esc(n)}</option>`).join("");
+function renderBanners(){
+  const b=bGet();
+  const row=(k,i,x,label)=>`<div class="bn" data-k="${k}" data-i="${i}"><button type="button" class="bpic" data-b="pick" aria-label="${label}">${x?`<img src="${esc(x.img)}" alt="${label}">`:"＋ "+label}</button>${x?`<label class="f">Opens<select>${linkOptions(x.to)}</select></label><button type="button" class="btn ghost sm" data-b="del" style="color:var(--red)">Remove</button>`:""}</div>`;
+  $("#bbody").innerHTML="<h3>Big sliding banner</h3>"+b.main.map((x,i)=>row("main",i,x,"Picture "+(i+1))).join("")
+    +(b.main.length<MAXSLIDES?row("main",b.main.length,null,"Add big banner"):"")
+    +"<h3>Two small banners</h3>"+row("side",0,b.side[0],"Top banner")+row("side",1,b.side[1],"Bottom banner");
+}
+let bPick=null;
+$("#bbody").addEventListener("click",e=>{
+  const t=e.target.closest("[data-b]");if(!t)return;
+  const r=t.closest(".bn"),k=r.dataset.k,i=+r.dataset.i;
+  if(t.dataset.b==="pick"){bPick={k,i};$("#bfile").click();return}
+  const b=bGet();if(k==="main")b.main.splice(i,1);else b.side[i]=null;
+  bSave(b,"Banner removed");
+});
+$("#bbody").addEventListener("change",e=>{
+  const r=e.target.closest(".bn");if(!r)return;
+  const b=bGet();b[r.dataset.k][+r.dataset.i].to=e.target.value;bSave(b,"Link saved");
+});
+$("#bfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!bPick)return;
+  const {k,i}=bPick,w=k==="main"?1500:1000;
+  try{
+    const src=await shrink(f,2400);
+    openCrop(src,img=>{const b=bGet();b[k][i]={img,to:(b[k][i]&&b[k][i].to)||"#/all"};bSave(b,"Banner added")},w,w*.4);
+  }catch(err){toast("That file could not be read as a photo")}
+};
+
 /* ---------- crop ---------- */
 let CR=null;
-const cropC=$("#cropC"), S=600;
+const cropC=$("#cropC");
 function cropDraw(){
   const g=cropC.getContext("2d"),w=CR.img.width*CR.s,h=CR.img.height*CR.s;
-  const hold=(v,len)=>len<=S?(S-len)/2:Math.min(0,Math.max(S-len,v));
-  CR.x=hold(CR.x,w);CR.y=hold(CR.y,h);
-  g.fillStyle="#fff";g.fillRect(0,0,S,S);g.drawImage(CR.img,CR.x,CR.y,w,h);
+  const W=cropC.width,H=cropC.height;
+  const hold=(v,len,S)=>len<=S?(S-len)/2:Math.min(0,Math.max(S-len,v));
+  CR.x=hold(CR.x,w,W);CR.y=hold(CR.y,h,H);
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(CR.img,CR.x,CR.y,w,h);
 }
-function openCrop(src,done){
+function openCrop(src,done,W=600,H=600){
+  cropC.width=W;cropC.height=H;
+  const wide=W>H;
+  cropC.style.width=wide?"100%":"min(100%,42vh)";
+  cropC.closest(".modal").style.maxWidth=wide?"640px":"380px";
   const img=new Image();
   img.onload=()=>{
-    const fit=S/Math.max(img.width,img.height),fill=S/Math.min(img.width,img.height),max=fill*4;
-    CR={img,done,fit,max,s:fill,x:(S-img.width*fill)/2,y:(S-img.height*fill)/2};
+    const fit=Math.min(W/img.width,H/img.height),fill=Math.max(W/img.width,H/img.height),max=fill*4;
+    CR={img,done,fit,max,s:fill,x:(W-img.width*fill)/2,y:(H-img.height*fill)/2};
     $("#cropZ").value=Math.round(1000*Math.log(fill/fit)/Math.log(max/fit));
     $("#cropOv").classList.add("show");cropDraw();
   };
@@ -386,12 +441,12 @@ function openCrop(src,done){
 }
 $("#cropZ").oninput=e=>{
   const s=CR.fit*Math.pow(CR.max/CR.fit,e.target.value/1000),r=s/CR.s;
-  CR.x=S/2-(S/2-CR.x)*r;CR.y=S/2-(S/2-CR.y)*r;CR.s=s;cropDraw();
+  CR.x=cropC.width/2-(cropC.width/2-CR.x)*r;CR.y=cropC.height/2-(cropC.height/2-CR.y)*r;CR.s=s;cropDraw();
 };
 let drag=null;
 cropC.onpointerdown=e=>{drag=[e.clientX,e.clientY];cropC.setPointerCapture(e.pointerId)};
 cropC.onpointermove=e=>{
-  if(!drag)return;const k=S/cropC.clientWidth;
+  if(!drag)return;const k=cropC.width/cropC.clientWidth;
   CR.x+=(e.clientX-drag[0])*k;CR.y+=(e.clientY-drag[1])*k;drag=[e.clientX,e.clientY];cropDraw();
 };
 cropC.onpointerup=cropC.onpointercancel=()=>drag=null;
@@ -473,11 +528,11 @@ $("#photos").addEventListener("click",e=>{
   if(x){fPhotos.splice(+x.dataset.x,1);renderPhotos()}
   if(m){const i=+m.dataset.m;if(i>0){fPhotos.unshift(fPhotos.splice(i,1)[0]);renderPhotos()}}
 });
-function shrink(file){
+function shrink(file,MAX=1100){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file), img=new Image();
     img.onload=()=>{
-      const MAX=1100,r=Math.min(1,MAX/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r);
+      const r=Math.min(1,MAX/Math.max(img.width,img.height)),w=Math.round(img.width*r),h=Math.round(img.height*r);
       const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
       x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
       URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82));
@@ -530,7 +585,7 @@ function fmt(d){
    This file is written by admin.html ("Download update package"). You can also edit it by hand.
    Upload it next to index.html to publish product changes. */
 window.STORE = {
-  nextId: ${d.nextId},
+  nextId: ${d.nextId},${d.banners?"\n  banners: "+JSON.stringify(d.banners)+",":""}
   categories: [
 ${L(d.categories)}
   ],
@@ -559,6 +614,10 @@ async function exportPkg(){
     if(!c.img||!c.img.startsWith("data:"))return;
     const n=`images/${k==="categories"?"cat":"col"}-${c.slug}-${hash(c.img)}.jpg`;files.push([n,c.img]);c.img=n;
   }));
+  if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{
+    if(!x||!x.img.startsWith("data:"))return;
+    const n=`images/banner-${hash(x.img)}.jpg`;files.push([n,x.img]);x.img=n;
+  });
   const text=fmt(out);
   const readme="HOW TO PUBLISH\r\n1. Upload store-data.js to the same place as your store's index.html (replace the old one).\r\n2. Upload the images folder there too (if this package has one).\r\n3. Wait a minute or two, then refresh your store.\r\n";
   if(window.JSZip){

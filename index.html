@@ -142,11 +142,16 @@ select,.field,textarea{font-family:inherit;font-size:15px}
 
 /* product page */
 .pdp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;margin:10px 0 30px}
-.gal .main{border-radius:18px;height:460px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.gal .main img{width:100%;height:100%;object-fit:cover}
+.gal .main{border-radius:18px;height:460px;overflow:hidden;position:relative}
+.gtrack{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gtrack::-webkit-scrollbar{display:none}
+.gslide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.gnum{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pbar{display:none}
+.gal .main img{width:100%;height:100%;object-fit:contain}
 .gal .main .emo{font-size:170px}
-.thumbs{display:flex;gap:10px;margin-top:10px}
-.thumbs button{width:70px;height:70px;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#fff}
+.thumbs{display:flex;gap:10px;margin-top:10px;overflow-x:auto}
+.thumbs button{flex:none;width:70px;height:70px;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#fff}
 .thumbs button.on{border-color:var(--brand)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .info h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(22px,3vw,31px);line-height:1.2;margin:4px 0 10px}
@@ -289,6 +294,16 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   .wafloat{bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:27px}
   .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
   input,select,textarea{font-size:16px!important}
+}
+@media(max-width:640px){
+  .gal{min-width:0}
+  .gal .main{height:auto;aspect-ratio:1/1}
+  body.pdpage .bnav{display:none}
+  body.pdpage{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .btns [data-act="addq"],.btns [data-act="buy"]{display:none}
+  .pbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.1);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .pbar .btn{border-radius:999px}
+  .pbar .btn[disabled]{opacity:.5}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -627,11 +642,11 @@ function productView(id){
   const c = catBy(p.cat);
   const related = PRODUCTS.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4);
   pdpQty = 1;
-  const imgs = p.imgs && p.imgs.length ? p.imgs : null;
+  const imgs = p.imgs && p.imgs.length ? [...new Set(p.imgs)] : null;
   app.innerHTML = `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp">
-    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}${imgs?`<img src="${esc(imgs[0])}" alt="${esc(p.name)}">`:`<span class="emo">${p.em}</span>`}</div>
-      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-src="${esc(u)}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}"></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
     <div class="info">
       <a href="#/c/${c.slug}" class="pcat" style="color:var(--accent);font-weight:700">${esc(c.name)}</a>
       <h1>${esc(p.name)}</h1>
@@ -650,7 +665,10 @@ function productView(id){
       <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a>
       ${p.specs?`<h3 style="margin-top:22px;color:var(--brand-dark)">Details</h3><table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`:""}
     </div></div>
-  ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}`;
+  ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
+  <div class="pbar"><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"🛒 Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
+  const tr = $("#gtrack");
+  tr.onscroll = () => { const i = Math.round(tr.scrollLeft / (tr.clientWidth||1)); const n = $("#gnum"); if(n) n.textContent = `${i+1} / ${imgs.length}`; $$(".thumbs button").forEach((b,k)=>b.classList.toggle("on", k===i)); };
 }
 function t_ship(){ return `Free shipping above ${money(CONFIG.freeShipAbove)}.`; }
 
@@ -776,7 +794,7 @@ function doneView(order, link, total, pay){
 
 /* ---------- router ---------- */
 function route(){
-  clearInterval(slideTimer); closeAll();
+  clearInterval(slideTimer); closeAll(); document.body.classList.remove("pdpage");
   const raw = location.hash.replace(/^#\/?/, "");
   const parts = raw.split("/").map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
   const [r, a] = parts;
@@ -785,7 +803,7 @@ function route(){
     case "all": listingView("All products", PRODUCTS, [{t:"All products"}]); break;
     case "c": { const c = catBy(a); if(!c) return notFound(); listingView(c.name, PRODUCTS.filter(p=>p.cat===c.slug), [{t:c.name}]); break; }
     case "col": { const c = colBy(a); if(!c) return notFound(); listingView(c.name, PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)), [{t:"Collections"},{t:c.name}]); break; }
-    case "p": productView(a); break;
+    case "p": productView(a); if(byId(a)) document.body.classList.add("pdpage"); break;
     case "search": searchView(a||""); break;
     case "wishlist": wishlistView(); break;
     case "page": pageView(a); break;
@@ -856,7 +874,7 @@ document.addEventListener("click", e => {
     case "slide": if(window.__showSlide) window.__showSlide(id); break;
     case "pq+": pdpQty = Math.min(20,pdpQty+1); $("#pq").textContent = pdpQty; break;
     case "pq-": pdpQty = Math.max(1,pdpQty-1); $("#pq").textContent = pdpQty; break;
-    case "gimg": { const m = $("#gmain img"); if(m) m.src = t.dataset.src; $$(".thumbs button").forEach(b=>b.classList.toggle("on", b===t)); break; }
+    case "gimg": { const tr = $("#gtrack"); tr.scrollTo({left: t.dataset.i * tr.clientWidth, behavior:"smooth"}); break; }
     case "pin": {
       const v = $("#pinin").value.trim(), m = $("#pinmsg");
       if(/^[1-9]\d{5}$/.test(v)){ m.style.color = "var(--green)"; m.textContent = `✅ We deliver to ${v}. Estimated delivery: ${CONFIG.deliveryDays}.`; }

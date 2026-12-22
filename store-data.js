@@ -4,7 +4,7 @@
 window.STORE = {
   nextId: 23,
   categories: [
-  {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3"},
+  {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-vcvwgl.jpg"},
   {"slug":"wedding","name":"Wedding Articles","icon":"💍","color":"#f7e6c4"},
   {"slug":"home","name":"Home Decor","icon":"🏺","color":"#dfeadf"},
   {"slug":"toran","name":"Toran / Bandhanwar","icon":"🎊","color":"#fde7c8"},

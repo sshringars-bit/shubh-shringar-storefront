@@ -89,10 +89,21 @@ label.f textarea{min-height:84px;resize:vertical}
 <div class="wrap">
   <div id="banner"></div>
 
+  <style>
+  #groups{margin:0 0 14px;padding:14px;border:1px solid #e4d8d0;border-radius:12px;background:#fff}
+  #groups summary{font-weight:700;cursor:pointer}
+  #groups h3{margin:16px 0 4px;font-size:15px}
+  .grow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .grow input,.grow select{padding:9px;border:1px solid #d8ccc4;border-radius:8px;font:inherit}
+  .grow .gi{width:56px;text-align:center}.grow .gn{flex:1;min-width:130px}
+  .grow small{min-width:80px;color:#7a6a70}
+  </style>
+  <details id="groups"><summary>Categories and collections</summary><div id="gbody"></div></details>
+
   <details class="help" id="help">
     <summary>How do my changes reach the store? (3 steps)</summary>
     <ol>
-      <li>Add, edit or delete products here. Everything is saved on this device as a draft, and the store does not change yet.</li>
+      <li>Add, edit or delete products, categories and collections here. Everything is saved on this device as a draft, and the store does not change yet.</li>
       <li>Tap <b>Download update package</b>. You get one ZIP file. Unzip it.</li>
       <li>Upload what is inside (the file <b>store-data.js</b> and the <b>images</b> folder) to the same place where your store's <b>index.html</b> is. Replace the old <b>store-data.js</b>. In a minute or two the store shows your changes.</li>
     </ol>
@@ -216,7 +227,8 @@ function changes(){
   let add=0,edit=0,del=0;
   dm.forEach((v,id)=>{if(!lm.has(id))add++;else if(lm.get(id)!==v)edit++});
   lm.forEach((v,id)=>{if(!dm.has(id))del++});
-  return{add,edit,del,total:add+edit+del};
+  const groups=["categories","collections"].filter(k=>stable(LIVE[k])!==stable(D[k]));
+  return{add,edit,del,groups,total:add+edit+del+groups.length};
 }
 const catBy=s=>D.categories.find(c=>c.slug===s);
 const off=p=>p.mrp>0?Math.max(0,Math.round((1-p.price/p.mrp)*100)):0;
@@ -225,8 +237,8 @@ const off=p=>p.mrp>0?Math.max(0,Math.round((1-p.price/p.mrp)*100)):0;
 function renderBanner(){
   const c=changes(), b=$("#banner");
   if(c.total){
-    const parts=[];if(c.add)parts.push(c.add+" added");if(c.edit)parts.push(c.edit+" changed");if(c.del)parts.push(c.del+" deleted");
-    b.innerHTML=`<div class="banner"><span><b>Not published yet:</b> ${parts.join(", ")}. The store still shows the old products.</span><span class="acts"><button class="btn sm" id="bPub">Download update package</button><button class="btn ghost sm" id="bDiscard">Discard changes</button></span></div>`;
+    const parts=[];if(c.add)parts.push(c.add+" added");if(c.edit)parts.push(c.edit+" changed");if(c.del)parts.push(c.del+" deleted");c.groups.forEach(g=>parts.push(g+" updated"));
+    b.innerHTML=`<div class="banner"><span><b>Not published yet:</b> ${parts.join(", ")}. The store is not changed yet.</span><span class="acts"><button class="btn sm" id="bPub">Download update package</button><button class="btn ghost sm" id="bDiscard">Discard changes</button></span></div>`;
     $("#bPub").onclick=exportPkg;$("#bDiscard").onclick=()=>confirmBox("Discard all changes?","Your draft will be thrown away and the list goes back to what is live in the store.","Discard",()=>{D=clone(LIVE);persist();render();toast("Draft discarded")});
   }else{
     b.innerHTML=`<div class="banner ok"><span>${note==="fresh"?"The store was updated, so this page now shows the live products.":"No pending changes. This list is the same as your live store."}</span></div>`;
@@ -242,6 +254,8 @@ function fillCatFilter(){
 function thumb(p){return p.imgs&&p.imgs[0]?`<img src="${esc(p.imgs[0])}" alt="">`:esc(p.em||"🎁")}
 function render(){
   renderBanner();
+  renderGroups();
+  const sel=$("#fcat").value;fillCatFilter();$("#fcat").value=D.categories.some(c=>c.slug===sel)?sel:"";
   const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
   const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
   $("#count").textContent=`${rows.length} of ${D.products.length} products`;
@@ -265,6 +279,53 @@ $("#list").addEventListener("click",e=>{
   if(a==="del")askDelete(p);
 });
 $("#q").oninput=render;$("#fcat").onchange=render;
+
+/* ---------- categories and collections ---------- */
+const COLOURS=[["Maroon","#641f2e","#b8863b"],["Blue","#1f4456","#3f8a8f"],["Green","#2f5233","#7a9e58"],["Pink","#8e2f5a","#d9779b"],["Purple","#43295f","#8b68b5"],["Orange","#8a3b12","#d98a3d"]];
+const grad=c=>`linear-gradient(135deg,${c[1]},${c[2]})`;
+const BANNER_LINKS=["wedding-c","kahnaji"]; // the website's sliding banners open these collections
+function renderGroups(){
+  const row=(k,x,i)=>{
+    const n=D.products.filter(p=>k==="categories"?p.cat===x.slug:(p.coll||[]).includes(x.slug)).length;
+    return `<div class="grow" data-k="${k}" data-i="${i}"><input class="gi" data-f="icon" value="${esc(x.icon||"")}" aria-label="Icon"><input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
+  };
+  const block=(k,title,one)=>`<h3>${title}</h3>${D[k].map((x,i)=>row(k,x,i)).join("")}
+    <div class="grow" data-k="${k}"><input class="gi" data-new="icon" placeholder="🪔" aria-label="Icon for new ${one}"><input class="gn" data-new="name" placeholder="New ${one} name" aria-label="New ${one} name">${k==="collections"?`<select data-new="colour" aria-label="Tile colour">${COLOURS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`:""}<button type="button" class="btn sm" data-g="add">＋ Add ${one}</button></div>`;
+  $("#gbody").innerHTML=block("categories","Categories","category")+block("collections","Collections","collection");
+}
+function saveGroups(msg){persist();render();toast(msg+" (not published yet)")}
+$("#gbody").addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const r=e.target.closest(".grow"),x=D[r.dataset.k][+r.dataset.i],v=e.target.value.trim();
+  if(f==="name"&&!v){toast("The name cannot be empty");renderGroups();return}
+  x[f]=v;saveGroups("Changes saved");
+});
+$("#gbody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-g]");if(!b)return;
+  const r=b.closest(".grow"),k=r.dataset.k;
+  if(b.dataset.g==="add"){
+    const name=r.querySelector('[data-new="name"]').value.trim();
+    if(!name){toast("Please type a name");return}
+    if(D[k].some(x=>x.name.toLowerCase()===name.toLowerCase())){toast("That name already exists");return}
+    const base=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
+    let slug=base,n=2;while(D[k].some(x=>x.slug===slug))slug=base+"-"+n++;
+    const o={slug,name,icon:r.querySelector('[data-new="icon"]').value.trim()||"🛍️"};
+    if(k==="collections")o.grad=grad(COLOURS[+r.querySelector("select").value]);
+    D[k].push(o);saveGroups("Added");return;
+  }
+  const i=+r.dataset.i,x=D[k][i];
+  if(k==="categories"){
+    const n=D.products.filter(p=>p.cat===x.slug).length;
+    if(n){toast(`Move or delete its ${n} product(s) first`);return}
+    if(D.categories.length===1){toast("Keep at least one category");return}
+  }
+  const warn=k==="collections"&&BANNER_LINKS.includes(x.slug)?" A sliding banner on your home page opens this collection, so that button will stop working.":"";
+  confirmBox(`Delete "${x.name}"?`,(k==="collections"?"Its products stay in your store.":"This category has no products.")+warn,"Delete",()=>{
+    D[k].splice(i,1);
+    if(k==="collections")D.products.forEach(p=>{if(p.coll){p.coll=p.coll.filter(s=>s!==x.slug);if(!p.coll.length)delete p.coll}});
+    saveGroups("Deleted");
+  });
+});
 
 /* ---------- confirm modal ---------- */
 let cbYes=null;

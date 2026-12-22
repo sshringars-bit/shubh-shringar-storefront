@@ -335,7 +335,7 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
 .wl-form{padding:20px 24px 24px}
 .wl-form label{display:block;font-size:13px;font-weight:700;color:var(--text);margin:12px 0 5px}
 .wl-form label small{font-weight:400;color:var(--muted)}
-.wl-form input[type=text],.wl-form input[type=email],.wl-form input[type=tel]{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;outline:none}
+.wl-form input[type=text],.wl-form input[type=email],.wl-form input[type=password],.wl-form input[type=tel]{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;outline:none}
 .wl-form input:focus{border-color:var(--brand)}
 .wl-phone{display:flex;gap:8px}
 .wl-phone span{display:flex;align-items:center;padding:0 13px;border:1.5px solid var(--line);border-radius:11px;font-weight:700;background:var(--bg)}
@@ -1357,10 +1357,13 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       <div class="wl-phone"><span>+91</span><input type="tel" id="wlMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
       <label for="wlEmail">Email address <small>(optional)</small></label>
       <input type="email" id="wlEmail" autocomplete="email" placeholder="you@example.com">
+      <label for="wlPin">Create a 6-digit PIN <small>(optional, keeps your cart on any phone)</small></label>
+      <input type="password" id="wlPin" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 numbers">
       <div class="wl-err" id="wlErr" aria-live="polite"></div>
       <label class="wl-agree"><input type="checkbox" id="wlAgree" checked><span>I agree that Shubh Shringar Creations may contact me about orders and offers.</span></label>
       <button class="btn" type="submit" id="wlGo">Submit</button>
       <button class="wl-skip" type="button" id="wlSkip">Maybe later</button>
+      <button class="wl-skip" type="button" id="wlLogin">Already have a PIN? Log in</button>
     </form>
   </div>
 </div>
@@ -1371,12 +1374,13 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var ov=document.getElementById("wlOv");
   function get(st,k){try{return st.getItem(k)}catch(e){return null}}
   function set(st,k,v){try{st.setItem(k,v)}catch(e){}}
-  if(get(localStorage,KEY)||get(sessionStorage,SKIP)) return;
+  if(get(localStorage,KEY)||get(localStorage,"ssc_acct")||get(sessionStorage,SKIP)) return;
   function open(){ov.classList.add("show");document.body.style.overflow="hidden";setTimeout(function(){document.getElementById("wlName").focus()},300)}
   function close(){ov.classList.remove("show");document.body.style.overflow=""}
   function skip(){set(sessionStorage,SKIP,"1");close()}
   document.getElementById("wlX").onclick=skip;
   document.getElementById("wlSkip").onclick=skip;
+  document.getElementById("wlLogin").onclick=function(e){e.stopPropagation();skip();document.getElementById("acBtn").click()};
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("show"))skip()});
   document.getElementById("wlMobile").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"").slice(0,10)});
   document.getElementById("wlForm").addEventListener("submit",function(e){
@@ -1389,9 +1393,12 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     if(!/^[6-9]\d{9}$/.test(mobile)){err.textContent="Please enter a valid 10-digit mobile number.";return}
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="That email does not look right. You can also leave it empty.";return}
     if(!document.getElementById("wlAgree").checked){err.textContent="Please tick the agreement box.";return}
+    var pin=document.getElementById("wlPin").value;
+    if(pin&&!/^\d{6}$/.test(pin)){err.textContent="PIN must be 6 numbers. You can also leave it empty.";return}
     err.textContent="";
     var btn=document.getElementById("wlGo");btn.disabled=true;btn.textContent="Please wait...";
     var data={name:name,mobile:mobile,email:email};
+    function finish(){
     try{
       fetch(URL_,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
     }catch(x){}
@@ -1401,6 +1408,12 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       var t=document.getElementById("toast");
       if(t){t.textContent="Welcome, "+name.split(" ")[0]+"! Thank you for registering.";t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3500)}
     },700);
+    }
+    if(!pin){finish();return}
+    window.sscLogin(mobile,pin,name).then(function(r){
+      if(r.error){err.textContent=r.error;btn.disabled=false;btn.textContent="Submit";return}
+      finish();
+    }).catch(function(){err.textContent="Could not connect. Try again, or leave the PIN empty.";btn.disabled=false;btn.textContent="Submit"});
   });
   setTimeout(open,1200);
 })();
@@ -1433,6 +1446,14 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function pull(){ if(!me||!API)return; if(store.get("ssc_dirty",0))return push();
     auth({action:"load"}).then(function(r){ if(r.cart&&!store.get("ssc_dirty",0))apply(r.cart); }).catch(function(){}); }
   saveCart=function(){ plainSave(); if(me&&API){ store.set("ssc_dirty",1); clearTimeout(timer); timer=setTimeout(push,500); } };
+  window.sscLogin=function(mob,pin,name){
+    return call({action:"login",mobile:mob,pin:pin,name:name}).then(function(r){
+      if(r.error)return r;
+      me={mobile:mob,name:r.name,token:r.token}; store.set("ssc_acct",me);
+      var c=r.cart||{}; Object.keys(cart).forEach(function(k){c[k]=Math.max(c[k]||0,cart[k])});
+      cart=c; saveCart(); show(); return r;
+    });
+  };
   btn.onclick=function(){
     if(!API)return;
     if(box.style.display==="block"){box.style.display="none";return}
@@ -1449,16 +1470,16 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       return;
     }
     box.innerHTML='<b>Log in or create account</b><input id="acM" inputmode="numeric" maxlength="10" placeholder="Mobile number"><input id="acP" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit PIN"><input id="acN" placeholder="Name (new customers)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
+    var saved=store.get("ssc_member",null);
+    if(saved){box.querySelector("#acM").value=saved.mobile||"";box.querySelector("#acN").value=saved.name||"";}
     box.querySelector("#acGo").onclick=function(){
       var go=this, err=box.querySelector("#acE"), mob=box.querySelector("#acM").value.trim();
       go.disabled=true; err.textContent="Please wait...";
-      call({action:"login",mobile:mob,pin:box.querySelector("#acP").value,name:box.querySelector("#acN").value.trim()}).then(function(r){
+      window.sscLogin(mob,box.querySelector("#acP").value,box.querySelector("#acN").value.trim()).then(function(r){
         go.disabled=false;
         if(r.error){err.textContent=r.error;return}
-        me={mobile:mob,name:r.name,token:r.token}; store.set("ssc_acct",me);
-        var c=r.cart||{}; Object.keys(cart).forEach(function(k){c[k]=Math.max(c[k]||0,cart[k])});
-        cart=c; saveCart(); box.style.display="none"; show();
-      }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again."});
+        box.style.display="none";
+      }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again.";});
     };
   };
   document.addEventListener("visibilitychange",function(){ if(!document.hidden)pull(); });

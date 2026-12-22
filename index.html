@@ -258,6 +258,25 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   .btns{grid-template-columns:1fr}
   .page{padding:20px}
 }
+.bnav,.csheet{display:none}
+@media(max-width:640px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav a,.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;background:none;border:0;font:600 12px/1.2 system-ui,sans-serif;color:#7a6a70;text-decoration:none;cursor:pointer}
+  .bnav i{font-style:normal;font-size:21px;line-height:1}
+  .bnav .on{color:#7b3a3f}
+  .bnav b{position:absolute;top:6px;left:calc(50% + 7px);min-width:18px;height:18px;border-radius:9px;background:#b8863b;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .csheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:80;background:#fff;border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .28s,visibility .28s}
+  .csheet.show{transform:none;visibility:visible}
+  .csheet h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+  .csheet h4{margin:16px 0 8px}
+  .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .cgrid a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 4px;border:1px solid var(--line);border-radius:14px;font-size:12px;font-weight:600;color:inherit;text-decoration:none}
+  .cgrid span{font-size:30px;line-height:1}
+  .wafloat{bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:27px}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px!important}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* ---- Welcome popup (customer details) ---- */
@@ -337,6 +356,13 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   <div id="drawerbody" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
+<nav class="bnav" id="bnav" aria-label="Quick menu">
+  <a href="#/" data-b="home"><i>🏠</i>Home</a>
+  <button type="button" data-act="cats" data-b="cats"><i>🗂️</i>Categories</button>
+  <a href="#/wishlist" data-b="wishlist"><i>♥</i>Wishlist<b id="bwc" style="display:none">0</b></a>
+  <button type="button" data-act="cart"><i>🛒</i>Cart<b id="bcc" style="display:none">0</b></button>
+</nav>
+<aside class="csheet" id="csheet" aria-label="Categories"></aside>
 
 <script>document.write('<script src="store-data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
@@ -457,6 +483,7 @@ function updateBadges(){
   const t = totals();
   $("#cc").textContent = t.count;
   const wc = $("#wc"); wc.textContent = wish.length; wc.style.display = wish.length ? "inline-flex" : "none";
+  [["#bwc",wish.length],["#bcc",t.count]].forEach(([id,n]) => { const b=$(id); b.textContent=n; b.style.display=n?"flex":"none"; });
 }
 function toggleWish(id){
   id = +id; const i = wish.indexOf(id);
@@ -470,7 +497,7 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 
 /* ---------- drawer ---------- */
 function openCart(){ renderDrawer(); $("#ov").classList.add("show"); $("#drawer").classList.add("show"); }
-function closeAll(){ $("#ov").classList.remove("show"); $("#drawer").classList.remove("show"); }
+function closeAll(){ $("#ov").classList.remove("show"); $("#drawer").classList.remove("show"); $("#csheet").classList.remove("show"); }
 function thumb(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="">` : p.em; }
 function renderDrawer(){
   const body = $("#drawerbody"); const t = totals(); const ids = Object.keys(cart);
@@ -754,6 +781,8 @@ function route(){
   }
   const cur = (r==="c"||r==="col") ? r+"/"+a : r;
   $$("#nav a").forEach(x => x.classList.toggle("on", x.dataset.k === cur));
+  const bk = !r ? "home" : (r==="c"||r==="col"||r==="all") ? "cats" : r;
+  $$("#bnav [data-b]").forEach(x => x.classList.toggle("on", x.dataset.b === bk));
   window.scrollTo(0,0);
 }
 
@@ -775,6 +804,10 @@ function buildChrome(){
     <div><h4>Top Categories</h4>${CATEGORIES.map(c=>`<a href="#/c/${c.slug}">${esc(c.name)}</a>`).join("")}</div>
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;
+  const tile = (to,c) => `<a href="${to}" data-act="close"><span>${c.icon}</span>${esc(c.name)}</a>`;
+  $("#csheet").innerHTML = `<h3>Categories <button class="xbtn" data-act="close" aria-label="Close">×</button></h3>
+    <div class="cgrid">${tile("#/all",{icon:"🛍️",name:"All products"})}${CATEGORIES.map(c=>tile("#/c/"+c.slug,c)).join("")}</div>
+    <h4>Collections</h4><div class="cgrid">${COLLECTIONS.map(c=>tile("#/col/"+c.slug,c)).join("")}</div>`;
   $("#wafloat").href = waLink("Hello "+CONFIG.store+", I need some help.");
 }
 
@@ -787,7 +820,8 @@ document.addEventListener("click", e => {
     case "addq": addCart(id,pdpQty,true); break;
     case "buy": addCart(id,pdpQty,false); location.hash = "#/checkout"; break;
     case "wish": toggleWish(id); if(location.hash.startsWith("#/p/")){ t.textContent = wish.includes(id) ? "♥ Saved" : "♥ Save to wishlist"; } break;
-    case "cart": openCart(); break;
+    case "cart": closeAll(); openCart(); break;
+    case "cats": $("#ov").classList.add("show"); $("#csheet").classList.add("show"); break;
     case "close": closeAll(); break;
     case "inc": cart[id] = Math.min(20,(cart[id]||0)+1); saveCart(); break;
     case "dec": cart[id] = (cart[id]||0)-1; if(cart[id]<=0) delete cart[id]; saveCart(); break;

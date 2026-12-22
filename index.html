@@ -978,5 +978,30 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   setTimeout(open,1200);
 })();
 </script>
+<!-- Light snowfall when the store opens. SECONDS = 0 keeps it snowing all the time. -->
+<canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:120;transition:opacity 2s"></canvas>
+<script>
+(function(){
+  var SECONDS=15, c=document.getElementById("snow"), x=c.getContext("2d");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
+  var w,h,flakes=[],last=0,stop=false;
+  function size(){var r=window.devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
+  size();addEventListener("resize",size);
+  for(var i=0,n=w<640?35:70;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:1.5+Math.random()*2.5,v:25+Math.random()*35,p:Math.random()*6.3});
+  function draw(t){
+    if(stop)return;
+    var d=Math.min(0.05,(t-last)/1000||0);last=t;
+    x.clearRect(0,0,w,h);x.fillStyle="#fff";x.strokeStyle="rgba(120,160,205,.75)";x.lineWidth=1;
+    flakes.forEach(function(f){
+      f.y+=f.v*d;f.p+=d;f.x+=Math.sin(f.p)*14*d;
+      if(f.y>h+5){f.y=-5;f.x=Math.random()*w}
+      x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill();x.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  if(SECONDS)setTimeout(function(){c.style.opacity=0;setTimeout(function(){stop=true;c.remove()},2000)},SECONDS*1000);
+})();
+</script>
 </body>
 </html>

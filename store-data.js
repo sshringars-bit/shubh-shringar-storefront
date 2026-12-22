@@ -4,12 +4,15 @@
 window.STORE = {
   nextId: 23,
   categories: [
-  {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-vcvwgl.jpg"},
-  {"slug":"wedding","name":"Wedding Articles","icon":"💍","color":"#f7e6c4"},
-  {"slug":"home","name":"Home Decor","icon":"🏺","color":"#dfeadf"},
-  {"slug":"toran","name":"Toran / Bandhanwar","icon":"🎊","color":"#fde7c8"},
-  {"slug":"pooja","name":"Pooja Articles","icon":"🛕","color":"#f6e0b5"},
-  {"slug":"bangles","name":"Bangles & Bracelets","icon":"📿","color":"#e9dcf2"}
+  {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-1chwodb.jpg"},
+  {"slug":"wedding","name":"Wedding Articles","icon":"💍","color":"#f7e6c4","img":"images/cat-wedding-1g1ezfr.jpg"},
+  {"slug":"home","name":"Home Decor","icon":"🏺","color":"#dfeadf","img":"images/cat-home-1ewkduo.jpg"},
+  {"slug":"toran","name":"Toran / Bandhanwar","icon":"🎊","color":"#fde7c8","img":"images/cat-toran-ir3n0i.jpg"},
+  {"slug":"pooja","name":"Pooja Articles","icon":"🛕","color":"#f6e0b5","img":"images/cat-pooja-itddl0.jpg"},
+  {"slug":"bangles","name":"Bangles & Bracelets","icon":"📿","color":"#e9dcf2","img":"images/cat-bangles-l6yxof.jpg"},
+  {"slug":"laddu-gopal-dress","name":"Laddu Gopal Dress","icon":"🛍️","img":"images/cat-laddu-gopal-dress-14mlnqs.jpg"},
+  {"slug":"mata-rani-dress","name":"Mata Rani Dress","icon":"🛍️","img":"images/cat-mata-rani-dress-11fmjsf.jpg"},
+  {"slug":"new-born-baby-welcome-home-products","name":"New Born Baby Welcome Home Products","icon":"🛍️","img":"images/cat-new-born-baby-welcome-home-products-qiex5r.jpg"}
   ],
   collections: [
   {"slug":"art","name":"Art and Craft Collections","icon":"🎨","grad":"linear-gradient(135deg,#7b3a3f,#b0566a)"},

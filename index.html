@@ -88,6 +88,11 @@ section.blk{margin:34px auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
 .card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.07);display:flex;flex-direction:column;transition:.2s;position:relative}
 .card:hover{box-shadow:0 10px 24px rgba(0,0,0,.13)}
+.card .pimg{height:auto;aspect-ratio:1/1}
+.otag{position:absolute;left:10px;bottom:10px;background:#2e8b57;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;z-index:2}
+.sold{position:absolute;inset:0;background:rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;z-index:1}
+.sold b{background:#2b2024;color:#fff;padding:7px 16px;border-radius:999px;font-size:13px;letter-spacing:.5px}
+.card .pname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .pimg{height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .pimg img{width:100%;height:100%;object-fit:cover}
 .pimg .emo{font-size:76px}
@@ -108,7 +113,8 @@ section.blk{margin:34px auto}
 .btn.wa:hover{background:#1ea952}
 .btn.block{width:100%}
 .btn[disabled]{background:#c9bfc3;cursor:not-allowed}
-.card .btn{margin-top:auto;padding:10px;font-size:14px}
+.card .btn{margin-top:auto;padding:10px;font-size:14px;width:100%;border-radius:999px;white-space:nowrap}
+.card .btn[disabled]{background:#cfc5c0;cursor:not-allowed}
 
 /* promo */
 .promo{background:linear-gradient(110deg,var(--accent-soft),#fff);border:1.5px dashed var(--accent);border-radius:18px;padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
@@ -258,9 +264,16 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   .btns{grid-template-columns:1fr}
   .page{padding:20px}
 }
-.bnav,.csheet{display:none}
+.bnav,.csheet,.rcats{display:none}
 @media(max-width:640px){
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header .cats{display:none}
+  .rcats{display:flex;gap:6px;overflow-x:auto;padding:12px 10px 4px;scrollbar-width:none}
+  .rcats::-webkit-scrollbar{display:none}
+  .rcats a{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:600 11px/1.3 system-ui,sans-serif;color:inherit;text-decoration:none}
+  .rcats span{width:60px;height:60px;border-radius:50%;background:#f6ead3;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:29px}
+  .rcats a.on{color:#7b3a3f}
+  .rcats a.on span{border-color:#7b3a3f}
   .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom)}
   .bnav a,.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;background:none;border:0;font:600 12px/1.2 system-ui,sans-serif;color:#7a6a70;text-decoration:none;cursor:pointer}
   .bnav i{font-style:normal;font-size:21px;line-height:1}
@@ -337,6 +350,7 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   <nav class="cats"><div class="navrow" id="nav"></div></nav>
 </header>
 
+<nav class="rcats" id="rcats" aria-label="Shop by category"></nav>
 <main id="app"></main>
 
 <footer>
@@ -532,12 +546,12 @@ function sumHtml(t){
 function media(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">` : `<span class="emo">${p.em}</span>`; }
 function card(p){
   return `<div class="card">
-    <a class="pimg" href="#/p/${p.id}" style="background:${p.color}" aria-label="${esc(p.name)}">${media(p)}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}</a>
+    <a class="pimg" href="#/p/${p.id}" style="background:${p.color}" aria-label="${esc(p.name)}">${media(p)}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}${p.out?`<span class="sold"><b>SOLD OUT</b></span>`:off(p)>0?`<span class="otag">${off(p)}% OFF</span>`:""}</a>
     <button class="wish ${wish.includes(p.id)?"on":""}" data-wish="${p.id}" data-act="wish" data-id="${p.id}" aria-label="Add to wishlist">♥</button>
     <div class="pbody">
       <div class="pcat">${esc(catBy(p.cat).name)}</div>
       <a class="pname" href="#/p/${p.id}">${esc(p.name)}</a>
-      <div class="price">${money(p.price)}<s>${money(p.mrp)}</s><small>${off(p)}% off</small></div>
+      <div class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""}</div>
       <button class="btn" data-act="add" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button>
     </div></div>`;
 }
@@ -783,6 +797,9 @@ function route(){
   $$("#nav a").forEach(x => x.classList.toggle("on", x.dataset.k === cur));
   const bk = !r ? "home" : (r==="c"||r==="col"||r==="all") ? "cats" : r;
   $$("#bnav [data-b]").forEach(x => x.classList.toggle("on", x.dataset.b === bk));
+  $$("#rcats a").forEach(x => x.classList.toggle("on", x.dataset.k === cur));
+  const sel = $("#rcats a.on"); if(sel) $("#rcats").scrollLeft = sel.offsetLeft - $("#rcats").clientWidth/2 + sel.clientWidth/2;
+  $("#rcats").style.display = ["p","checkout","track","page"].includes(r) ? "none" : "";
   window.scrollTo(0,0);
 }
 
@@ -805,6 +822,8 @@ function buildChrome(){
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;
   const tile = (to,c) => `<a href="${to}" data-act="close"><span>${c.icon}</span>${esc(c.name)}</a>`;
+  const round = (k,c) => `<a href="#/${k}" data-k="${k}"><span>${c.icon}</span>${esc(c.name)}</a>`;
+  $("#rcats").innerHTML = round("all",{icon:"🛍️",name:"All products"}) + CATEGORIES.map(c=>round("c/"+c.slug,c)).join("") + COLLECTIONS.map(c=>round("col/"+c.slug,c)).join("");
   $("#csheet").innerHTML = `<h3>Categories <button class="xbtn" data-act="close" aria-label="Close">×</button></h3>
     <div class="cgrid">${tile("#/all",{icon:"🛍️",name:"All products"})}${CATEGORIES.map(c=>tile("#/c/"+c.slug,c)).join("")}</div>
     <h4>Collections</h4><div class="cgrid">${COLLECTIONS.map(c=>tile("#/col/"+c.slug,c)).join("")}</div>`;

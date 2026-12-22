@@ -593,6 +593,24 @@ header .logo img{height:128px;max-width:200px}
  .wlead{grid-column:1/-1;grid-row:auto}
 }
 </style>
+<!-- Big banner with two side banners -->
+<style>
+.hgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.hmain{display:flex;flex-direction:column;min-width:0}
+.hmain .slide{flex:1;min-height:340px}
+.hside{display:grid;grid-template-rows:1fr 1fr;gap:14px;margin-bottom:19px}
+.sban{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0}
+.sban h3{color:#fff;font-size:clamp(19px,2.2vw,28px);line-height:1.15;position:relative;z-index:1}
+.sban span{background:#f6e7c1;color:var(--brand-dark);border-radius:3px;padding:7px 14px;font-size:13px;font-weight:700;position:relative;z-index:1}
+.sban i{position:absolute;right:10px;bottom:-8px;font-size:92px;font-style:normal;opacity:.28;line-height:1}
+@media(max-width:800px){
+ .hgrid{grid-template-columns:minmax(0,1fr);gap:6px}
+ .hmain .slide{min-height:240px}
+ .hside{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px;margin:0}
+ .sban{padding:14px;min-height:130px}
+ .sban i{font-size:60px}
+}
+</style>
 </head>
 <body>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
@@ -707,6 +725,11 @@ const PAGES = {
     <p>By ordering from this website you agree to these terms.</p>
     <ul><li>Prices are in Indian Rupees (INR) and may change without notice.</li><li>An order is confirmed only after we confirm it with you on WhatsApp.</li><li>Product photos are for reference. As our products are handmade, slight variations in colour, size and finish are normal.</li><li>We may cancel an order if an item is unavailable and will refund any amount paid.</li></ul>` }
 };
+// The two smaller banners beside the big one
+const SIDE_BANNERS = [
+  {t:"Pooja and festive picks", btn:"Shop now", cat:/pooja/i, em:"🪔", grad:"linear-gradient(135deg,#8a3b12,#d98a3d)"},
+  {t:"Gifts for every occasion", btn:"Explore", to:"#/all", em:"🎁", grad:"linear-gradient(135deg,#43295f,#8b68b5)"}
+];
 /* ===================== END OF EDIT SECTION ===================== */
 
 /* ---------- helpers ---------- */
@@ -896,10 +919,14 @@ function closing(){
       ${why("🤲","Made by hand","Carefully crafted and handpicked.")}${why("💬","Order on WhatsApp","Chat with us directly.")}${why("🎁","Gift ready","Gift packing on request.")}
       ${why("🚚","Pan-India delivery","Packed safely, sent to your door.")}${why("✨","Custom designs","Made for your occasion.")}${why("🏷️","Welcome offer","Use code WELCOME10 at checkout.")}</div></section>`;
 }
+function sideBanner(b){
+  const c = b.cat && CATEGORIES.find(x => b.cat.test(x.name));
+  return `<a class="sban" href="${c ? "#/c/"+c.slug : b.to || "#/all"}" style="background:${b.grad}"><i>${b.em}</i><h3>${esc(b.t)}</h3><span>${esc(b.btn)}</span></a>`;
+}
 function homeView(){
   setTitle("");
   app.innerHTML = `
-    <div class="wrap hero"><div class="slide" id="slide"></div><div class="dots" id="dots"></div></div>
+    <div class="wrap hero hgrid"><div class="hmain"><div class="slide" id="slide"></div><div class="dots" id="dots"></div></div><div class="hside">${SIDE_BANNERS.map(sideBanner).join("")}</div></div>
     ${ticker()}
     <div class="wrap terms"><strong>Good to know</strong><div><span>🚚</span><p><small>Delivery</small><b>Across India</b></p></div><div><span>📦</span><p><small>Free shipping</small><b>On ₹${CONFIG.freeShipAbove} and above</b></p></div><div><span>🎁</span><p><small>Gifting</small><b>Gift packing available</b></p></div><div><span>💬</span><p><small>Ordering</small><b>Easy on WhatsApp</b></p></div><div><span>🤲</span><p><small>Craft</small><b>Handmade with love</b></p></div></div>
     ${arrivals()}

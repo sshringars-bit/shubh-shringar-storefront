@@ -97,9 +97,12 @@ label.f textarea{min-height:84px;resize:vertical}
   .grow input,.grow select{padding:9px;border:1px solid #d8ccc4;border-radius:8px;font:inherit}
   .gi{width:52px;height:52px;flex:none;padding:0;border:1px dashed #cdb89a;border-radius:10px;background:#fffaf2;cursor:pointer;overflow:hidden;font-size:11px;color:#7b3a3f;line-height:1.2}
   .gi img{width:100%;height:100%;object-fit:cover;display:block}.gi b{display:block;font-size:17px}
+  #gbody .grow input{min-width:0}
+  @media(max-width:560px){.grow select{order:4;margin-left:60px}}
+  #groups{min-width:0;overflow-wrap:anywhere}
   .gx{font-size:12px;border:0;background:none;color:#7a6a70;text-decoration:underline;cursor:pointer}.grow .gn{flex:1;min-width:110px}
   .grow small{min-width:64px;color:#7a6a70}
-  @media(max-width:560px){.grow[data-i] small{order:5;flex:1 0 100%;margin:-4px 0 4px 60px}}
+  @media(max-width:560px){.grow[data-i] small{order:5;flex:1 0 calc(100% - 60px);margin:-4px 0 4px 60px}}
   </style>
   <details id="groups"><summary>Categories and collections</summary><p class="hint" style="margin:8px 0 0">Tap the square to add or change its image. Square photos look best.</p><div id="gbody"></div><input type="file" id="gfile" accept="image/*" hidden></details>
 
@@ -178,7 +181,7 @@ label.f textarea{min-height:84px;resize:vertical}
   <div class="modal" style="max-width:380px">
     <div class="mh"><h2>Crop image</h2></div>
     <div class="mb">
-      <canvas id="cropC" width="600" height="600" style="width:100%;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:move"></canvas>
+      <canvas id="cropC" width="600" height="600" style="width:min(100%,42vh);justify-self:center;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:move"></canvas>
       <label class="f">Zoom<input id="cropZ" type="range" min="0" max="1000"></label>
       <span class="hint">Drag the photo to move it. Keep the item in the middle.</span>
     </div>

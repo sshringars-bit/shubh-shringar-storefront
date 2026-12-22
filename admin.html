@@ -118,6 +118,13 @@ label.f textarea{min-height:84px;resize:vertical}
   .bpv b,.bpv span{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.7)}
   .bn .acts{justify-content:flex-start;flex:1 1 200px}
   </style>
+  <style>
+  #info{margin:0 0 14px;padding:14px;border:1px solid #e4d8d0;border-radius:12px;background:#fff}
+  #info summary{font-weight:700;cursor:pointer}
+  #ibody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
+  </style>
+  <details id="info"><summary>Email and links</summary><p class="hint" style="margin:8px 0 0">Paste the full link of your own page or shop. Leave a box empty if you have none.</p><div id="ibody"></div></details>
+
   <details id="banners"><summary>Home page banners</summary><div id="bbody"></div><input type="file" id="bfile" accept="image/*" hidden></details>
 
   <details class="help" id="help">
@@ -280,6 +287,7 @@ function changes(){
   lm.forEach((v,id)=>{if(!dm.has(id))del++});
   const groups=["categories","collections"].filter(k=>stable(LIVE[k])!==stable(D[k]));
   if(stable(LIVE.banners||null)!==stable(D.banners||null))groups.push("banners");
+  if(stable(LIVE.info||null)!==stable(D.info||null))groups.push("email and links");
   return{add,edit,del,groups,total:add+edit+del+groups.length};
 }
 const catBy=s=>D.categories.find(c=>c.slug===s);
@@ -308,6 +316,7 @@ function render(){
   renderBanner();
   renderGroups();
   renderBanners();
+  renderInfo();
   const sel=$("#fcat").value;fillCatFilter();$("#fcat").value=D.categories.some(c=>c.slug===sel)?sel:"";
   const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
   const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
@@ -397,6 +406,22 @@ $("#gfile").onchange=async e=>{
     openCrop(s,out=>{if(x){x.img=out;saveGroups("Image added")}else{newImg[k]=out;renderGroups()}});
   }catch(err){toast("That file could not be read as a photo")}
 };
+
+/* ---------- email and links ---------- */
+const INFO_FIELDS=[["email","Email address","support@shubhshringarcreations.in"],["facebook","Facebook page link"],["instagram","Instagram profile link"],["myntra","Myntra shop link"],["amazon","Amazon shop link"],["flipkart","Flipkart shop link"],["meesho","Meesho shop link"]];
+function renderInfo(){
+  const v=D.info||{};
+  $("#ibody").innerHTML=INFO_FIELDS.map(([k,n,ph])=>`<label class="f">${n}<input data-info="${k}" value="${esc(v[k]||"")}" placeholder="${ph||"https://..."}"></label>`).join("");
+}
+$("#ibody").addEventListener("change",e=>{
+  const k=e.target.dataset.info;if(!k)return;
+  let v=e.target.value.trim();
+  if(v&&k!=="email"&&!/^https?:\/\//i.test(v))v="https://"+v;
+  const info=Object.assign({},D.info);
+  if(v)info[k]=v;else delete info[k];
+  if(Object.keys(info).length)D.info=info;else delete D.info;
+  persist();renderBanner();e.target.value=v;toast("Saved (not published yet)");
+});
 
 /* ---------- home page banners ---------- */
 const MAXSLIDES=10;
@@ -670,7 +695,7 @@ function fmt(d){
    This file is written by admin.html ("Download update package"). You can also edit it by hand.
    Upload it next to index.html to publish product changes. */
 window.STORE = {
-  nextId: ${d.nextId},${d.banners?"\n  banners: "+JSON.stringify(d.banners)+",":""}
+  nextId: ${d.nextId},${d.banners?"\n  banners: "+JSON.stringify(d.banners)+",":""}${d.info?"\n  info: "+JSON.stringify(d.info)+",":""}
   categories: [
 ${L(d.categories)}
   ],

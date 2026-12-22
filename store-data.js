@@ -3,6 +3,7 @@
    Upload it next to index.html to publish product changes. */
 window.STORE = {
   nextId: 23,
+  info: {"instagram":"https://www.instagram.com/shubhshringarcreations/","facebook":"https://www.facebook.com/profile.php?id=61590487776241","amazon":"https://www.amazon.in/stores/ShubhShringarCreations/page/6EF86507-B0A7-4EFE-A3BA-52FC4A156BF3?lp_asin=B0H4HPDHRB&ref_=cm_sw_r_ud_ast_store_Q6MKHCD1ABFQY8619G24"},
   categories: [
   {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-1chwodb.jpg"},
   {"slug":"wedding","name":"Wedding Articles","icon":"💍","color":"#f7e6c4","img":"images/cat-wedding-1g1ezfr.jpg"},

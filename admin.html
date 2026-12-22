@@ -109,13 +109,16 @@ label.f textarea{min-height:84px;resize:vertical}
   <style>
   #banners{margin:0 0 14px;padding:14px;border:1px solid #e4d8d0;border-radius:12px;background:#fff}
   #banners summary{font-weight:700;cursor:pointer}
-  #banners h3{margin:16px 0 4px;font-size:15px}
+  #banners h3{margin:18px 0 4px;font-size:15px}
+  .bset{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
   .bn{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-  .bpic{width:200px;max-width:100%;aspect-ratio:5/2;padding:0;border:1px dashed #cdb89a;border-radius:10px;background:#fffaf2;color:#7b3a3f;cursor:pointer;overflow:hidden;font-weight:600}
-  .bpic img{width:100%;height:100%;object-fit:cover;display:block}
-  .bn label{flex:1 1 180px}
+  .bn.off .bpv{opacity:.4}
+  .bpv{width:220px;max-width:100%;aspect-ratio:5/2;border-radius:10px;overflow:hidden;position:relative;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 12px;font-size:12px;line-height:1.3}
+  .bpv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .bpv b,.bpv span{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .bn .acts{justify-content:flex-start;flex:1 1 200px}
   </style>
-  <details id="banners"><summary>Home page banners</summary><p class="hint" style="margin:8px 0 0">Use wide pictures. Big banner: 1500 × 600. Small banners: 1000 × 400. Put any words inside the picture itself. An empty place keeps the current design.</p><div id="bbody"></div><input type="file" id="bfile" accept="image/*" hidden></details>
+  <details id="banners"><summary>Home page banners</summary><div id="bbody"></div><input type="file" id="bfile" accept="image/*" hidden></details>
 
   <details class="help" id="help">
     <summary>How do my changes reach the store? (3 steps)</summary>
@@ -185,6 +188,24 @@ label.f textarea{min-height:84px;resize:vertical}
       <button type="submit" class="btn">Save product</button>
     </div>
   </form>
+</div>
+
+<!-- banner form -->
+<div class="ov" id="bOv">
+  <div class="modal" style="max-width:520px">
+    <div class="mh"><h2 id="bTitle">Banner</h2></div>
+    <div class="mb">
+      <div class="bpv" id="bPrev" style="width:100%"></div>
+      <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" id="bPickBtn">Choose picture</button><button type="button" class="btn ghost sm" id="bCrop">Adjust picture</button><button type="button" class="btn ghost sm" id="bNoImg">Remove picture</button></div>
+      <span class="hint" id="bSize"></span>
+      <label class="f">Heading <span class="hint">leave all three text boxes empty to show only the picture</span><input id="bT" maxlength="70"></label>
+      <label class="f">Small text<input id="bP" maxlength="120"></label>
+      <div class="row2"><label class="f">Button text<input id="bBtn" maxlength="20"></label><label class="f">Opens<select id="bTo"></select></label></div>
+      <div class="row3"><label class="f">Colour<select id="bC"></select></label><label class="f">Emoji<input id="bEm" maxlength="4"></label><label class="f">Text position<select id="bMid"><option value="">Left</option><option value="1">Centre</option></select></label></div>
+      <span class="hint">Colour and emoji show only when there is no picture.</span>
+    </div>
+    <div class="mf"><button type="button" class="btn ghost" id="bCancel">Cancel</button><button type="button" class="btn" id="bSaveBtn">Save banner</button></div>
+  </div>
 </div>
 
 <!-- crop -->
@@ -378,40 +399,104 @@ $("#gfile").onchange=async e=>{
 };
 
 /* ---------- home page banners ---------- */
-const MAXSLIDES=5;
-const bGet=()=>{const b=D.banners||{};return{main:clone(b.main||[]),side:clone(b.side||[null,null])}};
-function bSave(b,msg){
-  if(b.main.length||b.side.some(Boolean))D.banners=b;else delete D.banners;
-  persist();render();toast(msg+" (not published yet)");
+const MAXSLIDES=10;
+const GRADS=["linear-gradient(120deg,#552528,#7b3a3f 55%,#b8863b)","linear-gradient(120deg,#6b4a14,#a1702a 55%,#d3a24c)","linear-gradient(120deg,#1f4556,#2f5d73 55%,#3d8a8f)","linear-gradient(135deg,#8a3b12,#d98a3d)","linear-gradient(135deg,#43295f,#8b68b5)","linear-gradient(135deg,#2f5233,#7a9e58)","linear-gradient(135deg,#8e2f5a,#d9779b)"];
+const GNAMES=["Maroon","Gold","Teal","Orange","Purple","Green","Pink"];
+const DEF_MAIN=[
+  {t:"Celebrate every occasion with Shubh Shringar",p:"Brooches, wedding articles, toran and pooja items, crafted with love and made by hand.",btn:"Shop now",to:"#/all",em:"🪔",c:0},
+  {t:"Wedding collection for your special day",p:"Kalash sets, thalis, gift hampers and more for every wedding ritual.",btn:"View collection",to:"#/col/wedding-c",em:"💍",c:1},
+  {t:"Kahna Ji Poshak and shringar",p:"Beautiful poshak, mukut and accessories for your Laddu Gopal.",btn:"Explore",to:"#/col/kahnaji",em:"🦚",c:2}
+];
+const defSide=i=>{
+  const c=D.categories.find(x=>/pooja/i.test(x.name));
+  return [{t:"Pooja and festive picks",btn:"Shop now",to:c?"#/c/"+c.slug:"#/all",em:"🪔",c:3},{t:"Gifts for every occasion",btn:"Explore",to:"#/all",em:"🎁",c:4}][i];
+};
+function bGet(){
+  const b=D.banners||{};
+  const main=b.main&&(b.v||b.main.length)?b.main:DEF_MAIN;
+  return{v:2,layout:b.layout||"split",speed:b.speed===undefined?5:b.speed,effect:b.effect||"fade",arrows:b.arrows!==false,
+    main:clone(main),side:[0,1].map(i=>clone((b.side||[])[i]||defSide(i)))};
 }
+function bSave(b,msg){D.banners=b;persist();render();toast(msg+" (not published yet)")}
 const linkOptions=to=>[["#/all","All products"],...D.categories.map(c=>["#/c/"+c.slug,"Category: "+c.name]),...D.collections.map(c=>["#/col/"+c.slug,"Collection: "+c.name])]
   .map(([v,n])=>`<option value="${esc(v)}" ${v===to?"selected":""}>${esc(n)}</option>`).join("");
+const preview=x=>(x.img?`<img src="${esc(x.img)}" alt="">`:"")+(x.t?`<b>${esc(x.em&&!x.img?x.em+" ":"")}${esc(x.t)}</b>`:"")+(x.btn?`<span>${esc(x.btn)} ›</span>`:"");
+const opts=(list,cur)=>list.map(([v,n])=>`<option value="${v}" ${String(v)===String(cur)?"selected":""}>${n}</option>`).join("");
 function renderBanners(){
   const b=bGet();
-  const row=(k,i,x,label)=>`<div class="bn" data-k="${k}" data-i="${i}"><button type="button" class="bpic" data-b="pick" aria-label="${label}">${x?`<img src="${esc(x.img)}" alt="${label}">`:"＋ "+label}</button>${x?`<label class="f">Opens<select>${linkOptions(x.to)}</select></label><button type="button" class="btn ghost sm" data-b="del" style="color:var(--red)">Remove</button>`:""}</div>`;
-  $("#bbody").innerHTML="<h3>Big sliding banner</h3>"+b.main.map((x,i)=>row("main",i,x,"Picture "+(i+1))).join("")
-    +(b.main.length<MAXSLIDES?row("main",b.main.length,null,"Add big banner"):"")
-    +"<h3>Two small banners</h3>"+row("side",0,b.side[0],"Top banner")+row("side",1,b.side[1],"Bottom banner");
+  const set=(id,label,list,cur)=>`<label class="f">${label}<select data-set="${id}">${opts(list,cur)}</select></label>`;
+  const row=(k,i,x)=>`<div class="bn ${x.hide?"off":""}" data-k="${k}" data-i="${i}"><div class="bpv" style="background:${GRADS[x.c||0]}">${preview(x)}</div><div class="acts">
+    <button type="button" class="btn sm" data-b="edit">Edit</button>
+    ${k==="main"?`<button type="button" class="btn ghost sm" data-b="up" ${i?"":"disabled"} aria-label="Move up">↑</button><button type="button" class="btn ghost sm" data-b="down" ${i<b.main.length-1?"":"disabled"} aria-label="Move down">↓</button><button type="button" class="btn ghost sm" data-b="copy" ${b.main.length<MAXSLIDES?"":"disabled"}>Copy</button>`:""}
+    <button type="button" class="btn ghost sm" data-b="hide">${x.hide?"Show":"Hide"}</button>
+    ${k==="main"?`<button type="button" class="btn ghost sm" data-b="del" style="color:var(--red)">Delete</button>`:""}</div></div>`;
+  $("#bbody").innerHTML=`<div class="bset">
+    ${set("layout","Layout",[["split","Big + 2 small beside"],["full","Full width, 2 small below"],["only","Big banner only"]],b.layout)}
+    ${set("speed","Change banner every",[[3,"3 seconds (fast)"],[5,"5 seconds"],[7,"7 seconds"],[10,"10 seconds (slow)"],[0,"Do not move on its own"]],b.speed)}
+    ${set("effect","Moving style",[["fade","Fade"],["slide","Slide in"],["none","No effect"]],b.effect)}
+    ${set("arrows","Arrows on the banner",[[1,"Show"],[0,"Hide"]],b.arrows?1:0)}</div>
+    <h3>Big sliding banners (${b.main.length} of ${MAXSLIDES})</h3>${b.main.map((x,i)=>row("main",i,x)).join("")}
+    <div class="bn"><button type="button" class="btn sm" data-b="add" ${b.main.length<MAXSLIDES?"":"disabled"}>＋ Add banner</button></div>
+    <h3>Two small banners</h3>${b.side.map((x,i)=>row("side",i,x)).join("")}
+    <div class="bn"><button type="button" class="btn ghost sm" data-b="reset">Restore original banners</button></div>`;
 }
-let bPick=null;
+$("#bbody").addEventListener("change",e=>{
+  const k=e.target.dataset.set;if(!k)return;
+  const b=bGet(),v=e.target.value;
+  b[k]=k==="speed"?+v:k==="arrows"?v==="1":v;bSave(b,"Setting saved");
+});
 $("#bbody").addEventListener("click",e=>{
   const t=e.target.closest("[data-b]");if(!t)return;
-  const r=t.closest(".bn"),k=r.dataset.k,i=+r.dataset.i;
-  if(t.dataset.b==="pick"){bPick={k,i};$("#bfile").click();return}
-  const b=bGet();if(k==="main")b.main.splice(i,1);else b.side[i]=null;
-  bSave(b,"Banner removed");
+  const a=t.dataset.b,r=t.closest(".bn"),k=r.dataset.k,i=+r.dataset.i,b=bGet();
+  if(a==="add")return openBanner("main",b.main.length,{to:"#/all",c:0},true);
+  if(a==="reset")return confirmBox("Restore original banners?","Your banner changes will be removed.","Restore",()=>{delete D.banners;persist();render();toast("Original banners restored (not published yet)")});
+  if(a==="edit")return openBanner(k,i,b[k][i]);
+  if(a==="del")return confirmBox("Delete this banner?","It will be removed from your store when you publish.","Delete",()=>{b.main.splice(i,1);bSave(b,"Banner deleted")});
+  if(a==="up"||a==="down"){const j=i+(a==="up"?-1:1);[b.main[i],b.main[j]]=[b.main[j],b.main[i]]}
+  if(a==="copy")b.main.splice(i+1,0,clone(b.main[i]));
+  if(a==="hide"){if(b[k][i].hide)delete b[k][i].hide;else b[k][i].hide=true}
+  bSave(b,"Banner updated");
 });
-$("#bbody").addEventListener("change",e=>{
-  const r=e.target.closest(".bn");if(!r)return;
-  const b=bGet();b[r.dataset.k][+r.dataset.i].to=e.target.value;bSave(b,"Link saved");
-});
+
+/* one banner form */
+let BF=null;
+function bPaint(){
+  const x=bRead(),p=$("#bPrev");
+  p.style.background=GRADS[x.c||0];p.innerHTML=preview(x)||"<span>Choose a picture or type a heading</span>";
+  $("#bCrop").style.display=$("#bNoImg").style.display=x.img?"":"none";
+}
+function bRead(){
+  const x={to:$("#bTo").value,c:+$("#bC").value};
+  if(BF.img)x.img=BF.img;
+  [["t","#bT"],["p","#bP"],["btn","#bBtn"],["em","#bEm"]].forEach(([k,id])=>{const v=$(id).value.trim();if(v)x[k]=v});
+  if($("#bMid").value)x.mid=true;
+  if(BF.hide)x.hide=true;
+  return x;
+}
+function openBanner(k,i,x,isNew){
+  BF={k,i,img:x.img||"",hide:x.hide};
+  $("#bTitle").textContent=isNew?"Add banner":"Edit banner";
+  $("#bSize").textContent="Best picture size: "+(k==="main"?"1500 × 600":"1000 × 400")+". On phones, the sides of a picture with text on it may be trimmed.";
+  $("#bT").value=x.t||"";$("#bP").value=x.p||"";$("#bBtn").value=x.btn||"";$("#bEm").value=x.em||"";$("#bMid").value=x.mid?"1":"";
+  $("#bTo").innerHTML=linkOptions(x.to);
+  $("#bC").innerHTML=opts(GNAMES.map((n,j)=>[j,n]),x.c||0);
+  bPaint();$("#bOv").classList.add("show");
+}
+const bCloseForm=()=>{$("#bOv").classList.remove("show");BF=null};
+$("#bOv").addEventListener("input",()=>BF&&bPaint());
+$("#bCancel").onclick=bCloseForm;
+$("#bSaveBtn").onclick=()=>{
+  const x=bRead();
+  if(!x.img&&!x.t){toast("Choose a picture or type a heading");return}
+  const b=bGet();b[BF.k][BF.i]=x;bCloseForm();bSave(b,"Banner saved");
+};
+const bSetImg=src=>{const w=BF.k==="main"?1500:1000;openCrop(src,img=>{BF.img=img;bPaint()},w,w*.4)};
+$("#bPickBtn").onclick=()=>$("#bfile").click();
+$("#bCrop").onclick=()=>bSetImg(BF.img);
+$("#bNoImg").onclick=()=>{BF.img="";bPaint()};
 $("#bfile").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f||!bPick)return;
-  const {k,i}=bPick,w=k==="main"?1500:1000;
-  try{
-    const src=await shrink(f,2400);
-    openCrop(src,img=>{const b=bGet();b[k][i]={img,to:(b[k][i]&&b[k][i].to)||"#/all"};bSave(b,"Banner added")},w,w*.4);
-  }catch(err){toast("That file could not be read as a photo")}
+  const f=e.target.files[0];e.target.value="";if(!f||!BF)return;
+  try{bSetImg(await shrink(f,2400))}catch(err){toast("That file could not be read as a photo")}
 };
 
 /* ---------- crop ---------- */
@@ -615,7 +700,7 @@ async function exportPkg(){
     const n=`images/${k==="categories"?"cat":"col"}-${c.slug}-${hash(c.img)}.jpg`;files.push([n,c.img]);c.img=n;
   }));
   if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{
-    if(!x||!x.img.startsWith("data:"))return;
+    if(!x||!x.img||!x.img.startsWith("data:"))return;
     const n=`images/banner-${hash(x.img)}.jpg`;files.push([n,x.img]);x.img=n;
   });
   const text=fmt(out);

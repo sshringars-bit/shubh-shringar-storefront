@@ -593,30 +593,48 @@ header .logo img{height:128px;max-width:200px}
  .wlead{grid-column:1/-1;grid-row:auto}
 }
 </style>
-<!-- Big banner with two side banners -->
+<!-- Home page banners (managed from admin.html) -->
 <style>
 .hgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
-.hmain{display:flex;flex-direction:column;min-width:0}
-.hmain .slide{flex:1;min-height:340px}
-.hmain .slide.pic{flex:none;min-height:0;aspect-ratio:5/2;padding:0}
-.slide.pic a{position:absolute;inset:0}
-.sban.pic{padding:0;min-height:0;aspect-ratio:5/2}
-.sban.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hside{display:grid;grid-template-rows:1fr 1fr;gap:14px;margin-bottom:19px}
-.sban{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0}
+.hmain{display:flex;flex-direction:column;min-width:0;position:relative}
+.hmain .slide{flex:1;min-height:340px;touch-action:pan-y;padding-inline:60px}
+.hmain .slide.pic{flex:none;min-height:0;aspect-ratio:5/2}
+.hmain .slide.pic.words{aspect-ratio:auto;flex:1;min-height:340px}
+.slide>.cover,.sban>.cover{position:absolute;inset:0;z-index:2}
+.slide.mid{align-items:center;text-align:center}
+.slide.mid .cta{align-self:center}
+.slide.fx-fade{animation:bfade .7s ease}
+.slide.fx-slide{animation:bslide .5s ease}
+@keyframes bfade{from{opacity:.25}to{opacity:1}}
+@keyframes bslide{from{opacity:.3;translate:60px 0}to{opacity:1;translate:0 0}}
+.harrows button{position:absolute;top:calc(50% - 30px);z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--brand);font-size:22px;cursor:pointer;left:8px}
+.harrows button+button{left:auto;right:8px}
+.hside{display:grid;grid-auto-rows:1fr;gap:14px;margin-bottom:19px;min-width:0}
+.sban{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-width:0;min-height:150px}
+.sban.mid{align-items:center;text-align:center}
 .sban h3{color:#fff;font-size:clamp(19px,2.2vw,28px);line-height:1.15;position:relative;z-index:1}
+.sban p{font-size:13px;position:relative;z-index:1}
 .sban span{background:#f6e7c1;color:var(--brand-dark);border-radius:3px;padding:7px 14px;font-size:13px;font-weight:700;position:relative;z-index:1}
 .sban i{position:absolute;right:10px;bottom:-8px;font-size:92px;font-style:normal;opacity:.28;line-height:1}
+.sban.pic:not(.words){padding:0;min-height:0;aspect-ratio:5/2}
+.sban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sban.pic.words::after{content:"";position:absolute;inset:0;background:rgba(30,10,14,.4)}
+/* other layouts */
+.hgrid.full,.hgrid.only,.hgrid.nomain,.hgrid.noside{grid-template-columns:minmax(0,1fr)}
+.hgrid.full .hside{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0}
 @media(max-width:800px){
  .hgrid{grid-template-columns:minmax(0,1fr);gap:6px}
- .hmain .slide{min-height:240px}
- .hmain .slide.pic{min-height:0}
- .hside:has(.pic){grid-template-columns:1fr}
- .sban.pic{min-height:0;padding:0}
- .hside{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px;margin:0}
+ .hmain .slide,.hmain .slide.pic.words{min-height:240px}
+ .hmain .slide{padding-inline:42px}
+ .hmain .slide.pic:not(.words){min-height:0}
+ .harrows button{width:30px;height:30px;font-size:18px;left:4px}
+ .harrows button+button{right:4px}
+ .hside{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:0}
+ .hside:has(.pic){grid-auto-flow:row}
  .sban{padding:14px;min-height:130px}
  .sban i{font-size:60px}
 }
+@media(prefers-reduced-motion:reduce){.slide.fx-fade,.slide.fx-slide{animation:none}}
 </style>
 </head>
 <body>
@@ -732,10 +750,12 @@ const PAGES = {
     <p>By ordering from this website you agree to these terms.</p>
     <ul><li>Prices are in Indian Rupees (INR) and may change without notice.</li><li>An order is confirmed only after we confirm it with you on WhatsApp.</li><li>Product photos are for reference. As our products are handmade, slight variations in colour, size and finish are normal.</li><li>We may cancel an order if an item is unavailable and will refund any amount paid.</li></ul>` }
 };
-// The two smaller banners beside the big one
+// Colours for banners (same list as in admin.html)
+const BANNER_GRADS = ["linear-gradient(120deg,#552528,#7b3a3f 55%,#b8863b)","linear-gradient(120deg,#6b4a14,#a1702a 55%,#d3a24c)","linear-gradient(120deg,#1f4556,#2f5d73 55%,#3d8a8f)","linear-gradient(135deg,#8a3b12,#d98a3d)","linear-gradient(135deg,#43295f,#8b68b5)","linear-gradient(135deg,#2f5233,#7a9e58)","linear-gradient(135deg,#8e2f5a,#d9779b)"];
+// The two smaller banners, used until you change them in admin.html
 const SIDE_BANNERS = [
-  {t:"Pooja and festive picks", btn:"Shop now", cat:/pooja/i, em:"🪔", grad:"linear-gradient(135deg,#8a3b12,#d98a3d)"},
-  {t:"Gifts for every occasion", btn:"Explore", to:"#/all", em:"🎁", grad:"linear-gradient(135deg,#43295f,#8b68b5)"}
+  {t:"Pooja and festive picks", btn:"Shop now", cat:/pooja/i, em:"🪔", c:3},
+  {t:"Gifts for every occasion", btn:"Explore", to:"#/all", em:"🎁", c:4}
 ];
 /* ===================== END OF EDIT SECTION ===================== */
 
@@ -926,19 +946,64 @@ function closing(){
       ${why("🤲","Made by hand","Carefully crafted and handpicked.")}${why("💬","Order on WhatsApp","Chat with us directly.")}${why("🎁","Gift ready","Gift packing on request.")}
       ${why("🚚","Pan-India delivery","Packed safely, sent to your door.")}${why("✨","Custom designs","Made for your occasion.")}${why("🏷️","Welcome offer","Use code WELCOME10 at checkout.")}</div></section>`;
 }
-// Banner pictures uploaded from admin.html (saved in store-data.js)
+// Banner settings saved by admin.html in store-data.js
 const BANNERS = STORE.banners || {};
 const bannerLink = to => esc(to || "#/all");
-function sideBanner(b, i){
-  const own = (BANNERS.side || [])[i];
-  if(own && own.img) return `<a class="sban pic" href="${bannerLink(own.to)}" aria-label="Offer banner ${i+1}"><img src="${esc(own.img)}" alt=""></a>`;
-  const c = b.cat && CATEGORIES.find(x => b.cat.test(x.name));
-  return `<a class="sban" href="${c ? "#/c/"+c.slug : b.to || "#/all"}" style="background:${b.grad}"><i>${b.em}</i><h3>${esc(b.t)}</h3><span>${esc(b.btn)}</span></a>`;
+const bannerWords = b => !!(b.t || b.p || b.btn);
+function mainBanners(){
+  const own = BANNERS.main;
+  const list = own && (BANNERS.v || own.length) ? own : SLIDES.map((x,i)=>({...x, c:i}));
+  return list.filter(b => b && !b.hide);
+}
+function sideBanners(){
+  return SIDE_BANNERS.map((d,i)=>{
+    const own = (BANNERS.side || [])[i];
+    if(own) return own;
+    const c = d.cat && CATEGORIES.find(x => d.cat.test(x.name));
+    return {...d, to: c ? "#/c/"+c.slug : d.to};
+  }).filter(b => !b.hide);
+}
+function sideBanner(b){
+  const cls = (b.img ? " pic" : "") + (bannerWords(b) ? " words" : "") + (b.mid ? " mid" : "");
+  return `<div class="sban${cls}" style="background:${BANNER_GRADS[b.c||0]}">${b.img?`<img src="${esc(b.img)}" alt="">`:`<i>${esc(b.em||"")}</i>`}${b.t?`<h3>${esc(b.t)}</h3>`:""}${b.p?`<p style="z-index:1">${esc(b.p)}</p>`:""}${b.btn?`<span>${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.to)}" aria-label="${esc(b.t||"Offer banner")}"></a></div>`;
+}
+function heroHTML(){
+  const main = mainBanners(), side = BANNERS.layout === "only" ? [] : sideBanners();
+  if(!main.length && !side.length) return "";
+  const cls = [BANNERS.layout === "full" ? "full" : "", main.length ? "" : "nomain", side.length ? "" : "noside"].join(" ");
+  return `<div class="wrap hero hgrid ${cls}">${main.length?`<div class="hmain"><div class="slide" id="slide"></div><div class="harrows" id="harrows"></div><div class="dots" id="dots"></div></div>`:""}${side.length?`<div class="hside">${side.map(sideBanner).join("")}</div>`:""}</div>`;
+}
+function startSlider(){
+  const list = mainBanners(), count = list.length, el = $("#slide");
+  if(!el) return;
+  const secs = BANNERS.speed === undefined ? 5 : +BANNERS.speed;
+  const fx = BANNERS.effect || "fade";
+  let si = 0;
+  const run = () => { clearInterval(slideTimer); if(count > 1 && secs > 0) slideTimer = setInterval(()=>show((si+1)%count), secs*1000); };
+  const show = n => {
+    si = n; const b = list[n];
+    el.className = "slide" + (b.img ? " pic" : "") + (bannerWords(b) ? " words" : "") + (b.mid ? " mid" : "");
+    const shade = bannerWords(b) ? "linear-gradient(90deg,rgba(30,10,14,.6),rgba(30,10,14,.15))," : "";
+    el.style.background = b.img ? `${shade}url("${encodeURI(b.img)}") center/cover` : BANNER_GRADS[b.c||0];
+    el.innerHTML = `${!b.img && b.em ? `<span class="art">${esc(b.em)}</span>` : ""}${b.t?`<h1>${esc(b.t)}</h1>`:""}${b.p?`<p>${esc(b.p)}</p>`:""}${b.btn?`<span class="cta">${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.to)}" aria-label="${esc(b.t||"Banner "+(n+1))}"></a>`;
+    if(fx !== "none" && count > 1){ void el.offsetWidth; el.classList.add("fx-"+fx); }
+    $("#dots").innerHTML = count < 2 ? "" : list.map((_,i)=>`<button class="${i===n?"on":""}" data-act="slide" data-id="${i}" aria-label="Slide ${i+1}"></button>`).join("");
+    $("#harrows").innerHTML = count < 2 || BANNERS.arrows === false ? "" : `<button data-act="slide" data-id="${(n-1+count)%count}" aria-label="Previous banner">‹</button><button data-act="slide" data-id="${(n+1)%count}" aria-label="Next banner">›</button>`;
+  };
+  window.__showSlide = n => { show(+n); run(); };
+  let x0 = null;
+  el.onpointerdown = e => x0 = e.clientX;
+  el.onpointerup = e => {
+    if(x0 === null || count < 2) return;
+    const d = e.clientX - x0; x0 = null;
+    if(Math.abs(d) > 40){ show((si + (d<0?1:count-1)) % count); run(); el.addEventListener("click", ev=>ev.preventDefault(), {once:true, capture:true}); }
+  };
+  show(0); run();
 }
 function homeView(){
   setTitle("");
   app.innerHTML = `
-    <div class="wrap hero hgrid"><div class="hmain"><div class="slide" id="slide"></div><div class="dots" id="dots"></div></div><div class="hside">${SIDE_BANNERS.map(sideBanner).join("")}</div></div>
+    ${heroHTML()}
     ${ticker()}
     <div class="wrap terms"><strong>Good to know</strong><div><span>🚚</span><p><small>Delivery</small><b>Across India</b></p></div><div><span>📦</span><p><small>Free shipping</small><b>On ₹${CONFIG.freeShipAbove} and above</b></p></div><div><span>🎁</span><p><small>Gifting</small><b>Gift packing available</b></p></div><div><span>💬</span><p><small>Ordering</small><b>Easy on WhatsApp</b></p></div><div><span>🤲</span><p><small>Craft</small><b>Handmade with love</b></p></div></div>
     ${arrivals()}
@@ -953,25 +1018,7 @@ function homeView(){
     <section class="blk wrap"><div class="promo"><div><h3>First order offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME10 ? CONFIG.coupons.WELCOME10.label : "")}</p></div><code>${CONFIG.coupons.WELCOME10 ? "WELCOME10" : "OFFER"}</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
     ${closing()}`;
-  let si = 0;
-  const pics = (BANNERS.main || []).filter(x => x.img);
-  const count = pics.length || SLIDES.length;
-  const show = n => {
-    si = n;
-    $("#dots").innerHTML = count < 2 ? "" : Array.from({length:count},(_,i)=>`<button class="${i===n?"on":""}" data-act="slide" data-id="${i}" aria-label="Slide ${i+1}"></button>`).join("");
-    if(pics.length){
-      const el = $("#slide"), x = pics[n];
-      el.classList.add("pic");
-      el.style.background = `url("${encodeURI(x.img)}") center/cover`;
-      el.innerHTML = `<a href="${bannerLink(x.to)}" aria-label="Banner ${n+1}"></a>`;
-      return;
-    }
-    const s = SLIDES[n];
-    $("#slide").style.background = s.grad;
-    $("#slide").innerHTML = `<span class="art">${s.em}</span><h1>${esc(s.t)}</h1><p>${esc(s.p)}</p><a class="cta" href="${s.to}">${esc(s.btn)}</a>`;
-  };
-  window.__showSlide = show; show(0);
-  if(count > 1) slideTimer = setInterval(()=>show((si+1)%count), 5500);
+  startSlider();
 }
 
 function listingView(title, list, crumbItems){

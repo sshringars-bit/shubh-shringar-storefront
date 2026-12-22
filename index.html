@@ -978,29 +978,72 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   setTimeout(open,1200);
 })();
 </script>
-<!-- Light snowfall when the store opens. SECONDS = 0 keeps it snowing all the time. -->
+<!-- Light snowfall when the store opens, only in the MONTHS below. SECONDS = 0 keeps it snowing all the time. -->
 <canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:120;transition:opacity 2s"></canvas>
 <script>
 (function(){
-  var SECONDS=15, c=document.getElementById("snow"), x=c.getContext("2d");
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
-  var w,h,flakes=[],last=0,stop=false;
+  var SECONDS=15, falling=true, c=document.getElementById("snow"), x=c.getContext("2d");
+  var MONTHS=[11,0];  // 0 = January ... 11 = December
+  if(MONTHS.indexOf(new Date().getMonth())<0||matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
+  var w,h,flakes=[],last=0,stop=false,tops=[],scan=-1e9,piles=new WeakMap();
+  // Snow settles on top of these parts of the store
+  var REST=".searchbox input,header button,header a.icon,.card,.cat,.coltile,.panel,.drawer.show h3,.drawer.show .btn,.bnav,.rcats a>span";
   function size(){var r=window.devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
   size();addEventListener("resize",size);
-  for(var i=0,n=w<640?35:70;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:1.5+Math.random()*2.5,v:25+Math.random()*35,p:Math.random()*6.3});
+  for(var i=0,n=w<640?55:110;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:0.7+Math.random()*1.1,v:22+Math.random()*30,p:Math.random()*6.3});
+  function find(){
+    tops=[];
+    document.querySelectorAll(REST).forEach(function(el){
+      var q=el.getBoundingClientRect();
+      if(q.width<16||q.bottom<0||q.top<2||q.top>h||q.right<0||q.left>w)return;
+      var hit=document.elementFromPoint(q.left+q.width/2,q.top+Math.min(5,q.height/2));
+      if(!hit||!el.contains(hit))return; // hidden behind something else
+      var p=piles.get(el),n=Math.ceil(q.width/3)+1;
+      if(!p||p.length!==n){p=new Array(n).fill(0);piles.set(el,p)}
+      var rad=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,q.width/2,q.height/2);
+      tops.push({el:el,p:p,rad:rad});
+    });
+  }
+  function add(p,i,amt){for(var k=-2;k<=2;k++){var j=i+k;if(j>=0&&j<p.length)p[j]=Math.min(6,p[j]+amt*(1-Math.abs(k)/3))}}
+  function surface(s,q,dx){ // follows rounded corners
+    var e=Math.min(dx,q.width-dx),R=s.rad;
+    return q.top+(e<R?R-Math.sqrt(Math.max(0,R*R-(R-e)*(R-e))):0);
+  }
   function draw(t){
     if(stop)return;
     var d=Math.min(0.05,(t-last)/1000||0);last=t;
-    x.clearRect(0,0,w,h);x.fillStyle="#fff";x.strokeStyle="rgba(120,160,205,.75)";x.lineWidth=1;
+    if(t-scan>300){find();scan=t}
+    x.clearRect(0,0,w,h);x.fillStyle="#fff";x.strokeStyle="rgba(120,160,205,.6)";x.lineWidth=0.6;
+    tops.forEach(function(s){s.q=s.el.getBoundingClientRect()});
     flakes.forEach(function(f){
-      f.y+=f.v*d;f.p+=d;f.x+=Math.sin(f.p)*14*d;
-      if(f.y>h+5){f.y=-5;f.x=Math.random()*w}
-      x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill();x.stroke();
+      var old=f.y;f.y+=f.v*d;f.p+=d;f.x+=Math.sin(f.p)*12*d;
+      var landed=falling&&tops.some(function(s){
+        var dx=f.x-s.q.left;if(dx<0||dx>s.q.width)return false;
+        var y=surface(s,s.q,dx);if(old>y||f.y<y)return false;
+        add(s.p,Math.round(dx/3),1.2);return true;
+      });
+      if(landed||f.y>h+5){f.y=-5;f.x=Math.random()*w;if(!falling)f.y=1e9}
+      if(f.y<h+5){x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill();x.stroke()}
+    });
+    tops.forEach(function(s){
+      var q=s.q,p=s.p,n=p.length,i;
+      if(falling)for(i=0;i<q.width*d*0.12;i++)add(p,Math.floor(Math.random()*n),0.5); // slow steady build-up
+      x.beginPath();
+      for(i=0;i<n;i++){var dx=Math.min(i*3,q.width);x.lineTo(q.left+dx,surface(s,q,dx)-p[i])}
+      for(i=n-1;i>=0;i--){var bx=Math.min(i*3,q.width);x.lineTo(q.left+bx,surface(s,q,bx)+1)}
+      x.fill();x.stroke();
     });
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-  if(SECONDS)setTimeout(function(){c.style.opacity=0;setTimeout(function(){stop=true;c.remove()},2000)},SECONDS*1000);
+  // counts SECONDS only while the welcome box is closed, then the snow rests 5 seconds and fades away
+  var seen=0,timer=SECONDS&&setInterval(function(){
+    var o=document.getElementById("wlOv");
+    if(o&&o.classList.contains("show"))return;
+    if(++seen<SECONDS+2)return;
+    clearInterval(timer);falling=false;
+    setTimeout(function(){c.style.opacity=0;setTimeout(function(){stop=true;c.remove()},2000)},5000);
+  },1000);
 })();
 </script>
 </body>

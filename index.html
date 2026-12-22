@@ -80,6 +80,8 @@ section.blk{margin:34px auto}
 .colgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .coltile{border-radius:18px;padding:28px 24px;min-height:170px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;position:relative;overflow:hidden;transition:.2s}
 .coltile:hover{transform:translateY(-3px)}
+span>img.gimg{width:100%!important;height:100%!important;object-fit:cover;border-radius:inherit;display:block}
+.csheet span>img.gimg{width:52px!important;height:52px!important;border-radius:50%;margin:0 auto}
 .coltile .art{position:absolute;right:16px;top:6px;font-size:84px;opacity:.35}
 .coltile h3{font-size:22px;font-family:Georgia,serif;font-weight:600}
 .coltile span{font-size:14px;opacity:.95}
@@ -820,6 +822,7 @@ function ticker(){
   return `<div class="wrap tick"><strong>Price list</strong><div class="tview"><div class="trun" style="animation-duration:${list.length*4}s"><div>${half}</div><div aria-hidden="true" inert>${half}</div></div></div></div>`;
 }
 /* Category tile: uses the category's picture if it has one, else a product photo from it, else its icon */
+const gicon = c => c.img ? `<img class="gimg" src="${esc(c.img)}" alt="">` : c.icon;
 function tileCat(c){
   const p=PRODUCTS.find(p=>p.cat===c.slug&&p.imgs&&p.imgs[0]), src=c.img||(p&&p.imgs[0]);
   return `<a class="mtile" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="mic">${c.icon}</span>`}<b>${esc(c.name)}</b></a>`;
@@ -891,7 +894,7 @@ function homeView(){
     ${rowSection("Bestsellers", PRODUCTS.filter(p=>p.best), "#/all")}
     ${priceShop()}
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
-      <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.grad}"><span class="art">${c.icon}</span><h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
+      <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.img?`linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7)),url('${esc(c.img)}') center/cover`:c.grad}">${c.img?"":`<span class="art">${c.icon}</span>`}<h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
     <section class="blk wrap"><div class="promo"><div><h3>First order offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME10 ? CONFIG.coupons.WELCOME10.label : "")}</p></div><code>${CONFIG.coupons.WELCOME10 ? "WELCOME10" : "OFFER"}</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
@@ -1133,8 +1136,8 @@ function buildChrome(){
     <div><h4>Top Categories</h4>${CATEGORIES.map(c=>`<a href="#/c/${c.slug}">${esc(c.name)}</a>`).join("")}</div>
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;
-  const tile = (to,c) => `<a href="${to}" data-act="close"><span>${c.icon}</span>${esc(c.name)}</a>`;
-  const round = (k,c) => `<a href="#/${k}" data-k="${k}"><span>${c.icon}</span>${esc(c.name)}</a>`;
+  const tile = (to,c) => `<a href="${to}" data-act="close"><span>${gicon(c)}</span>${esc(c.name)}</a>`;
+  const round = (k,c) => `<a href="#/${k}" data-k="${k}"><span>${gicon(c)}</span>${esc(c.name)}</a>`;
   $("#rcats").innerHTML = round("all",{icon:"🛍️",name:"All products"}) + CATEGORIES.map(c=>round("c/"+c.slug,c)).join("") + COLLECTIONS.map(c=>round("col/"+c.slug,c)).join("");
   $("#csheet").innerHTML = `<h3>Categories <button class="xbtn" data-act="close" aria-label="Close">×</button></h3>
     <div class="cgrid">${tile("#/all",{icon:"🛍️",name:"All products"})}${CATEGORIES.map(c=>tile("#/c/"+c.slug,c)).join("")}</div>

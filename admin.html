@@ -95,10 +95,13 @@ label.f textarea{min-height:84px;resize:vertical}
   #groups h3{margin:16px 0 4px;font-size:15px}
   .grow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
   .grow input,.grow select{padding:9px;border:1px solid #d8ccc4;border-radius:8px;font:inherit}
-  .grow .gi{width:56px;text-align:center}.grow .gn{flex:1;min-width:130px}
-  .grow small{min-width:80px;color:#7a6a70}
+  .gi{width:52px;height:52px;flex:none;padding:0;border:1px dashed #cdb89a;border-radius:10px;background:#fffaf2;cursor:pointer;overflow:hidden;font-size:11px;color:#7b3a3f;line-height:1.2}
+  .gi img{width:100%;height:100%;object-fit:cover;display:block}.gi b{display:block;font-size:17px}
+  .gx{font-size:12px;border:0;background:none;color:#7a6a70;text-decoration:underline;cursor:pointer}.grow .gn{flex:1;min-width:110px}
+  .grow small{min-width:64px;color:#7a6a70}
+  @media(max-width:560px){.grow[data-i] small{order:5;flex:1 0 100%;margin:-4px 0 4px 60px}}
   </style>
-  <details id="groups"><summary>Categories and collections</summary><div id="gbody"></div></details>
+  <details id="groups"><summary>Categories and collections</summary><p class="hint" style="margin:8px 0 0">Tap the square to add or change its image. Square photos look best.</p><div id="gbody"></div><input type="file" id="gfile" accept="image/*" hidden></details>
 
   <details class="help" id="help">
     <summary>How do my changes reach the store? (3 steps)</summary>
@@ -284,14 +287,18 @@ $("#q").oninput=render;$("#fcat").onchange=render;
 const COLOURS=[["Maroon","#641f2e","#b8863b"],["Blue","#1f4456","#3f8a8f"],["Green","#2f5233","#7a9e58"],["Pink","#8e2f5a","#d9779b"],["Purple","#43295f","#8b68b5"],["Orange","#8a3b12","#d98a3d"]];
 const grad=c=>`linear-gradient(135deg,${c[1]},${c[2]})`;
 const BANNER_LINKS=["wedding-c","kahnaji"]; // the website's sliding banners open these collections
+const newImg={categories:"",collections:""};
+const pick=(src,label)=>`<button type="button" class="gi" data-g="pick" aria-label="${label}" title="${label}">${src?`<img src="${esc(src)}" alt="">`:"<b>＋</b>Image"}</button>`;
 function renderGroups(){
+  const typed=[...$("#gbody").querySelectorAll("[data-new]")].map(e=>[e.closest(".grow").dataset.k,e.dataset.new,e.value]);
   const row=(k,x,i)=>{
     const n=D.products.filter(p=>k==="categories"?p.cat===x.slug:(p.coll||[]).includes(x.slug)).length;
-    return `<div class="grow" data-k="${k}" data-i="${i}"><input class="gi" data-f="icon" value="${esc(x.icon||"")}" aria-label="Icon"><input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
+    return `<div class="grow" data-k="${k}" data-i="${i}">${pick(x.img,"Image for "+esc(x.name))}<input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}${x.img?' · <button type="button" class="gx" data-g="noimg">Remove image</button>':""}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
   };
   const block=(k,title,one)=>`<h3>${title}</h3>${D[k].map((x,i)=>row(k,x,i)).join("")}
-    <div class="grow" data-k="${k}"><input class="gi" data-new="icon" placeholder="🪔" aria-label="Icon for new ${one}"><input class="gn" data-new="name" placeholder="New ${one} name" aria-label="New ${one} name">${k==="collections"?`<select data-new="colour" aria-label="Tile colour">${COLOURS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`:""}<button type="button" class="btn sm" data-g="add">＋ Add ${one}</button></div>`;
+    <div class="grow" data-k="${k}">${pick(newImg[k],"Image for new "+one)}<input class="gn" data-new="name" placeholder="New ${one} name" aria-label="New ${one} name">${k==="collections"?`<select data-new="colour" aria-label="Tile colour">${COLOURS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`:""}<button type="button" class="btn sm" data-g="add">＋ Add ${one}</button></div>`;
   $("#gbody").innerHTML=block("categories","Categories","category")+block("collections","Collections","collection");
+  typed.forEach(([k,f,v])=>{$(`.grow[data-k="${k}"] [data-new="${f}"]`,$("#gbody")).value=v});
 }
 function saveGroups(msg){persist();render();toast(msg+" (not published yet)")}
 $("#gbody").addEventListener("change",e=>{
@@ -303,17 +310,20 @@ $("#gbody").addEventListener("change",e=>{
 $("#gbody").addEventListener("click",e=>{
   const b=e.target.closest("[data-g]");if(!b)return;
   const r=b.closest(".grow"),k=r.dataset.k;
+  if(b.dataset.g==="pick"){picking={k,x:r.dataset.i===undefined?null:D[k][+r.dataset.i]};$("#gfile").click();return}
   if(b.dataset.g==="add"){
     const name=r.querySelector('[data-new="name"]').value.trim();
     if(!name){toast("Please type a name");return}
     if(D[k].some(x=>x.name.toLowerCase()===name.toLowerCase())){toast("That name already exists");return}
     const base=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"item";
     let slug=base,n=2;while(D[k].some(x=>x.slug===slug))slug=base+"-"+n++;
-    const o={slug,name,icon:r.querySelector('[data-new="icon"]').value.trim()||"🛍️"};
+    const o={slug,name,icon:"🛍️"};
+    if(newImg[k]){o.img=newImg[k];newImg[k]=""}
     if(k==="collections")o.grad=grad(COLOURS[+r.querySelector("select").value]);
-    D[k].push(o);saveGroups("Added");return;
+    r.querySelector('[data-new="name"]').value="";D[k].push(o);saveGroups("Added");return;
   }
   const i=+r.dataset.i,x=D[k][i];
+  if(b.dataset.g==="noimg"){delete x.img;saveGroups("Image removed");return}
   if(k==="categories"){
     const n=D.products.filter(p=>p.cat===x.slug).length;
     if(n){toast(`Move or delete its ${n} product(s) first`);return}
@@ -326,6 +336,16 @@ $("#gbody").addEventListener("click",e=>{
     saveGroups("Deleted");
   });
 });
+
+let picking=null;
+$("#gfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!picking)return;
+  const {k,x}=picking;
+  try{
+    const s=await shrink(f);
+    if(x){x.img=s;saveGroups("Image added")}else{newImg[k]=s;renderGroups()}
+  }catch(err){toast("That file could not be read as a photo")}
+};
 
 /* ---------- confirm modal ---------- */
 let cbYes=null;
@@ -479,6 +499,10 @@ async function exportPkg(){
     if(!p.imgs)return;
     p.imgs=p.imgs.map(s=>{if(!s.startsWith("data:"))return s;const n=`images/p${p.id}-${hash(s)}.jpg`;files.push([n,s]);return n});
   });
+  ["categories","collections"].forEach(k=>out[k].forEach(c=>{
+    if(!c.img||!c.img.startsWith("data:"))return;
+    const n=`images/${k==="categories"?"cat":"col"}-${c.slug}-${hash(c.img)}.jpg`;files.push([n,c.img]);c.img=n;
+  }));
   const text=fmt(out);
   const readme="HOW TO PUBLISH\r\n1. Upload store-data.js to the same place as your store's index.html (replace the old one).\r\n2. Upload the images folder there too (if this package has one).\r\n3. Wait a minute or two, then refresh your store.\r\n";
   if(window.JSZip){

@@ -467,6 +467,115 @@ header{box-shadow:0 2px 8px rgba(0,0,0,.06);border-bottom:0}
 @media(max-width:600px){.tick strong{padding:0 10px;font-size:11px;width:58px}}
 @media(prefers-reduced-motion:reduce){.tview{overflow-x:auto}}
 </style>
+<!-- Category picture tiles -->
+<style>
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mtile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;--t:#f7d9dd;background:linear-gradient(160deg,#fff6f6,var(--t));transition:transform .3s,box-shadow .3s}
+.mtile:nth-child(5n+2){--t:#f8e2b8}
+.mtile:nth-child(5n+3){--t:#e3d7f6}
+.mtile:nth-child(5n+4){--t:#cdeae4}
+.mtile:nth-child(5n+5){--t:#d9e6c3}
+.mtile:first-child{grid-column:span 2;grid-row:span 2}
+.mtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .5s}
+.mic{font-size:clamp(34px,6vw,70px);margin-bottom:16%}
+.mtile:first-child .mic{font-size:clamp(70px,12vw,150px)}
+.mtile b{position:absolute;left:0;right:0;bottom:0;padding:8px 4px;text-align:center;background:var(--t);color:var(--brand-dark);font-size:14px;line-height:1.2;border-radius:50% 50% 0 0/14px 14px 0 0}
+.mtile:first-child b{font-size:clamp(18px,2.6vw,30px);padding:14px 8px}
+@media(hover:hover){.mtile:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(58,15,26,.16)}.mtile:hover img{scale:1.06}}
+@media(max-width:700px){.mosaic{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mtile b{font-size:11.5px;padding:7px 3px}}
+</style>
+<!-- Store details strip -->
+<style>
+.terms{display:flex;align-items:stretch;margin-block:12px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.terms>strong{background:var(--brand-dark);color:#f6e7c1;display:flex;align-items:center;padding:14px 18px;font-size:13px;letter-spacing:.04em}
+.terms>div{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-left:1px solid var(--line)}
+.terms span{width:38px;height:38px;flex:none;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+.terms small{display:block;font-size:11px;color:var(--muted)}
+.terms b{display:block;font-size:13.5px;font-weight:600;line-height:1.3}
+@media(max-width:1260px){.terms{margin-inline:16px}}
+@media(max-width:899px){
+ .terms{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+ .terms>*{background:#fff;border:0!important}
+ .terms>strong{grid-column:1/-1;background:var(--brand-dark);justify-content:center;padding:9px}
+ .terms>div{padding:10px}
+ .terms>div:last-child{grid-column:1/-1;justify-content:center}
+}
+</style>
+<!-- Shop by price -->
+<style>
+.pshop{background:#f8f5f2;border:1px solid var(--line);border-radius:18px;padding:18px}
+.psub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.pchips{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.pchips button{flex:1 0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:inherit;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+.pchips button[aria-pressed=true]{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff;box-shadow:0 6px 16px rgba(58,15,26,.25)}
+.pinfo{font-size:13px;color:#1f7a4d;margin:8px 0 12px}
+.pnone{color:var(--muted);font-size:14px;padding:12px 0}
+@media(max-width:600px){.pshop{padding:12px}.pchips button{padding:11px 13px;font-size:13px}}
+</style>
+<!-- Sliding row and category banners -->
+<style>
+.arrows{display:flex;align-items:center;gap:8px}
+.arrows button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;color:var(--brand);cursor:pointer}
+.srow{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 56px)/5);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
+.srow>*{scroll-snap-align:start}
+@media(max-width:900px){.srow{grid-auto-columns:calc((100% - 28px)/3)}}
+@media(max-width:600px){.srow{grid-auto-columns:64%;gap:10px}}
+.cpromos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-block:22px}
+.cpromo{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center;padding:22px;border-radius:18px;background:linear-gradient(140deg,var(--brand),var(--brand-dark));color:#fff}
+.cpromo:nth-child(2){background:#f6efe3;color:var(--text)}
+.cpromo small{font-size:13px;font-weight:700;color:#e6c681}
+.cpromo:nth-child(2) small{color:var(--brand)}
+.cpromo h3{color:inherit;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,2.6vw,30px);line-height:1.1;margin:6px 0}
+.cpromo p{font-size:13px;opacity:.8}
+.cpromo strong{display:block;font-size:20px;margin:10px 0}
+.pgo{display:inline-block;background:#fff;color:var(--brand-dark);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap}
+.cpromo:nth-child(2) .pgo{background:var(--brand-dark);color:#fff}
+.pshot{position:relative;padding-bottom:18px}
+.pshot i{display:flex;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;align-items:center;justify-content:center;font-size:64px;font-style:normal;rotate:3deg}
+.pshot i img{width:100%;height:100%;object-fit:cover}
+.pshot em{position:absolute;top:8px;left:8px;background:#d6293e;color:#fff;border-radius:5px;padding:2px 7px;font-size:12px;font-style:normal;font-weight:700}
+.ptag{position:absolute;left:-8px;bottom:0;max-width:100%;background:#fff;color:var(--text);border-radius:10px;padding:7px 12px;font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptag b{display:block;font-size:15px}
+@media(max-width:420px){.cpromo{padding:14px;gap:10px}}
+</style>
+<!-- Closing sections -->
+<style>
+.pocket{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:end;background:linear-gradient(135deg,var(--brand-dark),var(--brand));color:#fff;border-radius:18px;padding:30px 30px 0;overflow:hidden}
+.pocket>div:first-child{align-self:center;padding-bottom:30px}
+.pocket small{color:#e6c681;font-weight:700}
+#app .pocket h2{color:#fff;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:6px 0 10px}
+.pocket ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;font-size:13px}
+.pocket li b{display:block;color:#f6e7c1}
+.phone{justify-self:center;width:230px;height:290px;background:#fff;color:var(--text);border:8px solid #17090d;border-bottom:0;border-radius:32px 32px 0 0;padding:14px 10px;overflow:hidden}
+.phone strong{display:block;color:var(--brand);font-size:14px;margin-bottom:10px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;line-height:1.3}
+.shots i{display:flex;aspect-ratio:1;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:8px;overflow:hidden;font-style:normal;font-size:30px}
+.shots img{width:100%;height:100%;object-fit:cover}
+.shots b{display:block}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.way,.wcard{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+.way>span,.wcard>span{display:inline-flex;width:40px;height:40px;border-radius:10px;background:var(--accent-soft);align-items:center;justify-content:center;font-size:21px}
+.way h3{font-size:22px;margin:10px 0 4px}
+.way p,.wcard p{font-size:13px;color:var(--muted)}
+.way ul{list-style:none;margin:10px 0;font-size:13px}
+.way li::before{content:"✓ ";color:#1f7a4d;font-weight:700}
+.way a{font-size:13px;font-weight:700;color:var(--brand)}
+.whyx{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:12px}
+.wlead{grid-row:span 2;background:var(--brand-dark);color:#fff;border-radius:14px;padding:22px}
+#app .wlead h2{color:#fff;margin-bottom:8px}
+.wlead p{font-size:13px;opacity:.85}
+.wnum{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;font-size:11px;border-block:1px solid rgba(255,255,255,.18);padding:12px 0}
+.wnum b{display:block;font-size:20px;color:#f6e7c1}
+.wlead a{display:inline-block;background:#fff;color:var(--brand-dark);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700}
+.wcard h4{margin:10px 0 4px;font-size:14px}
+@media(max-width:800px){
+ .pocket{grid-template-columns:1fr;padding:22px 18px 0}
+ .pocket>div:first-child{padding-bottom:0}
+ .pocket ul,.ways{grid-template-columns:1fr}
+ .whyx{grid-template-columns:1fr 1fr}
+ .wlead{grid-column:1/-1;grid-row:auto}
+}
+</style>
 </head>
 <body>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
@@ -710,30 +819,83 @@ function ticker(){
   const half=list.map(p=>`<a href="#/p/${p.id}"><span class="ti">${thumb(p)}</span>${esc(p.name)} <b>${money(p.price)}</b>${p.mrp>p.price?`<s>${money(p.mrp)}</s><em>${off(p)}% off</em>`:""}</a>`).join("");
   return `<div class="wrap tick"><strong>Price list</strong><div class="tview"><div class="trun" style="animation-duration:${list.length*4}s"><div>${half}</div><div aria-hidden="true" inert>${half}</div></div></div></div>`;
 }
+/* Category tile: uses the category's picture if it has one, else a product photo from it, else its icon */
+function tileCat(c){
+  const p=PRODUCTS.find(p=>p.cat===c.slug&&p.imgs&&p.imgs[0]), src=c.img||(p&&p.imgs[0]);
+  return `<a class="mtile" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="mic">${c.icon}</span>`}<b>${esc(c.name)}</b></a>`;
+}
+/* Shop by price: change the budgets here (name, lowest price, highest price) */
+const BANDS=[["Under ₹100",0,99],["₹100 – ₹199",100,199],["₹200 – ₹299",200,299],["₹300 – ₹499",300,499],["₹500 & above",500,Infinity]];
+const inBand=i=>PRODUCTS.filter(p=>Math.round(p.price)>=BANDS[i][1]&&Math.round(p.price)<=BANDS[i][2]);
+function bandBody(i){
+  const l=inBand(i);
+  return `<p class="pinfo">Showing <b>${BANDS[i][0]}</b>: ${l.length} product${l.length===1?"":"s"}</p>`+(l.length?`<div class="grid">${l.slice(0,10).map(card).join("")}</div>`:`<p class="pnone">Nothing in this budget yet. Please try another.</p>`);
+}
+function priceShop(){
+  if(!PRODUCTS.length) return "";
+  const on=Math.max(0,BANDS.findIndex((b,i)=>inBand(i).length));
+  return `<section class="blk wrap"><div class="pshop"><div class="sh"><h2>Shop by price</h2></div><p class="psub">Pick a budget that suits you.</p>
+    <div class="pchips">${BANDS.map((b,i)=>`<button type="button" data-band="${i}" aria-pressed="${i===on}">🏷️ ${b[0]}</button>`).join("")}</div><div id="bandBody">${bandBody(on)}</div></div></section>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-band]"); if(!b) return;
+  b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.getElementById("bandBody").innerHTML=bandBody(+b.dataset.band);
+});
+/* "Just arrived" sliding row and the two category banners under it */
+function arrivals(){
+  if(!PRODUCTS.length) return "";
+  return `<section class="blk wrap"><div class="sh"><h2>Just arrived</h2><div class="arrows"><a href="#/all">View all →</a><button type="button" data-slide="-1" aria-label="Previous products">‹</button><button type="button" data-slide="1" aria-label="Next products">›</button></div></div>
+    <p class="psub">Fresh additions to our store.</p><div class="srow">${PRODUCTS.slice().reverse().slice(0,10).map(card).join("")}</div></section>`;
+}
+function promos(){
+  const top=CATEGORIES.map(c=>({c,l:PRODUCTS.filter(p=>p.cat===c.slug&&!p.out)})).filter(x=>x.l.length).sort((a,b)=>b.l.length-a.l.length).slice(0,2);
+  if(!top.length) return "";
+  return `<div class="wrap cpromos">${top.map(({c,l})=>{
+    const p=l.slice().sort((a,b)=>(b.mrp>0?off(b):0)-(a.mrp>0?off(a):0))[0];
+    return `<a class="cpromo" href="#/c/${c.slug}"><div><small>${esc(c.name)}</small><h3>Handpicked for every occasion</h3><p>${l.length} product${l.length===1?"":"s"}</p><strong>from ${money(Math.min(...l.map(q=>q.price)))}</strong><span class="pgo">Shop now →</span></div>
+      <div class="pshot"><i>${thumb(p)}</i>${p.mrp>p.price?`<em>-${off(p)}%</em>`:""}<span class="ptag">${esc(p.name)}<b>${money(p.price)}</b></span></div></a>`;}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-slide]"); if(!b) return;
+  const r=b.closest("section").querySelector(".srow"); r.scrollBy({left:b.dataset.slide*r.clientWidth*.85,behavior:"smooth"});
+});
+/* Closing sections of the home page */
+function closing(){
+  const li=a=>a.map(t=>`<li>${t}</li>`).join("");
+  const way=(i,t,d,pts,to,go,ext)=>`<div class="way"><span>${i}</span><h3>${t}</h3><p>${d}</p><ul>${li(pts)}</ul><a href="${to}"${ext?' target="_blank" rel="noopener"':""}>${go} →</a></div>`;
+  const why=(i,t,d)=>`<div class="wcard"><span>${i}</span><h4>${t}</h4><p>${d}</p></div>`;
+  const shots=PRODUCTS.slice(-4).reverse().map(p=>`<div><i>${thumb(p)}</i>${esc(p.name)}<b>${money(p.price)}</b></div>`).join("");
+  return `<section class="blk wrap"><div class="pocket"><div><small>Shop on your phone</small><h2>Shubh Shringar, in your pocket</h2><p>No app to download. Open our website and add it to your home screen.</p>
+      <ul><li><b>Android (Chrome)</b>Tap ⋮, then “Add to Home screen”.</li><li><b>iPhone (Safari)</b>Tap Share, then “Add to Home Screen”.</li></ul></div>
+      <div class="phone" aria-hidden="true"><strong>Shubh Shringar</strong><div class="shots">${shots}</div></div></div></section>
+    <section class="blk wrap"><div class="sh"><h2>Three ways to shop</h2></div><div class="ways">
+      ${way("🏠","For home and pooja","Pieces that brighten your home and temple.",["Buy just what you need","Handmade with love"],"#/all","Start shopping")}
+      ${way("🎁","For gifting","Thoughtful presents for the people you love.",["Gift packing available","Hampers on request"],waLink("Hello, I need help choosing a gift."),"Ask about gifts",1)}
+      ${way("💍","Wedding and bulk orders","Tell us what you need for your celebration.",["Custom designs","Order directly on WhatsApp"],waLink("Hello, I want to ask about a wedding or bulk order."),"Chat with us",1)}</div></section>
+    <section class="blk wrap"><div class="whyx"><div class="wlead"><h2>Why shop with us</h2><p>Handmade designs for weddings, pooja and home decor.</p>
+        <div class="wnum"><div><b>₹${CONFIG.freeShipAbove}</b>Free shipping from</div><div><b>India</b>We deliver across</div></div><a href="#/all">Start shopping →</a></div>
+      ${why("🤲","Made by hand","Carefully crafted and handpicked.")}${why("💬","Order on WhatsApp","Chat with us directly.")}${why("🎁","Gift ready","Gift packing on request.")}
+      ${why("🚚","Pan-India delivery","Packed safely, sent to your door.")}${why("✨","Custom designs","Made for your occasion.")}${why("🏷️","Welcome offer","Use code WELCOME10 at checkout.")}</div></section>`;
+}
 function homeView(){
   setTitle("");
   app.innerHTML = `
     <div class="wrap hero"><div class="slide" id="slide"></div><div class="dots" id="dots"></div></div>
     ${ticker()}
-    <div class="wrap trust">
-      <div><span>🚚</span>Delivery across India</div><div><span>🎁</span>Gift packing available</div>
-      <div><span>💬</span>Easy ordering on WhatsApp</div><div><span>🤲</span>Handcrafted with love</div></div>
-    ${rowSection("Just arrived", PRODUCTS.slice().reverse(), "#/all")}
-    <section class="blk wrap"><div class="sh"><h2>Shop by category</h2></div>
-      <div class="catgrid">${CATEGORIES.map(c=>`<a class="cat" href="#/c/${c.slug}"><span class="ic">${c.icon}</span><b>${esc(c.name)}</b></a>`).join("")}</div></section>
+    <div class="wrap terms"><strong>Good to know</strong><div><span>🚚</span><p><small>Delivery</small><b>Across India</b></p></div><div><span>📦</span><p><small>Free shipping</small><b>On ₹${CONFIG.freeShipAbove} and above</b></p></div><div><span>🎁</span><p><small>Gifting</small><b>Gift packing available</b></p></div><div><span>💬</span><p><small>Ordering</small><b>Easy on WhatsApp</b></p></div><div><span>🤲</span><p><small>Craft</small><b>Handmade with love</b></p></div></div>
+    ${arrivals()}
+    ${promos()}
+    <section class="blk wrap"><div class="sh"><h2>Shop by category</h2><a href="#/all">All products →</a></div>
+      <div class="mosaic">${CATEGORIES.map(tileCat).join("")}</div></section>
     ${rowSection("Bestsellers", PRODUCTS.filter(p=>p.best), "#/all")}
+    ${priceShop()}
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
       <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.grad}"><span class="art">${c.icon}</span><h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
     <section class="blk wrap"><div class="promo"><div><h3>First order offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME10 ? CONFIG.coupons.WELCOME10.label : "")}</p></div><code>${CONFIG.coupons.WELCOME10 ? "WELCOME10" : "OFFER"}</code></div></section>
-    <section class="blk wrap"><div class="sh"><h2>Why shop with us</h2></div>
-      <div class="why">
-        <div><span>🤲</span><h4>Made by hand</h4><p>Every piece is carefully crafted and handpicked for quality.</p></div>
-        <div><span>💬</span><h4>Order on WhatsApp</h4><p>Chat with us directly for custom designs, bulk and wedding orders.</p></div>
-        <div><span>🎁</span><h4>Gift ready</h4><p>Gift packing and personalised hampers on request.</p></div>
-        <div><span>🚚</span><h4>Pan-India delivery</h4><p>Safe packing and delivery to your doorstep across India.</p></div>
-      </div></section>
-    <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>`;
+    <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
+    ${closing()}`;
   let si = 0;
   const show = n => {
     si = n; const s = SLIDES[n];

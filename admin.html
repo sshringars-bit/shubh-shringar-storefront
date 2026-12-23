@@ -151,6 +151,14 @@ label.f textarea{min-height:84px;resize:vertical}
     <div class="mb">
       <label class="f">Product name *<input id="fName" maxlength="90" placeholder="e.g. Pearl & Kundan Saree Brooch"></label>
       <div class="row2">
+        <label class="f">SKU <span class="hint">your product code, shown in orders</span><input id="fSku" maxlength="40" placeholder="e.g. BR-001"></label>
+        <label class="f">Batch ID <span class="hint">shown in orders</span><input id="fBatch" maxlength="40" placeholder="e.g. B2612"></label>
+      </div>
+      <div class="row2">
+        <label class="f">HSN code <span class="hint">for the GST bill</span><input id="fHsn" maxlength="8" inputmode="numeric" placeholder="4 to 8 digits"></label>
+        <label class="f">GST % <span class="hint">included in the selling price</span><input id="fGst" type="number" min="0" max="40" step="0.01" inputmode="decimal"></label>
+      </div>
+      <div class="row2">
         <label class="f">Category *<select id="fCat"></select></label>
         <label class="f">Badge <span class="hint">optional, shown on the photo</span><input id="fBadge" maxlength="16" placeholder="e.g. Bestseller, Gift"></label>
       </div>
@@ -319,14 +327,14 @@ function render(){
   renderInfo();
   const sel=$("#fcat").value;fillCatFilter();$("#fcat").value=D.categories.some(c=>c.slug===sel)?sel:"";
   const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
-  const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
+  const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||((p.sku||"")+" "+(p.batch||"")).toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
   $("#count").textContent=`${rows.length} of ${D.products.length} products`;
   $("#list").innerHTML=rows.length?rows.map(p=>{
     const c=catBy(p.cat);
     return `<div class="item ${p.out?"out":""}" data-id="${p.id}">
       <div class="th" style="background:${esc(p.color||"#f3e6dc")}">${thumb(p)}</div>
       <div class="meta"><b>${esc(p.name)}</b>
-        <span class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""} · ${esc(c?c.name:p.cat)}</span><br>
+        <span class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""} · ${esc(c?c.name:p.cat)}${p.sku?" · SKU "+esc(p.sku):""}${p.batch?" · Batch "+esc(p.batch):""}</span><br>
         ${p.best?'<span class="chip">Bestseller</span>':""}${p.isNew?'<span class="chip n">New</span>':""}${p.out?'<span class="chip r">Out of stock</span>':""}${(p.imgs&&p.imgs.length)?`<span class="chip">${p.imgs.length} photo${p.imgs.length>1?"s":""}</span>`:'<span class="chip r">No photo</span>'}
       </div>
       <div class="acts"><button class="btn ghost sm" data-a="edit">Edit</button><button class="btn ghost sm" data-a="stock">${p.out?"Back in stock":"Mark sold out"}</button><button class="btn ghost sm" data-a="del" style="color:var(--red)">Delete</button></div>
@@ -590,6 +598,8 @@ function openForm(p){
   $("#fColl").innerHTML=D.collections.map(c=>`<label><input type="checkbox" value="${esc(c.slug)}"> ${esc(c.icon||"")} ${esc(c.name)}</label>`).join("");
   const v=p||{};
   $("#fName").value=v.name||"";
+  $("#fSku").value=v.sku||"";$("#fBatch").value=v.batch||"";
+  $("#fHsn").value=v.hsn||"";$("#fGst").value=v.gst??5;
   $("#fCat").value=v.cat||D.categories[0].slug;
   $("#fBadge").value=v.badge||"";
   $("#fPrice").value=v.price||"";
@@ -670,13 +680,18 @@ $("#form").addEventListener("submit",e=>{
   if(!(price>0))return err("Please enter the selling price.");
   if(mrpIn&&mrpIn<price)return err("MRP cannot be less than the selling price.");
   const o=editing?clone(editing):{};
-  ["best","isNew","out","badge","coll","imgs","specs"].forEach(k=>delete o[k]);
+  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst"].forEach(k=>delete o[k]);
   o.id=editing?editing.id:D.nextId++;
   o.name=name;o.cat=$("#fCat").value;o.price=price;o.mrp=mrpIn||price;
   o.em=$("#fEm").value.trim()||"🎁";o.color=$("#fColor").value;
   if($("#fBest").checked)o.best=true;
   if($("#fNew").checked)o.isNew=true;
   if($("#fOut").checked)o.out=true;
+  const sku=$("#fSku").value.trim(),batch=$("#fBatch").value.trim();if(sku)o.sku=sku;if(batch)o.batch=batch;
+  const hsn=$("#fHsn").value.trim(),gst=$("#fGst").value.trim();
+  if(hsn&&!/^\d{4,8}$/.test(hsn))return err("HSN code should be 4 to 8 digits.");
+  if(gst&&!(+gst>=0&&+gst<=40))return err("GST % should be between 0 and 40.");
+  if(hsn)o.hsn=hsn;if(gst!=="")o.gst=+gst;
   const badge=$("#fBadge").value.trim();if(badge)o.badge=badge;
   const coll=[...$("#fColl").querySelectorAll("input:checked")].map(i=>i.value);if(coll.length)o.coll=coll;
   if(fPhotos.length)o.imgs=fPhotos.slice();

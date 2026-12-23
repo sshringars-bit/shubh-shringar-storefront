@@ -1188,9 +1188,9 @@ function placeOrder(d){
   const now = new Date();
   const pad = n => String(n).padStart(2,"0");
   const no = `SSC${String(now.getFullYear()).slice(2)}${pad(now.getMonth()+1)}${pad(now.getDate())}-${Math.floor(100+Math.random()*900)}`;
-  const items = ids.map(i=>{ const p=byId(i); return {id:p.id,name:p.name,qty:cart[i],price:p.price}; });
+  const items = ids.map(i=>{ const p=byId(i); return {id:p.id,name:p.name,qty:cart[i],price:p.price,code:[p.sku&&`SKU: ${p.sku}`,p.batch&&`Batch: ${p.batch}`,p.hsn&&`HSN: ${p.hsn}`,p.gst!=null&&`GST ${p.gst}% incl.`].filter(Boolean).join(" | ")}; });
   let msg = `*New Order ${no}*\n\n`;
-  items.forEach((it,n)=>{ msg += `${n+1}. ${it.name} x ${it.qty} = ${money(it.price*it.qty)}\n`; });
+  items.forEach((it,n)=>{ msg += `${n+1}. ${it.name} x ${it.qty} = ${money(it.price*it.qty)}\n${it.code?`   ${it.code}\n`:""}`; });
   msg += `\nSubtotal: ${money(t.sub)}`;
   if(t.disc) msg += `\nDiscount (${couponCode}): -${money(t.disc)}`;
   msg += `\nShipping: ${t.ship?money(t.ship):"Free"}\n*Total: ${money(t.total)}*\nPayment: ${d.pay}\n\n`;
@@ -1278,6 +1278,11 @@ function buildChrome(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if(!t) return;
   const act = t.dataset.act, id = +t.dataset.id;
+  // Cart, Buy now and Wishlist need a customer account
+  if(["add","addq","buy","wish"].includes(act) && window.sscGate){
+    const qty = pdpQty;
+    if(window.sscGate(()=>{ pdpQty = qty; t.isConnected ? t.click() : toast("You are logged in. Please tap again."); })) return;
+  }
   switch(act){
     case "add": addCart(id,1,true); break;
     case "addq": addCart(id,pdpQty,true); break;
@@ -1422,7 +1427,11 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 <style>
 #acBtn{position:fixed;left:12px;bottom:78px;z-index:45;background:#fff;border:1.5px solid var(--brand);color:var(--brand);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.18);max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 @media(min-width:900px){#acBtn{bottom:18px}}
+@media(max-width:899px){#acBtn{background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 20px rgba(60,20,30,.25),inset 0 1px 0 rgba(255,255,255,.8);text-shadow:0 0 6px rgba(255,255,255,.9)}}
 #acBox{display:none;position:fixed;left:12px;bottom:124px;z-index:96;width:min(300px,calc(100% - 24px));background:#fff;color:#2b2024;border-radius:16px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#acBox.gate{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;z-index:110;box-shadow:0 0 0 100vmax rgba(30,10,14,.55)}
+#acBox b{display:block;padding-right:30px}
+#acBox #acX{position:absolute;right:8px;top:8px;width:30px;margin:0;padding:4px;background:none;color:var(--brand);font-size:22px;line-height:1}
 #acBox input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
 #acBox button{width:100%;margin-top:10px;padding:11px;border:0;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
 </style>
@@ -1432,7 +1441,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 (function(){
   var API="https://script.google.com/macros/s/AKfycbypver6-uzrwtW4spogDnOck3SRU3C7VEgftT9iInmQFJxmjcBNQnR4tTXt4hb5_p9uBA/exec";
   var btn=document.getElementById("acBtn"), box=document.getElementById("acBox"), timer;
-  var me=store.get("ssc_acct",null), plainSave=saveCart;
+  var me=store.get("ssc_acct",null), plainSave=saveCart, waiting=null;
+  function hide(){ box.style.display="none"; box.className=""; waiting=null; }
   function show(){
     var m=store.get("ssc_member",null), name=me?me.name:(!API&&m?m.name:"");
     btn.hidden=!API&&!name;
@@ -1451,12 +1461,22 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       if(r.error)return r;
       me={mobile:r.mobile||mob,name:r.name,token:r.token}; store.set("ssc_acct",me);
       var c=r.cart||{}; Object.keys(cart).forEach(function(k){c[k]=Math.max(c[k]||0,cart[k])});
-      cart=c; saveCart(); show(); return r;
+      cart=c; saveCart(); show();
+      var next=waiting; hide(); if(next)setTimeout(next,0);
+      return r;
     });
   };
   btn.onclick=function(){
     if(!API)return;
-    if(box.style.display==="block"){box.style.display="none";return}
+    if(box.style.display==="block"){hide();return}
+    openBox();
+  };
+  window.sscGate=function(next){
+    if(!API||me)return false;
+    closeAll(); openBox("Please log in or sign up to continue"); waiting=next;
+    box.className="gate"; return true;
+  };
+  function openBox(title){
     box.style.display="block";
     if(me){
       box.innerHTML='<b></b><div>Your cart is saved to your account.</div><button id="acOut">Log out</button>';
@@ -1464,12 +1484,14 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       box.querySelector("#acOut").onclick=function(){
         push().then(function(){
           if(store.get("ssc_dirty",0)){box.querySelector("div").textContent="No internet. Please try again so your cart is not lost.";return}
-          me=null;store.set("ssc_acct",null);apply({});box.style.display="none";show();
+          me=null;store.set("ssc_acct",null);apply({});hide();show();
         });
       };
       return;
     }
-    box.innerHTML='<b>Log in or create account</b><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
+    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b></b><div>New here? Enter your mobile number, a new password and your name.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
+    box.querySelector("b").textContent=title||"Log in or sign up";
+    box.querySelector("#acX").onclick=hide;
     var saved=store.get("ssc_member",null);
     if(saved){box.querySelector("#acM").value=saved.mobile||"";box.querySelector("#acN").value=saved.name||"";}
     box.querySelector("#acGo").onclick=function(){
@@ -1478,7 +1500,6 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       window.sscLogin(mob,box.querySelector("#acP").value,box.querySelector("#acN").value.trim()).then(function(r){
         go.disabled=false;
         if(r.error){err.textContent=r.error;return}
-        box.style.display="none";
       }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again.";});
     };
   };

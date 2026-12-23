@@ -788,6 +788,9 @@ body.billing #billPrint{display:block}
 <div class="ov" id="bill"><div class="modal">
   <div class="mh"><h2>GST bill</h2><button type="button" class="btn ghost sm" id="blClose">✕ Close</button></div>
   <div class="mb">
+    <p>Website orders are now billed in your dashboard, under <b>Invoice → Website Orders</b>.</p>
+    <a class="btn gold" href="management.html#website-orders" target="_blank" rel="noopener">Open Website Orders</a>
+    <div hidden>
     <details id="blSet"><summary><b>My business details</b> <span class="hint">(fill once)</span></summary>
       <div style="display:grid;gap:10px;margin-top:10px">
         <label class="f">Business name (as on GST certificate)<input id="sName"></label>
@@ -799,9 +802,10 @@ body.billing #billPrint{display:block}
     <label class="f">Paste the WhatsApp order message<textarea id="blMsg" placeholder="*New Order SSC...*"></textarea></label>
     <button type="button" class="btn" id="blRead">Read order</button>
     <div id="blForm" style="display:grid;gap:10px"></div>
-    <div class="err" id="blErr"></div>
     <button type="button" class="btn gold" id="blMake" style="display:none">Make bill</button>
-    <button type="button" class="btn ghost sm" id="blCsv">⬇ Download list of bills (for your CA)</button>
+    </div>
+    <div class="err" id="blErr"></div>
+    <button type="button" class="btn ghost sm" id="blCsv">⬇ Download older bills made here (for your CA)</button>
   </div>
 </div></div>
 <div id="billPrint"></div>

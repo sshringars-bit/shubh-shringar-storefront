@@ -166,6 +166,8 @@ label.f textarea{min-height:84px;resize:vertical}
         <label class="f">Selling price (₹) *<input id="fPrice" type="number" min="1" inputmode="numeric" placeholder="249"></label>
         <label class="f">MRP (₹) <span class="hint" id="offHint">the crossed-out price</span><input id="fMrp" type="number" min="1" inputmode="numeric" placeholder="399"></label>
       </div>
+      <label class="f">Amazon product link (optional)<input id="fAz" type="url" placeholder="https://www.amazon.in/..."></label>
+      <label class="f">Amazon price (₹, optional)<input id="fAzPrice" type="number" min="1" inputmode="numeric"></label>
       <label class="f">Description<textarea id="fDesc" placeholder="A few lines about the product"></textarea></label>
 
       <div>
@@ -216,6 +218,7 @@ label.f textarea{min-height:84px;resize:vertical}
       <label class="f">Heading <span class="hint">leave all three text boxes empty to show only the picture</span><input id="bT" maxlength="70"></label>
       <label class="f">Small text<input id="bP" maxlength="120"></label>
       <div class="row2"><label class="f">Button text<input id="bBtn" maxlength="20"></label><label class="f">Opens<select id="bTo"></select></label></div>
+      <label class="f">Or open an outside link (optional)<input id="bLink" type="url" placeholder="https://"></label>
       <div class="row3"><label class="f">Colour<select id="bC"></select></label><label class="f">Emoji<input id="bEm" maxlength="4"></label><label class="f">Text position<select id="bMid"><option value="">Left</option><option value="1">Centre</option></select></label></div>
       <span class="hint">Colour and emoji show only when there is no picture.</span>
     </div>
@@ -360,7 +363,7 @@ function renderGroups(){
   const typed=[...$("#gbody").querySelectorAll("[data-new]")].map(e=>[e.closest(".grow").dataset.k,e.dataset.new,e.value]);
   const row=(k,x,i)=>{
     const n=D.products.filter(p=>k==="categories"?p.cat===x.slug:(p.coll||[]).includes(x.slug)).length;
-    return `<div class="grow" data-k="${k}" data-i="${i}">${pick(x.img,"Image for "+esc(x.name))}<input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><small>${n} product${n===1?"":"s"}${x.img?' · <button type="button" class="gx" data-g="crop">Crop</button> · <button type="button" class="gx" data-g="noimg">Remove image</button>':""}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
+    return `<div class="grow" data-k="${k}" data-i="${i}">${pick(x.img,"Image for "+esc(x.name))}<input class="gn" data-f="name" value="${esc(x.name)}" aria-label="Name"><input class="gn" data-f="link" value="${esc(x.link||"")}" placeholder="Link (optional) https://" aria-label="Link"><small>${n} product${n===1?"":"s"}${x.img?' · <button type="button" class="gx" data-g="crop">Crop</button> · <button type="button" class="gx" data-g="noimg">Remove image</button>':""}</small><button type="button" class="btn ghost sm" data-g="del" style="color:var(--red)">Delete</button></div>`;
   };
   const block=(k,title,one)=>`<h3>${title}</h3>${D[k].map((x,i)=>row(k,x,i)).join("")}
     <div class="grow" data-k="${k}">${pick(newImg[k],"Image for new "+one)}<input class="gn" data-new="name" placeholder="New ${one} name" aria-label="New ${one} name">${k==="collections"?`<select data-new="colour" aria-label="Tile colour">${COLOURS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`:""}<button type="button" class="btn sm" data-g="add">＋ Add ${one}</button></div>`;
@@ -372,7 +375,8 @@ $("#gbody").addEventListener("change",e=>{
   const f=e.target.dataset.f;if(!f)return;
   const r=e.target.closest(".grow"),x=D[r.dataset.k][+r.dataset.i],v=e.target.value.trim();
   if(f==="name"&&!v){toast("The name cannot be empty");renderGroups();return}
-  x[f]=v;saveGroups("Changes saved");
+  if(f==="link"&&v&&!/^https?:\/\//i.test(v)){toast("Link must start with https://");renderGroups();return}
+  if(f==="link"&&!v)delete x.link;else x[f]=v;saveGroups("Changes saved");
 });
 $("#gbody").addEventListener("click",e=>{
   const b=e.target.closest("[data-g]");if(!b)return;
@@ -501,6 +505,7 @@ function bPaint(){
 function bRead(){
   const x={to:$("#bTo").value,c:+$("#bC").value};
   if(BF.img)x.img=BF.img;
+  const link=$("#bLink").value.trim();if(/^https?:\/\//i.test(link))x.link=link;
   [["t","#bT"],["p","#bP"],["btn","#bBtn"],["em","#bEm"]].forEach(([k,id])=>{const v=$(id).value.trim();if(v)x[k]=v});
   if($("#bMid").value)x.mid=true;
   if(BF.hide)x.hide=true;
@@ -511,7 +516,7 @@ function openBanner(k,i,x,isNew){
   $("#bTitle").textContent=isNew?"Add banner":"Edit banner";
   $("#bSize").textContent="Best picture size: "+(k==="main"?"1500 × 600":"1000 × 400")+". On phones, the sides of a picture with text on it may be trimmed.";
   $("#bT").value=x.t||"";$("#bP").value=x.p||"";$("#bBtn").value=x.btn||"";$("#bEm").value=x.em||"";$("#bMid").value=x.mid?"1":"";
-  $("#bTo").innerHTML=linkOptions(x.to);
+  $("#bTo").innerHTML=linkOptions(x.to);$("#bLink").value=x.link||"";
   $("#bC").innerHTML=opts(GNAMES.map((n,j)=>[j,n]),x.c||0);
   bPaint();$("#bOv").classList.add("show");
 }
@@ -604,7 +609,7 @@ function openForm(p){
   $("#fBadge").value=v.badge||"";
   $("#fPrice").value=v.price||"";
   $("#fMrp").value=v.mrp||"";
-  $("#fDesc").value=v.desc||"";
+  $("#fDesc").value=v.desc||"";$("#fAz").value=v.amazon||"";$("#fAzPrice").value=v.amazonPrice||"";
   $("#fBest").checked=!!v.best;$("#fNew").checked=!!v.isNew;$("#fOut").checked=!!v.out;
   [...$("#fColl").querySelectorAll("input")].forEach(i=>i.checked=(v.coll||[]).includes(i.value));
   fPhotos=(v.imgs||[]).slice();
@@ -680,7 +685,7 @@ $("#form").addEventListener("submit",e=>{
   if(!(price>0))return err("Please enter the selling price.");
   if(mrpIn&&mrpIn<price)return err("MRP cannot be less than the selling price.");
   const o=editing?clone(editing):{};
-  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst"].forEach(k=>delete o[k]);
+  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst","amazon","amazonPrice"].forEach(k=>delete o[k]);
   o.id=editing?editing.id:D.nextId++;
   o.name=name;o.cat=$("#fCat").value;o.price=price;o.mrp=mrpIn||price;
   o.em=$("#fEm").value.trim()||"🎁";o.color=$("#fColor").value;
@@ -696,6 +701,9 @@ $("#form").addEventListener("submit",e=>{
   const coll=[...$("#fColl").querySelectorAll("input:checked")].map(i=>i.value);if(coll.length)o.coll=coll;
   if(fPhotos.length)o.imgs=fPhotos.slice();
   o.desc=$("#fDesc").value.trim();
+  const az=$("#fAz").value.trim(),azp=Math.round(+$("#fAzPrice").value);
+  if(az&&!/^https?:\/\//i.test(az))return err("Amazon link must start with https://");
+  if(az){o.amazon=az;if(azp>0)o.amazonPrice=azp;}
   const specs={};$("#specs").querySelectorAll(".kv").forEach(r=>{const [k,v]=r.querySelectorAll("input");if(k.value.trim()&&v.value.trim())specs[k.value.trim()]=v.value.trim()});
   if(Object.keys(specs).length)o.specs=specs;
   const wasEdit=!!editing;

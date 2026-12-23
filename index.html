@@ -1001,7 +1001,7 @@ function sideBanners(){
 }
 function sideBanner(b){
   const cls = (b.img ? " pic" : "") + (bannerWords(b) ? " words" : "") + (b.mid ? " mid" : "");
-  return `<div class="sban${cls}" style="background:${BANNER_GRADS[b.c||0]}">${b.img?`<img src="${esc(b.img)}" alt="">`:`<i>${esc(b.em||"")}</i>`}${b.t?`<h3>${esc(b.t)}</h3>`:""}${b.p?`<p style="z-index:1">${esc(b.p)}</p>`:""}${b.btn?`<span>${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.to)}" aria-label="${esc(b.t||"Offer banner")}"></a></div>`;
+  return `<div class="sban${cls}" style="background:${BANNER_GRADS[b.c||0]}">${b.img?`<img src="${esc(b.img)}" alt="">`:`<i>${esc(b.em||"")}</i>`}${b.t?`<h3>${esc(b.t)}</h3>`:""}${b.p?`<p style="z-index:1">${esc(b.p)}</p>`:""}${b.btn?`<span>${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.link||b.to)}"${b.link?' target="_blank" rel="noopener"':""} aria-label="${esc(b.t||"Offer banner")}"></a></div>`;
 }
 function heroHTML(){
   const main = mainBanners(), side = BANNERS.layout === "only" ? [] : sideBanners();
@@ -1021,7 +1021,7 @@ function startSlider(){
     el.className = "slide" + (b.img ? " pic" : "") + (bannerWords(b) ? " words" : "") + (b.mid ? " mid" : "");
     const shade = bannerWords(b) ? "linear-gradient(90deg,rgba(30,10,14,.6),rgba(30,10,14,.15))," : "";
     el.style.background = b.img ? `${shade}url("${encodeURI(b.img)}") center/cover` : BANNER_GRADS[b.c||0];
-    el.innerHTML = `${!b.img && b.em ? `<span class="art">${esc(b.em)}</span>` : ""}${b.t?`<h1>${esc(b.t)}</h1>`:""}${b.p?`<p>${esc(b.p)}</p>`:""}${b.btn?`<span class="cta">${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.to)}" aria-label="${esc(b.t||"Banner "+(n+1))}"></a>`;
+    el.innerHTML = `${!b.img && b.em ? `<span class="art">${esc(b.em)}</span>` : ""}${b.t?`<h1>${esc(b.t)}</h1>`:""}${b.p?`<p>${esc(b.p)}</p>`:""}${b.btn?`<span class="cta">${esc(b.btn)}</span>`:""}<a class="cover" href="${bannerLink(b.link||b.to)}"${b.link?' target="_blank" rel="noopener"':""} aria-label="${esc(b.t||"Banner "+(n+1))}"></a>`;
     if(fx !== "none" && count > 1){ void el.offsetWidth; el.classList.add("fx-"+fx); }
     $("#dots").innerHTML = count < 2 ? "" : list.map((_,i)=>`<button class="${i===n?"on":""}" data-act="slide" data-id="${i}" aria-label="Slide ${i+1}"></button>`).join("");
     $("#harrows").innerHTML = count < 2 || BANNERS.arrows === false ? "" : `<button data-act="slide" data-id="${(n-1+count)%count}" aria-label="Previous banner">‹</button><button data-act="slide" data-id="${(n+1)%count}" aria-label="Next banner">›</button>`;
@@ -1104,6 +1104,7 @@ function productView(id){
         <button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button>
         <a class="btn wa full" target="_blank" rel="noopener" href="${waLink(`Hello, I am interested in: ${p.name} (${money(p.price)})\n${location.href}`)}">💬 Ask about this on WhatsApp</a>
       </div>
+      ${/^https?:\/\//i.test(p.amazon||"") ? `<p style="margin:10px 0"><a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.amazon)}">Buy on Amazon${p.amazonPrice?" at "+money(p.amazonPrice):""}</a><br><small>${p.amazonPrice>p.price?"You save "+money(p.amazonPrice-p.price)+" by buying here.":"Amazon price may be higher."}</small></p>` : ""}
       <div class="pin"><b>Check delivery</b><div class="r"><input id="pinin" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" aria-label="Pincode"><button class="btn ghost" data-act="pin" style="padding:10px 16px">Check</button></div><div class="msg" id="pinmsg"></div></div>
       <button class="btn ghost" data-act="wish" data-wish="${p.id}" data-id="${p.id}" style="margin-right:8px">♥ ${wish.includes(p.id)?"Saved":"Save to wishlist"}</button>
       <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a>
@@ -1259,6 +1260,14 @@ function doneView(order, link, total, pay){
     <p><b>Important:</b> please press <b>Send</b> in WhatsApp so we receive your order. We will reply to confirm availability, delivery and payment.</p>
     <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn wa" target="_blank" rel="noopener" href="${link}">💬 Open WhatsApp again</a>${upi}<a class="btn ghost" href="#/">Continue shopping</a></p></div></div>`;
 }
+
+/* categories and collections that have their own link (set in admin.html) */
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#/c/"],a[href^="#/col/"]'); if(!a) return;
+  const [, kind, slug] = a.getAttribute("href").split("/");
+  const x = (kind === "c" ? CATEGORIES : COLLECTIONS).find(i => i.slug === slug);
+  if(x && /^https?:\/\//i.test(x.link||"")){ e.preventDefault(); e.stopPropagation(); window.open(x.link, "_blank", "noopener"); }
+}, true);
 
 /* ---------- router ---------- */
 function route(){

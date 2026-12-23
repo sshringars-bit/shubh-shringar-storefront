@@ -658,6 +658,11 @@ header .ibtn.hb .lbl b{display:block;font-size:14px}
 #acBtn{display:none!important}
 @media(max-width:899px){header .ibtn.hb .lbl{display:none}header .ibtn.hb{padding:0 6px}header .acts{gap:2px}}
 </style>
+<style>.acc{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start;padding-bottom:40px}.abox{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.alink{display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px;margin-top:4px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}.alink.on{background:var(--brand);color:#fff}.astats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.astats b{display:block;font-size:20px}@media(max-width:760px){.acc{grid-template-columns:minmax(0,1fr)}.astats{font-size:12px}.astats b{font-size:15px}}</style>
+<style>
+@media(max-width:899px){header .ibtn.hb .lbl{display:block}header .ibtn.hb{padding:0 6px;gap:8px}header .ibtn.hb .lbl small{font-size:10.5px;max-width:90px}header .ibtn.hb .lbl b{font-size:12.5px}}
+@media(max-width:600px){header .hrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "acts" "search"}header .logo{justify-content:center}header .acts{justify-content:space-around;width:100%}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
@@ -692,6 +697,7 @@ header .ibtn.hb .lbl b{display:block;font-size:14px}
       <div id="copy"></div>
     </div>
   </div>
+<div style="text-align:center;font-weight:700;font-size:16px;line-height:2;padding:18px 16px 90px">For any query, feel free to reach out to us<br><a href="mailto:support@shubhshringarcreations.in" style="color:inherit;text-decoration:underline;overflow-wrap:anywhere">support@shubhshringarcreations.in</a><br><a href="https://wa.me/919625645719" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">WhatsApp</a></div>
 </footer>
 
 <a class="wafloat" id="wafloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
@@ -1121,6 +1127,31 @@ function wishlistView(){
   app.innerHTML = `${crumbs([{t:"Wishlist"}])}<div class="wrap"><div class="lhead"><h1>My wishlist <small>(${list.length})</small></h1></div>
     <div class="grid">${list.length?list.map(card).join(""):`<div class="empty">Nothing saved yet.<br>Tap the ♥ on any product to save it here.<br><br><a class="btn" href="#/all">Browse products</a></div>`}</div></div>`;
 }
+function accountView(){
+  setTitle("My account");
+  const me = store.get("ssc_acct", null);
+  if(!me){ app.innerHTML = `<div class="wrap"><div class="page" style="text-align:center"><h1>My account</h1><p>Log in to see your orders and details.</p><button class="btn" id="aIn">Log in or sign up</button></div></div>`;
+    $("#aIn").onclick = () => $("#hAcc").click(); return; }
+  const tab = (location.hash.split("/")[2]) || "orders";
+  const orders = store.get("ssc_orders", []).slice().reverse(), c = store.get("ssc_cust", {});
+  const recent = store.get("ssc_recent", []).map(byId).filter(Boolean);
+  const help = t => `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(t)}">Get help on WhatsApp</a>`;
+  let body = "";
+  if(tab === "orders") body = `<h2>Your orders</h2>` + (orders.length ? orders.map(o => `<div class="abox"><b>${esc(o.no)}</b> · ${esc(o.date)} · ${money(o.total)} · ${esc(o.pay)}<ul>${o.items.map(i => `<li><a href="#/p/${i.id}">${esc(i.name)}</a> × ${i.qty}</li>`).join("")}</ul>${help("Hello, I need help with order " + o.no)}</div>`).join("") : `<div class="abox">No orders yet. <a href="#/all">Start shopping</a></div>`);
+  else if(tab === "address"){
+    const f = (k,l) => `<div class="fg"><label for="a_${k}">${l}</label><input id="a_${k}" name="${k}" value="${esc(c[k]||"")}"></div>`;
+    body = `<h2>Your address</h2><form class="abox" id="aForm">${f("name","Full name")}${f("phone","Mobile number")}${f("email","Email")}${f("addr","Full address")}${f("city","City")}<div class="fg"><label for="a_state">State</label><select id="a_state" name="state"><option value="">Select state</option>${STATES.map(x => `<option${x===c.state?" selected":""}>${x}</option>`).join("")}</select></div>${f("pin","PIN code")}<button class="btn">Save address</button></form>`;
+  }
+  else if(tab === "recent") body = `<h2>Recently viewed</h2>` + (recent.length ? `<div class="grid">${recent.map(card).join("")}</div>` : `<div class="abox">Products you view will appear here.</div>`);
+  else body = `<h2>Contact us</h2><div class="abox"><p>📍 ${esc(CONFIG.address)}</p><p>📞 ${esc(CONFIG.phoneDisplay)}</p>${help("Hello " + CONFIG.store)}</div>`;
+  app.innerHTML = `${crumbs([{t:"My account"}])}<div class="wrap acc"><aside class="abox"><b>Hello, ${esc(me.name)}</b><br><small>${esc(me.mobile)}</small>
+    ${[["orders","Your orders"],["address","Your address"],["recent","Recently viewed"],["contact","Contact us"]].map(([k,l]) => `<a class="alink${k===tab?" on":""}" href="#/account/${k}">${l}</a>`).join("")}
+    <a class="alink" href="#/wishlist">My wishlist (${wish.length})</a><button class="alink" id="aOut">Log out</button></aside>
+    <section><div class="astats"><div class="abox">Total orders<b>${orders.length}</b></div><div class="abox">Saved address<b>${c.addr?1:0}</b></div><div class="abox">Last order<b>${orders[0]?esc(orders[0].date):"None"}</b></div></div>${body}</section></div>`;
+  $("#aOut").onclick = () => window.sscLogout();
+  const form = $("#aForm");
+  if(form) form.onsubmit = e => { e.preventDefault(); store.set("ssc_cust", Object.fromEntries(new FormData(form))); toast("Address saved"); accountView(); };
+}
 function pageView(slug){
   const pg = PAGES[slug]; if(!pg) return notFound();
   setTitle(pg.title);
@@ -1240,9 +1271,10 @@ function route(){
     case "all": listingView("All products", PRODUCTS, [{t:"All products"}]); break;
     case "c": { const c = catBy(a); if(!c) return notFound(); listingView(c.name, PRODUCTS.filter(p=>p.cat===c.slug), [{t:c.name}]); break; }
     case "col": { const c = colBy(a); if(!c) return notFound(); listingView(c.name, PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)), [{t:"Collections"},{t:c.name}]); break; }
-    case "p": productView(a); if(byId(a)) document.body.classList.add("pdpage"); break;
+    case "p": if(byId(a)) store.set("ssc_recent", [+a, ...store.get("ssc_recent", []).filter(x => x !== +a)].slice(0,12)); productView(a); if(byId(a)) document.body.classList.add("pdpage"); break;
     case "search": searchView(a||""); break;
     case "wishlist": wishlistView(); break;
+    case "account": accountView(); break;
     case "page": pageView(a); break;
     case "track": trackView(); break;
     case "checkout": checkoutView(); break;
@@ -1500,7 +1532,9 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     openBox();
     box.className="gate";
   };
-  document.getElementById("hAcc").onclick=function(){ closeAll(); btn.onclick(); };
+  function goAcc(){ if(location.hash.indexOf("#/account")===0)route(); else location.hash="#/account"; }
+  document.getElementById("hAcc").onclick=function(){ closeAll(); if(!window.sscGate(goAcc))goAcc(); };
+  window.sscLogout=function(){ openBox(); box.className="gate"; box.querySelector("#acOut").click(); };
   window.sscGate=function(next){
     if(!API||me)return false;
     closeAll(); openBox("Please log in or sign up to continue"); waiting=next;
@@ -1514,7 +1548,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       box.querySelector("#acOut").onclick=function(){
         push().then(function(){
           if(store.get("ssc_dirty",0)){box.querySelector("div").textContent="No internet. Please try again so your cart is not lost.";return}
-          me=null;store.set("ssc_acct",null);apply({});hide();show();
+          me=null;store.set("ssc_acct",null);apply({});hide();show();location.hash="#/";
         });
       };
       return;

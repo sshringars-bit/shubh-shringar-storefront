@@ -765,5 +765,202 @@ $("#pubBtn").onclick=exportPkg;
 loadDraft().then(()=>{fillCatFilter();render();if(note==="draft")toast("Your saved draft was restored")});
 })();
 </script>
+<!-- ===== GST bill from a pasted WhatsApp order. Everything here stays in this browser; nothing is published. ===== -->
+<style>
+#bill .modal{max-width:720px}
+#bill textarea,#bill input,#bill select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
+#bill textarea{min-height:110px}
+.bl{display:grid;grid-template-columns:2fr 1fr .7fr;gap:8px;align-items:end;border-top:1px solid var(--line);padding-top:8px}
+.bwarn{background:#fbe4e2;color:var(--red);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+#billPrint{display:none;background:#fff;color:#000;font:12px/1.45 system-ui,sans-serif;padding:16px;max-width:780px;margin:0 auto}
+#billPrint h1{font:700 18px system-ui;color:#000;text-align:center;margin-bottom:8px}
+#billPrint table{width:100%;border-collapse:collapse;margin-top:8px}
+#billPrint th,#billPrint td{border:1px solid #444;padding:4px 5px;text-align:right;vertical-align:top}
+#billPrint .l{text-align:left}
+#billPrint .two{display:flex;gap:16px;justify-content:space-between;margin-top:8px}
+#billPrint .two>div{flex:1}
+body.billing>*:not(#billPrint){display:none!important}
+body.billing{background:#fff}
+body.billing #billPrint{display:block}
+.bbar{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+@media print{.bbar{display:none}#billPrint{padding:0}@page{size:A4;margin:12mm}}
+</style>
+<div class="ov" id="bill"><div class="modal">
+  <div class="mh"><h2>GST bill</h2><button type="button" class="btn ghost sm" id="blClose">✕ Close</button></div>
+  <div class="mb">
+    <details id="blSet"><summary><b>My business details</b> <span class="hint">(fill once)</span></summary>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <label class="f">Business name (as on GST certificate)<input id="sName"></label>
+        <label class="f">Business address<textarea id="sAddr" style="min-height:60px"></textarea></label>
+        <div class="row2"><label class="f">GSTIN<input id="sGstin" maxlength="15" placeholder="15 characters"></label><label class="f">Your state<select id="sState"></select></label></div>
+        <label class="f">Next bill number<input id="sNext" type="number" min="1"></label>
+      </div>
+    </details>
+    <label class="f">Paste the WhatsApp order message<textarea id="blMsg" placeholder="*New Order SSC...*"></textarea></label>
+    <button type="button" class="btn" id="blRead">Read order</button>
+    <div id="blForm" style="display:grid;gap:10px"></div>
+    <div class="err" id="blErr"></div>
+    <button type="button" class="btn gold" id="blMake" style="display:none">Make bill</button>
+    <button type="button" class="btn ghost sm" id="blCsv">⬇ Download list of bills (for your CA)</button>
+  </div>
+</div></div>
+<div id="billPrint"></div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+  const STATES=["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
+  const opts=cur=>'<option value="">Select state</option>'+STATES.map(s=>`<option ${s===cur?"selected":""}>${s}</option>`).join("");
+  const num=s=>Math.round(parseFloat(String(s).replace(/[₹,\s]/g,""))*100)||0; // paise
+  const rs=p=>(p/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  let O=null;
+
+  function parse(text){
+    const t=text.replace(/\r/g,"").replace(/\*/g,"");
+    const o={no:(t.match(/New Order\s+(SSC[\w-]+)/i)||[])[1],items:[]};
+    const L=t.split("\n");
+    L.forEach((l,i)=>{
+      const m=l.match(/^\s*\d+\.\s+(.+) x (\d+) = ₹\s*([\d,.]+)/);
+      if(!m)return;
+      const code=/SKU:|Batch:|HSN:|GST /.test(L[i+1]||"")?L[i+1]:"";
+      const f=r=>((code.match(r)||[])[1]||"").trim();
+      o.items.push({name:m[1],qty:+m[2],amt:num(m[3]),sku:f(/SKU:\s*([^|]+)/),batch:f(/Batch:\s*([^|]+)/),hsn:f(/HSN:\s*(\d+)/),gst:f(/GST\s*([\d.]+)%/)});
+    });
+    o.disc=num((t.match(/Discount[^:\n]*:\s*-\s*₹\s*([\d,.]+)/i)||[])[1]||0);
+    o.ship=num((t.match(/Shipping:\s*₹\s*([\d,.]+)/i)||[])[1]||0);
+    o.total=num((t.match(/^\s*Total:\s*₹\s*([\d,.]+)/im)||[])[1]||0);
+    const cust=((t.split(/\nCustomer\n/)[1]||"").split("\n"));
+    o.name=(cust[0]||"").trim();
+    o.phone=(t.match(/Phone:\s*(\d{10})/)||[])[1]||"";
+    let a=((t.split(/Delivery address\n/)[1]||"").split(/\n\s*\n|\nNote:/)[0]||"").trim();
+    const last=a.match(/,\s*([^,\n]+?)\s*-\s*(\d{6})\s*$/);
+    o.state=last&&STATES.includes(last[1])?last[1]:"";
+    o.addr=a.replace(/\n/g,", ");
+    return o;
+  }
+
+  function warnings(o){
+    const w=[];
+    const sum=o.items.reduce((s,i)=>s+i.amt,0)-o.disc+o.ship;
+    if(Math.abs(sum-o.total)>100)w.push("The items, shipping and discount do not add up to the total in the message.");
+    const P=(window.STORE&&STORE.products)||[];
+    o.items.forEach(i=>{
+      const p=P.find(x=>(i.sku&&x.sku===i.sku)||x.name===i.name);
+      if(!p)w.push(`"${i.name}" was not found in your products.`);
+      else if(p.price*100*i.qty!==i.amt)w.push(`"${i.name}": the price in the message differs from your store price of ₹${p.price} each.`);
+    });
+    return w;
+  }
+
+  function showForm(){
+    const w=warnings(O);
+    $("#blForm").innerHTML=(w.length?`<div class="bwarn">Please check before billing:<br>${w.map(esc).join("<br>")}</div>`:"")+
+      O.items.map((i,n)=>`<div class="bl"><div><b>${esc(i.name)}</b><br><span class="hint">Qty ${i.qty} · ₹${rs(i.amt)}${i.sku?" · SKU "+esc(i.sku):""}${i.batch?" · Batch "+esc(i.batch):""}</span></div><label class="f">HSN<input data-hsn="${n}" value="${esc(i.hsn)}"></label><label class="f">GST %<input data-gst="${n}" type="number" value="${esc(i.gst)}"></label></div>`).join("")+
+      `<div class="row2"><label class="f">Customer name<input id="cName" value="${esc(O.name)}"></label><label class="f">Phone<input id="cPhone" value="${esc(O.phone)}"></label></div>
+       <label class="f">Delivery address<textarea id="cAddr" style="min-height:60px">${esc(O.addr)}</textarea></label>
+       <label class="f">Customer state (decides CGST + SGST or IGST)<select id="cState">${opts(O.state)}</select></label>`;
+    $("#blMake").style.display="";
+  }
+
+  // prices already include GST; discount and shipping are shared across the items by value
+  function compute(o,intra){
+    const sub=o.items.reduce((s,i)=>s+i.amt,0), extra=o.ship-o.disc;
+    let used=0;
+    return o.items.map((i,n)=>{
+      const share=n===o.items.length-1?extra-used:Math.round(extra*i.amt/sub); used+=share;
+      const gross=i.amt+share, r=+i.gst;
+      const tax=gross-Math.round(gross*100/(100+r));
+      const half=Math.round(tax/2), total=intra?half*2:tax;
+      return {...i,share,gross,taxable:gross-total,cgst:intra?half:0,sgst:intra?half:0,igst:intra?0:tax};
+    });
+  }
+
+  function billHTML(b){
+    const s=b.seller, c=b.cust, lines=compute(b.order,b.intra);
+    const sum=k=>lines.reduce((a,l)=>a+l[k],0);
+    const taxHead=b.intra?"<th>CGST</th><th>SGST</th>":"<th>IGST</th>";
+    const taxCells=l=>b.intra?`<td>${rs(l.cgst)}<br>${l.gst/2}%</td><td>${rs(l.sgst)}<br>${l.gst/2}%</td>`:`<td>${rs(l.igst)}<br>${+l.gst}%</td>`;
+    return `<div class="bbar"><button class="btn" data-p="print">Print / Save as PDF</button><button class="btn ghost" data-p="back">Back</button></div>
+    <h1>TAX INVOICE</h1>
+    <div class="two"><div><b>${esc(s.name)}</b><br>${esc(s.addr)}<br>GSTIN: ${esc(s.gstin)}<br>State: ${esc(s.state)} (${esc(s.gstin.slice(0,2))})</div>
+    <div style="text-align:right">Invoice no: <b>${esc(b.no)}</b><br>Date: ${esc(b.date)}<br>Order no: ${esc(b.order.no)}<br>Place of supply: ${esc(c.state)}<br>Reverse charge: No</div></div>
+    <div style="margin-top:8px"><b>Bill to / Ship to</b><br>${esc(c.name)}${c.phone?", "+esc(c.phone):""}<br>${esc(c.addr)}</div>
+    <table><tr><th>#</th><th class="l">Description</th><th>HSN</th><th>Qty</th><th>Price</th><th>Discount</th><th>Shipping</th><th>Taxable value</th>${taxHead}<th>Total</th></tr>
+    ${lines.map((l,n)=>{
+      const disc=b.order.disc?Math.round(b.order.disc*l.amt/b.order.items.reduce((a,i)=>a+i.amt,0)):0;
+      return `<tr><td>${n+1}</td><td class="l">${esc(l.name)}${l.sku?"<br>SKU: "+esc(l.sku):""}${l.batch?"<br>Batch: "+esc(l.batch):""}</td><td>${esc(l.hsn)}</td><td>${l.qty}</td><td>${rs(l.amt)}</td><td>${rs(disc)}</td><td>${rs(l.share+disc)}</td><td>${rs(l.taxable)}</td>${taxCells(l)}<td>${rs(l.gross)}</td></tr>`}).join("")}
+    <tr><th colspan="7" class="l">Total</th><th>${rs(sum("taxable"))}</th>${b.intra?`<th>${rs(sum("cgst"))}</th><th>${rs(sum("sgst"))}</th>`:`<th>${rs(sum("igst"))}</th>`}<th>₹${rs(sum("gross"))}</th></tr></table>
+    <p style="margin-top:6px">Amounts include GST. Price, discount and shipping columns are GST-inclusive.</p>
+    <div style="text-align:right;margin-top:36px">For ${esc(s.name)}<br><br><br>Authorised signatory</div>`;
+  }
+
+  function show(b){
+    $("#billPrint").innerHTML=billHTML(b);
+    document.body.classList.add("billing"); document.title=b.no.replace(/\//g,"-"); window.scrollTo(0,0);
+  }
+  const oldTitle=document.title;
+  $("#billPrint").addEventListener("click",e=>{
+    const a=e.target.dataset.p;
+    if(a==="print")window.print();
+    if(a==="back"){document.body.classList.remove("billing");document.title=oldTitle}
+  });
+
+  const fy=d=>{const y=d.getFullYear()-(d.getMonth()<3?1:0);return String(y).slice(2)+"-"+String(y+1).slice(2)};
+  function settings(){
+    const s={name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),gstin:$("#sGstin").value.trim().toUpperCase(),state:$("#sState").value,next:Math.max(1,parseInt($("#sNext").value,10)||1),fy:fy(new Date())};
+    save("ssc_bill_me",s); return s;
+  }
+  function open(){
+    const s=load("ssc_bill_me",{name:"Shubh Shringar Creations",addr:"",gstin:"",state:"Delhi",next:1,fy:fy(new Date())});
+    if(s.fy!==fy(new Date())){s.next=1;s.fy=fy(new Date())}
+    $("#sName").value=s.name;$("#sAddr").value=s.addr;$("#sGstin").value=s.gstin;$("#sState").innerHTML=opts(s.state);$("#sNext").value=s.next;
+    $("#blSet").open=!s.gstin;
+    $("#blMsg").value="";$("#blForm").innerHTML="";$("#blErr").textContent="";$("#blMake").style.display="none";
+    $("#bill").classList.add("show");
+  }
+  $("#blSet").addEventListener("change",settings);
+  $("#blClose").onclick=()=>$("#bill").classList.remove("show");
+  $("#blRead").onclick=()=>{
+    const err=$("#blErr");err.textContent="";$("#blForm").innerHTML="";$("#blMake").style.display="none";
+    const o=parse($("#blMsg").value);
+    if(!o.no||!o.items.length){err.textContent="This does not look like a complete order message. Copy the whole message and paste it again.";return}
+    const old=load("ssc_bills",[]).find(b=>b.order.no===o.no);
+    if(old){show(old);return} // never give one order two bill numbers
+    O=o;showForm();
+  };
+  $("#blMake").onclick=()=>{
+    const err=m=>{$("#blErr").textContent=m};err("");
+    const s=settings();
+    if(!s.name||!s.addr||!s.state||!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(s.gstin)){$("#blSet").open=true;return err("Please fill your business name, address, state and a correct GSTIN.")}
+    O.items.forEach((i,n)=>{i.hsn=$(`[data-hsn="${n}"]`).value.trim();i.gst=$(`[data-gst="${n}"]`).value.trim()});
+    if(O.items.some(i=>!/^\d{4,8}$/.test(i.hsn)))return err("Every item needs an HSN code of 4 to 8 digits.");
+    if(O.items.some(i=>i.gst===""||!(+i.gst>=0&&+i.gst<=40)))return err("Every item needs a GST %.");
+    const cust={name:$("#cName").value.trim(),phone:$("#cPhone").value.trim(),addr:$("#cAddr").value.trim(),state:$("#cState").value};
+    if(!cust.name||!cust.addr||!cust.state)return err("Please fill the customer name, address and state.");
+    const bills=load("ssc_bills",[]);
+    const no=`WEB/${s.fy}/${String(s.next).padStart(4,"0")}`;
+    if(bills.some(b=>b.no===no))return err(`Bill number ${no} is already used. Change "Next bill number".`);
+    const b={no,date:new Date().toLocaleDateString("en-GB"),order:O,cust,seller:s,intra:cust.state===s.state};
+    if(!confirm(`Make bill ${no}? The number cannot be reused.`))return;
+    bills.push(b);
+    if(!save("ssc_bills",bills))return err("This browser could not save the bill. Free some space and try again.");
+    save("ssc_bill_me",{...s,next:s.next+1});$("#sNext").value=s.next+1;
+    $("#blForm").innerHTML="";$("#blMsg").value="";$("#blMake").style.display="none";
+    show(b);
+  };
+  $("#blCsv").onclick=()=>{
+    const bills=load("ssc_bills",[]);
+    if(!bills.length){$("#blErr").textContent="No bills made on this computer yet.";return}
+    const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    const rows=[["Invoice no","Date","Order no","Customer","State","Item","SKU","Batch","HSN","Qty","GST %","Taxable value","CGST","SGST","IGST","Total"]];
+    bills.forEach(b=>compute(b.order,b.intra).forEach(l=>rows.push([b.no,b.date,b.order.no,b.cust.name,b.cust.state,l.name,l.sku,l.batch,l.hsn,l.qty,l.gst,...["taxable","cgst","sgst","igst","gross"].map(k=>(l[k]/100).toFixed(2))])));
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download="website-bills.csv";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+  };
+  const btn=document.createElement("button");btn.className="btn ghost";btn.id="billBtn";btn.textContent="🧾 GST bill";btn.onclick=open;
+  const top=$(".top");if(top)top.appendChild(btn);
+})();
+</script>
 </body>
 </html>

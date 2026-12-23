@@ -9170,6 +9170,12 @@ function sheetPrem(){
   buildPdfDoc().then(function(pdf){pdf.save(fname());markUsed('downloaded');$('invMsg').textContent='Downloaded '+fname()+'. Click New invoice for the next number.'})
   .catch(function(err){$('invMsg').textContent='Could not create the PDF file ('+(err&&err.message||'unknown error')+'). Opening the print window instead: choose "Save as PDF" there.';printNow();markUsed('printed')}).then(function(){btn.disabled=false})}
  $('invPdf').addEventListener('click',downloadPdf);
+ window.sscInvPdfSaved=function(no){return readSaved().then(function(list){
+   var r=list.filter(function(x){return x.no===no})[0];if(!r||!r.form)throw new Error('Saved details not found');
+   var keep=draftObj(),copy=JSON.parse(JSON.stringify(r.form));
+   function back(){applyDraft(keep)}
+   applyDraft(copy);var name=fname();
+   return buildPdfDoc().then(function(pdf){pdf.save(name);back();return name},function(e){back();throw e})})};
  /* ---- WhatsApp share ---- */
  var shareCache=null;
  function waPhone(){var d=($('invBPhone').value||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
@@ -22966,5 +22972,80 @@ html body #view-invoice .pfx-sheet.pfx-sheet.pfx-sheet table.pfx-li thead th.r,h
 
  /* link from the product manager: management.html#website-orders */
  if(location.hash==='#website-orders')window.addEventListener('load',function(){setTimeout(function(){var t=$('tab-invoice');if(t)t.click();open()},600)});
+})();
+</script>
+<style id="siCss">
+#view-invoice.si-on>:not(.pfx-subtabs):not(#siPane){display:none!important}
+#view-invoice:not(.si-on)>#siPane{display:none}
+#siPane .si-box{padding:18px;display:grid;gap:10px;margin-bottom:14px}
+#siPane .si-row{display:flex;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid rgba(127,127,127,.25);padding-top:10px}
+#siPane .si-row small{display:block;opacity:.75}
+#siPane .si-acts{display:flex;gap:8px;flex:none}
+#siPane .si-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#siPane .si-filters label{display:grid;gap:4px;font-weight:600;font-size:.85rem}
+body:has(#view-invoice.si-on:not([hidden])) #proTools{display:none!important}
+</style>
+<script>
+/* ===== Invoice > Saved Invoices: website orders and offline (manual) bills listed separately ===== */
+(function(){
+ var view=document.getElementById('view-invoice'),bar=view&&view.querySelector('.pfx-subtabs');
+ if(!bar||!window.sscInvoiceLoad)return;
+ var $=function(id){return document.getElementById(id)},list=[];
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function money(n){return Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ function date(v){var p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(v||'')}
+ var tab=document.createElement('button');tab.type='button';tab.className='pfx-subtab';tab.id='siTab';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');tab.textContent='Saved Invoices';
+ bar.appendChild(tab);
+ var pane=document.createElement('div');pane.id='siPane';
+ pane.innerHTML='<section class="glass si-box"><input class="field-in" id="siQ" type="search" placeholder="Search by invoice no., customer or order no." autocomplete="off" aria-label="Search saved invoices"><div class="si-filters"><label>Month<select class="field-in" id="siMonth"></select></label><label>From date<input class="field-in" type="date" id="siFrom"></label><label>To date<input class="field-in" type="date" id="siTo"></label><button type="button" class="btn small" id="siClear">Clear filters</button></div><p id="siMsg" role="status" style="margin:0"></p></section><section class="glass si-box" id="siWeb"></section><section class="glass si-box" id="siOff"></section>';
+ view.appendChild(pane);
+
+ /* a website bill carries the website order number (SSC-...) as its reference */
+ function isWeb(r){return /^SSC-/i.test(String((r.form&&r.form.ref)||'').trim())}
+ function group(title,rows,empty){
+  var total=0;rows.forEach(function(r){var l=(r.form&&r.form.life)||'issued';if(l==='issued')total+=Number(r.grand)||0});
+  return '<h3 style="margin:0">'+title+' ('+rows.length+')</h3><small>Total of issued invoices: &#8377;'+money(total)+'</small>'+(rows.length?rows.map(function(r){
+   var l=(r.form&&r.form.life)||'issued',st=l==='cancelled'?'Cancelled':l==='draft'?'Draft':(r.status||''),ref=(r.form&&r.form.ref)||'';
+   return '<div class="si-row"><div><b>'+esc(r.no)+'</b> · '+esc(r.buyer||'(no customer)')+'<small>'+esc(date(r.date))+' · &#8377;'+money(r.grand)+' · '+esc(st)+(Number(r.due)>0&&l==='issued'?' · balance &#8377;'+money(r.due):'')+(ref?' · '+esc(ref):'')+'</small></div><div class="si-acts"><button type="button" class="btn small" data-si="'+esc(r.no)+'">Open</button><button type="button" class="btn small primary" data-sipdf="'+esc(r.no)+'" aria-label="Download PDF of '+esc(r.no)+'">⬇ PDF</button></div></div>'}).join(''):'<p class="muted" style="margin:0">'+empty+'</p>')}
+ var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ function months(){var cur=$('siMonth').value,seen={};list.forEach(function(r){var k=String(r.date||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(k))seen[k]=1});
+  $('siMonth').innerHTML='<option value="">All months</option>'+Object.keys(seen).sort().reverse().map(function(k){return '<option value="'+k+'">'+MN[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>'}).join('');
+  $('siMonth').value=seen[cur]?cur:''}
+ function inRange(r){var d=String(r.date||''),mo=$('siMonth').value,a=$('siFrom').value,b=$('siTo').value;
+  return (!mo||d.slice(0,7)===mo)&&(!a||d>=a)&&(!b||(d&&d<=b))}
+ function render(){
+  var q=$('siQ').value.trim().toLowerCase();
+  var rows=list.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))||(b.at||0)-(a.at||0)}).filter(function(r){return inRange(r)&&(!q||[r.no,r.buyer,r.form&&r.form.ref].join(' ').toLowerCase().indexOf(q)>-1)});
+  var none=q||$('siMonth').value||$('siFrom').value||$('siTo').value?'No invoices match these filters.':'';
+  $('siWeb').innerHTML=group('Website invoices',rows.filter(isWeb),none||'No website invoices saved yet.');
+  $('siOff').innerHTML=group('Offline (manual) invoices',rows.filter(function(r){return !isWeb(r)}),none||'No offline invoices saved yet.')}
+ function load(){return window.sscInvoiceLoad().then(function(v){list=v;months();render()})}
+
+ function close(){view.classList.remove('si-on');tab.setAttribute('aria-selected','false')}
+ tab.addEventListener('click',function(){view.classList.remove('pfx-on','wo-on');view.classList.add('si-on');
+  ['pfxTabTax','pfxTabPro','woTab'].forEach(function(id){var e=$(id);if(e){e.setAttribute('aria-selected','false');e.tabIndex=0}});
+  tab.setAttribute('aria-selected','true');load()});
+ ['pfxTabTax','pfxTabPro','woTab'].forEach(function(id){var e=$(id);if(e)e.addEventListener('click',close)});
+ bar.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft')close()});
+ $('siQ').addEventListener('input',render);
+ $('siMonth').addEventListener('change',function(){$('siFrom').value='';$('siTo').value='';render()});
+ ['siFrom','siTo'].forEach(function(id){$(id).addEventListener('change',function(){$('siMonth').value='';render()})});
+ $('siClear').addEventListener('click',function(){['siQ','siMonth','siFrom','siTo'].forEach(function(id){$(id).value=''});render()});
+ var busy=false;
+ pane.addEventListener('click',function(e){
+  var b=e.target.closest('[data-sipdf]');if(!b||busy)return;var no=b.getAttribute('data-sipdf');
+  busy=true;b.disabled=true;$('siMsg').textContent='Preparing the PDF of '+no+'…';
+  window.sscInvPdfSaved(no).then(function(n){$('siMsg').textContent='Downloaded '+n+'.'},function(x){$('siMsg').textContent='Could not create the PDF ('+(x&&x.message||'unknown error')+'). Check your internet, or use Open and then Print.'}).then(function(){busy=false;b.disabled=false})});
+ window.addEventListener('ssc-invoices-changed',function(){if(view.classList.contains('si-on'))load()});
+
+ /* Open uses the Tax Invoice tab's own saved list, after clearing its filters so the invoice is in it */
+ pane.addEventListener('click',function(e){
+  var b=e.target.closest('[data-si]');if(!b)return;var no=b.getAttribute('data-si');
+  $('pfxTabTax').click();
+  var q=$('invSavedQ');q.value='';q.dispatchEvent(new Event('input'));
+  var s=$('invSavedSt');if(s){s.value='';s.dispatchEvent(new Event('change'))}
+  var all=document.querySelector('#invRem [data-remf="all"]');if(all)all.click();
+  var o=[].filter.call($('invSavedList').querySelectorAll('[data-open]'),function(x){return x.getAttribute('data-open')===no})[0];
+  if(o)o.click();else $('invMsg').textContent='Could not open '+no+'. Find it in the saved list below.'});
 })();
 </script>

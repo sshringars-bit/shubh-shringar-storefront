@@ -645,6 +645,19 @@ header .logo img{height:128px;max-width:200px}
 .fmore p>*{background:rgba(255,255,255,.12);border-radius:999px;padding:7px 14px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .fmore i{font-size:17px}
 </style>
+<style id="headerActs">
+header .ibtn.hb{background:none;border:0;border-radius:10px;padding:0 8px;gap:9px;color:var(--text);box-shadow:none}
+header .ibtn.hb:hover{color:var(--brand);background:rgba(122,30,54,.07)}
+header .ibtn.hb .hi{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header .ibtn.hb .hic{position:relative;display:flex}
+header .ibtn.hb .cnt{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center}
+header .ibtn.hb #cc{display:flex}
+header .ibtn.hb .lbl{text-align:left;line-height:1.2;white-space:nowrap}
+header .ibtn.hb .lbl small{display:block;font-size:11.5px;font-weight:400;opacity:.75;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+header .ibtn.hb .lbl b{display:block;font-size:14px}
+#acBtn{display:none!important}
+@media(max-width:899px){header .ibtn.hb .lbl{display:none}header .ibtn.hb{padding:0 6px}header .acts{gap:2px}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
@@ -659,8 +672,9 @@ header .logo img{height:128px;max-width:200px}
       <div class="sugg" id="sugg"></div>
     </form>
     <div class="acts">
-      <a class="ibtn" href="#/wishlist" aria-label="Wishlist">♥<span class="lbl">Wishlist</span><span class="cnt abs" id="wc" style="display:none">0</span></a>
-      <button class="ibtn primary" data-act="cart" aria-label="Open cart">🛒<span class="lbl">Cart</span><span class="cnt" id="cc">0</span></button>
+      <button type="button" class="ibtn hb" id="hAcc" aria-label="My account"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7"/></svg><span class="lbl"><small id="hAccHi">Hello, sign in</small><b>Account</b></span></button>
+      <a class="ibtn hb" href="#/wishlist" aria-label="Wishlist"><span class="hic"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.800-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6.200-8 11-8 11z"/></svg><span class="cnt" id="wc" style="display:none">0</span></span><span class="lbl"><small>Saved</small><b>Wishlist</b></span></a>
+      <button type="button" class="ibtn hb" data-act="cart" aria-label="Open cart"><span class="hic"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span class="cnt" id="cc">0</span></span><span class="lbl"><small id="hTot">₹0</small><b>Cart</b></span></button>
     </div>
   </div>
   <nav class="cats"><div class="navrow" id="nav"></div></nav>
@@ -825,6 +839,7 @@ function addCart(id, q=1, open=true){
 function updateBadges(){
   const t = totals();
   $("#cc").textContent = t.count;
+  $("#hTot").textContent = money(t.sub);
   const wc = $("#wc"); wc.textContent = wish.length; wc.style.display = wish.length ? "inline-flex" : "none";
   [["#bwc",wish.length],["#bcc",t.count]].forEach(([id,n]) => { const b=$(id); b.textContent=n; b.style.display=n?"flex":"none"; });
 }
@@ -1278,8 +1293,8 @@ function buildChrome(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if(!t) return;
   const act = t.dataset.act, id = +t.dataset.id;
-  // Cart, Buy now and Wishlist need a customer account
-  if(["add","addq","buy","wish"].includes(act) && window.sscGate){
+  // Cart and Buy now need a customer account. Wishlist does not: it is saved in this browser.
+  if(["add","addq","buy"].includes(act) && window.sscGate){
     const qty = pdpQty;
     if(window.sscGate(()=>{ pdpQty = qty; t.isConnected ? t.click() : toast("You are logged in. Please tap again."); })) return;
   }
@@ -1379,10 +1394,21 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var ov=document.getElementById("wlOv");
   function get(st,k){try{return st.getItem(k)}catch(e){return null}}
   function set(st,k,v){try{st.setItem(k,v)}catch(e){}}
-  if(get(localStorage,KEY)||get(localStorage,"ssc_acct")||get(sessionStorage,SKIP)) return;
-  function open(){ov.classList.add("show");document.body.style.overflow="hidden";setTimeout(function(){document.getElementById("wlName").focus()},300)}
+  function joined(){var a=get(localStorage,"ssc_acct");return !!(get(localStorage,KEY)||(a&&a!=="null"))}
+  if(joined()) return;
+  var AGAIN=2*60*1000, timer;  // show again this long after "Maybe later"
+  function later(ms){clearTimeout(timer);timer=setTimeout(open,ms)}
+  /* do not interrupt checkout, an open cart or menu, the login box, or someone who is typing */
+  function busy(){var a=document.activeElement,box=document.getElementById("acBox");
+    return document.hidden||location.hash.indexOf("#/checkout")===0||!!document.querySelector("#drawer.show,#csheet.show")||(box&&box.style.display==="block")||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+  function open(){
+    if(joined())return;
+    if(busy()){later(15000);return}
+    var first=!get(sessionStorage,SKIP);
+    ov.classList.add("show");document.body.style.overflow="hidden";
+    if(first)setTimeout(function(){document.getElementById("wlName").focus()},300)}
   function close(){ov.classList.remove("show");document.body.style.overflow=""}
-  function skip(){set(sessionStorage,SKIP,"1");close()}
+  function skip(){set(sessionStorage,SKIP,String(Date.now()));close();later(AGAIN)}
   document.getElementById("wlX").onclick=skip;
   document.getElementById("wlSkip").onclick=skip;
   document.getElementById("wlLogin").onclick=function(e){e.stopPropagation();skip();document.getElementById("acBtn").click()};
@@ -1420,7 +1446,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       finish();
     }).catch(function(){err.textContent="Could not connect. Try again, or leave the password empty.";btn.disabled=false;btn.textContent="Submit"});
   });
-  setTimeout(open,1200);
+  var last=+get(sessionStorage,SKIP)||0;  // keeps the 2 minute wait across page reloads
+  later(Math.max(1200,last+AGAIN-Date.now()));
 })();
 </script>
 <!-- Customer name badge, login and saved cart. Paste the login web app link between the quotes in API. -->
@@ -1447,6 +1474,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     var m=store.get("ssc_member",null), name=me?me.name:(!API&&m?m.name:"");
     btn.hidden=!API&&!name;
     btn.textContent=name?"👤 Hi, "+name.split(" ")[0]:"👤 Log in";
+    document.getElementById("hAccHi").textContent=name?"Hello, "+name.split(" ")[0]:"Hello, sign in";
   }
   function call(d){ return fetch(API,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}); }
   function auth(d){ d.mobile=me.mobile; d.token=me.token; return call(d).then(function(r){ if(r.logout){me=null;store.set("ssc_acct",null);show()} return r; }); }
@@ -1470,7 +1498,9 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     if(!API)return;
     if(box.style.display==="block"){hide();return}
     openBox();
+    box.className="gate";
   };
+  document.getElementById("hAcc").onclick=function(){ closeAll(); btn.onclick(); };
   window.sscGate=function(next){
     if(!API||me)return false;
     closeAll(); openBox("Please log in or sign up to continue"); waiting=next;

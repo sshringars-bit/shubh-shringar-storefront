@@ -671,6 +671,21 @@ header .ibtn.hb .lbl b{display:block;font-size:14px}
 @media(max-width:899px){header .ibtn.hb .lbl{display:block}header .ibtn.hb{padding:0 6px;gap:8px}header .ibtn.hb .lbl small{font-size:10.5px;max-width:90px}header .ibtn.hb .lbl b{font-size:12.5px}}
 @media(max-width:600px){header .hrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"logo" "acts" "search"}header .logo{justify-content:center}header .acts{justify-content:space-around;width:100%}}
 </style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EPDQ423PL7"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+gtag("js",new Date());
+gtag("config","G-EPDQ423PL7");
+function sscTrack(){
+  var h=location.hash.split("/");
+  if(h[1]==="p"&&typeof byId==="function"){var p=byId(+h[2]);if(p)gtag("event","view_item",{currency:"INR",value:p.price,items:[{item_id:String(p.id),item_name:p.name,price:p.price}]})}
+  if(h[1]==="checkout")gtag("event","begin_checkout");
+}
+addEventListener("hashchange",sscTrack);
+addEventListener("load",sscTrack);
+</script>
 </head>
 <body>
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
@@ -734,11 +749,11 @@ const CONFIG = {
   whatsapp: "919625645719",          // WhatsApp number: country code + number, no + or spaces
   phoneDisplay: "+91 96256 45719",
   email: "support@shubhshringarcreations.in",
-  address: "Delhi, Delhi, 110044",
+  address: "78, 1st Sixty Feet Road, Molarband Extension, Badarpur Border, New Delhi - 110044",
   freeShipAbove: 999,                // free shipping on orders at or above this amount (Rs)
   shippingFee: 79,                   // flat shipping fee below that amount (Rs). Set 0 for always free
   deliveryDays: "4-7 working days",
-  upiId: "",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
+  upiId: "shubhshringar1725@aubank",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
   social: { instagram: "", facebook: "", youtube: "" },   // paste full profile links to show them in the footer
   coupons: {                         // coupon codes customers can use
     "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" },

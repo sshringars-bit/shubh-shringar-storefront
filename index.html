@@ -117,6 +117,14 @@ span>img.gimg{width:100%!important;height:100%!important;object-fit:cover;border
 .btn[disabled]{background:#c9bfc3;cursor:not-allowed}
 .card .btn{margin-top:auto;padding:10px;font-size:14px;width:100%;border-radius:999px;white-space:nowrap}
 .card .btn[disabled]{background:#cfc5c0;cursor:not-allowed}
+.pimg[data-pid]{touch-action:pan-y}.pimg img{-webkit-user-drag:none}
+.pbars{position:absolute;left:8px;right:8px;bottom:6px;display:flex;gap:4px;opacity:0;pointer-events:none}
+.pbars i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.25)}.pbars i.on{background:var(--brand)}
+.pimg[data-pid]:hover .pbars{opacity:1}@media(hover:none){.pbars{opacity:1}}
+.rate{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.rate span{background:#fff6df;border:1px solid #f0d999;border-radius:6px;padding:2px 7px}.rate i{color:#e6a100;font-style:normal}.rate small{color:var(--muted)}
+.azl{display:block;background:#e9f6ee;color:#1f7a4d;border-radius:6px;padding:5px 8px;font-size:12.5px;font-weight:600;margin:6px 0 8px}
+.rvw{border-top:1px solid var(--line);padding:12px 0}.rvw span{color:#e6a100}
 
 /* promo */
 .promo{background:linear-gradient(110deg,var(--accent-soft),#fff);border:1.5px dashed var(--accent);border-radius:18px;padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
@@ -894,14 +902,36 @@ function sumHtml(t){
 
 /* ---------- components ---------- */
 function media(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">` : `<span class="emo">${p.em}</span>`; }
+function stars(p){
+  const r=+p.rating; if(!(r>0)) return "";
+  return `<div class="rate"><span><i>★</i> <b>${r.toFixed(1)}</b>/5</span>${p.rcount>0?`<small>${p.rcount} review${p.rcount>1?"s":""}</small>`:""}</div>`;
+}
+/* Move the mouse (or swipe) across a card picture to see the other photos */
+function showPhoto(box,i){
+  const p=byId(box.dataset.pid), img=box.querySelector("img"); if(!p||!img) return;
+  const list=[...new Set(p.imgs)]; if(img.getAttribute("src")!==list[i]) img.src=list[i];
+  box.querySelectorAll(".pbars i").forEach((b,k)=>b.classList.toggle("on",k===i));
+}
+document.addEventListener("pointermove",e=>{
+  const box=e.target.closest&&e.target.closest(".pimg[data-pid]"); if(!box) return;
+  const r=box.getBoundingClientRect(), n=box.querySelectorAll(".pbars i").length;
+  showPhoto(box,Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n))));
+});
+document.addEventListener("pointerout",e=>{
+  const box=e.target.closest&&e.target.closest(".pimg[data-pid]");
+  if(box&&e.pointerType==="mouse"&&!box.contains(e.relatedTarget)) showPhoto(box,0);
+});
 function card(p){
+  const n=p.imgs?new Set(p.imgs).size:0;
   return `<div class="card">
-    <a class="pimg" href="#/p/${p.id}" style="background:${p.color}" aria-label="${esc(p.name)}">${media(p)}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}${p.out?`<span class="sold"><b>SOLD OUT</b></span>`:off(p)>0?`<span class="otag">${off(p)}% OFF</span>`:""}</a>
+    <a class="pimg" draggable="false" ${n>1?`data-pid="${p.id}"`:""} href="#/p/${p.id}" style="background:${p.color}" aria-label="${esc(p.name)}">${media(p)}${n>1?`<span class="pbars">${Array.from({length:n},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span>`:""}${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}${p.out?`<span class="sold"><b>SOLD OUT</b></span>`:off(p)>0?`<span class="otag">${off(p)}% OFF</span>`:""}</a>
     <button class="wish ${wish.includes(p.id)?"on":""}" data-wish="${p.id}" data-act="wish" data-id="${p.id}" aria-label="Add to wishlist">♥</button>
     <div class="pbody">
       <div class="pcat">${esc(catBy(p.cat).name)}</div>
       <a class="pname" href="#/p/${p.id}">${esc(p.name)}</a>
+      ${stars(p)}
       <div class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""}</div>
+      ${/^https?:\/\//i.test(p.amazon||"")?`<a class="azl" target="_blank" rel="noopener" href="${esc(p.amazon)}"><i class="fa-brands fa-amazon" aria-hidden="true"></i> Find our article on Amazon</a>`:""}
       <button class="btn" data-act="add" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button>
     </div></div>`;
 }
@@ -1094,6 +1124,7 @@ function productView(id){
     <div class="info">
       <a href="#/c/${c.slug}" class="pcat" style="color:var(--accent);font-weight:700">${esc(c.name)}</a>
       <h1>${esc(p.name)}</h1>
+      ${stars(p)}
       <div class="price">${money(p.price)}<s>${money(p.mrp)}</s><small>${off(p)}% off</small></div>
       <div class="tax">Inclusive of all taxes. ${t_ship()}</div>
       <div class="hl"><span>🤲 Handcrafted</span><span>🎁 Gift packing on request</span><span>💬 Order on WhatsApp</span></div>
@@ -1110,6 +1141,7 @@ function productView(id){
       <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a>
       ${p.specs?`<h3 style="margin-top:22px;color:var(--brand-dark)">Details</h3><table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`:""}
     </div></div>
+  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(v=>`<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p></div>`).join("")}</section>`:""}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
   <div class="pbar"><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"🛒 Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
   const tr = $("#gtrack");

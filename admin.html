@@ -168,6 +168,9 @@ label.f textarea{min-height:84px;resize:vertical}
       </div>
       <label class="f">Amazon product link (optional)<input id="fAz" type="url" placeholder="https://www.amazon.in/..."></label>
       <label class="f">Amazon price (₹, optional)<input id="fAzPrice" type="number" min="1" inputmode="numeric"></label>
+      <label class="f">Star rating (1 to 5, optional)<input id="fRate" type="number" min="1" max="5" step="0.1" inputmode="decimal" placeholder="4.6"></label>
+      <label class="f">Number of reviews (optional)<input id="fRcount" type="number" min="1" inputmode="numeric" placeholder="39"></label>
+      <label class="f">Customer reviews, one per line: Name | stars | what they said<textarea id="fReviews" placeholder="Name | 5 | Their words"></textarea></label>
       <label class="f">Description<textarea id="fDesc" placeholder="A few lines about the product"></textarea></label>
 
       <div>
@@ -610,6 +613,8 @@ function openForm(p){
   $("#fPrice").value=v.price||"";
   $("#fMrp").value=v.mrp||"";
   $("#fDesc").value=v.desc||"";$("#fAz").value=v.amazon||"";$("#fAzPrice").value=v.amazonPrice||"";
+  $("#fRate").value=v.rating||"";$("#fRcount").value=v.rcount||"";
+  $("#fReviews").value=(v.reviews||[]).map(r=>`${r.n} | ${r.s} | ${r.t}`).join("\n");
   $("#fBest").checked=!!v.best;$("#fNew").checked=!!v.isNew;$("#fOut").checked=!!v.out;
   [...$("#fColl").querySelectorAll("input")].forEach(i=>i.checked=(v.coll||[]).includes(i.value));
   fPhotos=(v.imgs||[]).slice();
@@ -685,7 +690,7 @@ $("#form").addEventListener("submit",e=>{
   if(!(price>0))return err("Please enter the selling price.");
   if(mrpIn&&mrpIn<price)return err("MRP cannot be less than the selling price.");
   const o=editing?clone(editing):{};
-  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst","amazon","amazonPrice"].forEach(k=>delete o[k]);
+  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst","amazon","amazonPrice","rating","rcount","reviews"].forEach(k=>delete o[k]);
   o.id=editing?editing.id:D.nextId++;
   o.name=name;o.cat=$("#fCat").value;o.price=price;o.mrp=mrpIn||price;
   o.em=$("#fEm").value.trim()||"🎁";o.color=$("#fColor").value;
@@ -704,6 +709,14 @@ $("#form").addEventListener("submit",e=>{
   const az=$("#fAz").value.trim(),azp=Math.round(+$("#fAzPrice").value);
   if(az&&!/^https?:\/\//i.test(az))return err("Amazon link must start with https://");
   if(az){o.amazon=az;if(azp>0)o.amazonPrice=azp;}
+  const rate=$("#fRate").value.trim(),rc=Math.round(+$("#fRcount").value),reviews=[];
+  if(rate&&!(+rate>=1&&+rate<=5))return err("Star rating should be between 1 and 5.");
+  for(const line of $("#fReviews").value.split("\n").filter(x=>x.trim())){
+    const [n,s,...t]=line.split("|").map(x=>x.trim());
+    if(!n||!/^[1-5]$/.test(s)||!t.join("").length)return err("Write each review as: Name | stars (1 to 5) | what they said");
+    reviews.push({n,s:+s,t:t.join(" | ")});
+  }
+  if(rate)o.rating=Math.round(+rate*10)/10;if(rc>0)o.rcount=rc;if(reviews.length)o.reviews=reviews;
   const specs={};$("#specs").querySelectorAll(".kv").forEach(r=>{const [k,v]=r.querySelectorAll("input");if(k.value.trim()&&v.value.trim())specs[k.value.trim()]=v.value.trim()});
   if(Object.keys(specs).length)o.specs=specs;
   const wasEdit=!!editing;

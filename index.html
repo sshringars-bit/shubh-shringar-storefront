@@ -744,7 +744,9 @@ const CONFIG = {
     "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" },
     "FREESHIP":  { type: "ship", min: 0,   label: "Free shipping" }
   },
-  returnDays: 7
+  returnDays: 7,
+  // Google Sheet web app that keeps a copy of every order
+  ordersUrl: "https://script.google.com/macros/s/AKfycbyrz7cb4YJltBky0yldzpAgn3K7Cl089FmEigpb3jjNnJxiFLlVEllOkzoU2OW9ypbNhA/exec"
 };
 
 // Email and links typed in admin.html (saved in store-data.js) replace the ones above
@@ -1262,6 +1264,11 @@ function validate(form){
   if(first) first.focus();
   return ok ? d : null;
 }
+// sends a copy of the order to the Google Sheet; never holds up WhatsApp
+function saveOrder(o){
+  if(!CONFIG.ordersUrl) return;
+  try{ fetch(CONFIG.ordersUrl,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).catch(()=>{}); }catch(e){}
+}
 function placeOrder(d){
   const t = totals(); const ids = Object.keys(cart);
   const now = new Date();
@@ -1279,6 +1286,10 @@ function placeOrder(d){
   const order = {no, date: now.toLocaleDateString("en-IN"), items, total: t.total, pay: d.pay};
   const orders = store.get("ssc_orders", []); orders.push(order); store.set("ssc_orders", orders.slice(-20));
   store.set("ssc_cust", {name:d.name,phone:d.phone,email:d.email,addr:d.addr,city:d.city,pin:d.pin,state:d.state});
+  saveOrder({no, name:d.name.trim(), phone:d.phone.trim(), email:d.email.trim(),
+    address:`${d.addr.trim()}, ${d.city.trim()}, ${d.state} - ${d.pin.trim()}`,
+    items:items.map(it=>`${it.name} x ${it.qty} = ${money(it.price*it.qty)}${it.code?` (${it.code})`:""}`).join("\n"),
+    total:t.total, pay:d.pay, note:d.note.trim()});
   const link = waLink(msg);
   window.open(link, "_blank");
   cart = {}; couponCode = ""; store.set("ssc_coupon",""); saveCart();

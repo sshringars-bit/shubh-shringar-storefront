@@ -3,6 +3,7 @@
    Upload it next to index.html to publish product changes. */
 window.STORE = {
   nextId: 24,
+  banners: {"v":2,"layout":"split","speed":5,"effect":"fade","arrows":true,"main":[{"to":"#/all","c":0,"img":"images/banner-1g7pgcm.jpg","em":"🪔"},{"t":"Wedding collection for your special day","p":"Kalash sets, thalis, gift hampers and more for every wedding ritual.","btn":"View collection","to":"#/col/wedding-c","em":"💍","c":1},{"t":"Kahna Ji Poshak and shringar","p":"Beautiful poshak, mukut and accessories for your Laddu Gopal.","btn":"Explore","to":"#/col/kahnaji","em":"🦚","c":2}],"side":[{"t":"Pooja and festive picks","btn":"Shop now","to":"#/c/pooja","em":"🪔","c":3},{"t":"Gifts for every occasion","btn":"Explore","to":"#/all","em":"🎁","c":4}]},
   info: {"instagram":"https://www.instagram.com/shubhshringarcreations/","facebook":"https://www.facebook.com/profile.php?id=61590487776241","amazon":"https://www.amazon.in/stores/ShubhShringarCreations/page/6EF86507-B0A7-4EFE-A3BA-52FC4A156BF3?lp_asin=B0H4HPDHRB&ref_=cm_sw_r_ud_ast_store_Q6MKHCD1ABFQY8619G24"},
   categories: [
   {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-1chwodb.jpg"},

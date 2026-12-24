@@ -2,7 +2,7 @@
    This file is written by admin.html ("Download update package"). You can also edit it by hand.
    Upload it next to index.html to publish product changes. */
 window.STORE = {
-  nextId: 23,
+  nextId: 24,
   info: {"instagram":"https://www.instagram.com/shubhshringarcreations/","facebook":"https://www.facebook.com/profile.php?id=61590487776241","amazon":"https://www.amazon.in/stores/ShubhShringarCreations/page/6EF86507-B0A7-4EFE-A3BA-52FC4A156BF3?lp_asin=B0H4HPDHRB&ref_=cm_sw_r_ud_ast_store_Q6MKHCD1ABFQY8619G24"},
   categories: [
   {"slug":"brooch","name":"Brooch","icon":"💎","color":"#f3dfe3","img":"images/cat-brooch-1chwodb.jpg"},
@@ -21,6 +21,7 @@ window.STORE = {
   {"slug":"wedding-c","name":"Wedding Collection","icon":"👰","grad":"linear-gradient(135deg,#a1702a,#d3a24c)"}
   ],
   products: [
-  {"id":22,"name":"Ladki Wale Brooch","cat":"brooch","price":599,"mrp":999,"em":"💎","color":"#15e5c2","desc":"Add an elegant touch to your outfit with this beautifully designed decorative brooch from Shubh Shringar Creations. Featuring attractive detailing and an elegant finish, this brooch is perfect for weddings, festive celebrations, parties and traditional occasions.","best":true,"sku":"113301","batch":"TEST130T","hsn":"71171990","gst":5,"badge":"Best Seller","coll":["art"],"imgs":["images/p22-2ydj85.jpg","images/p22-m31wmi.jpg","images/p22-1nqlu25.jpg","images/p22-14wc3s2.jpg"],"amazon":"https://amzn.in/d/0i2GnsrV","amazonPrice":899,"specs":{"- Elegant and attractive designer look. - Suitable for traditional and western outfits. - Ideal for sherwanis, sarees, dupattas, coats and dresses. - Perfect for weddings, festivals and gifting. - Lightweight and easy to style.":"Metallic"}}
+  {"id":22,"name":"Ladki Wale Brooch","cat":"brooch","price":599,"mrp":999,"em":"💎","color":"#15e5c2","desc":"Add an elegant touch to your outfit with this beautifully designed decorative brooch from Shubh Shringar Creations. Featuring attractive detailing and an elegant finish, this brooch is perfect for weddings, festive celebrations, parties and traditional occasions.","best":true,"sku":"113301","batch":"TEST130T","hsn":"71171990","gst":5,"badge":"Best Seller","coll":["art"],"imgs":["images/p22-2ydj85.jpg","images/p22-m31wmi.jpg","images/p22-1nqlu25.jpg","images/p22-14wc3s2.jpg"],"amazon":"https://amzn.in/d/0i2GnsrV","amazonPrice":899,"specs":{"- Elegant and attractive designer look. - Suitable for traditional and western outfits. - Ideal for sherwanis, sarees, dupattas, coats and dresses. - Perfect for weddings, festivals and gifting. - Lightweight and easy to style.":"Metallic"}},
+  {"id":23,"name":"Wedding Patka Set, Mergenta/ Red with White Codi Latkan- 10 Pcs Set- Wedding/Sagai","cat":"wedding","price":549,"mrp":999,"em":"💍","color":"#f7e6c4","isNew":true,"sku":"113305","batch":"SC2P7L5B","hsn":"62143090","gst":5,"badge":"Wedding","imgs":["images/p23-1od98eb.jpg","images/p23-z6xsqh.jpg","images/p23-18sro3c.jpg","images/p23-1rmsqbg.jpg","images/p23-r7prvi.jpg"],"desc":"Premium Red Wedding Patka featuring traditional woven designs, elegant stone embellishments, and beautiful pearl tassels. Lightweight, approximately 180 cm long, perfect for Pooja, Sagai, and wedding ceremonies. Pack of 10 pieces.","amazon":"https://amzn.in/d/0gLQW6lI","amazonPrice":1122,"specs":{"Skin Friendly Fabric":"Pearls"}}
   ]
 };

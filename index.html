@@ -1773,7 +1773,12 @@ body header .ibtn.hb .cnt{background:#e0b35a;color:#24070f}
 body header .cats{background:transparent}
 body header .searchbox input{background:#f3dfb4!important;border:1.5px solid #c99a4a!important;color:#3a0f1a}
 body header .searchbox input::placeholder{color:#6b2a3b;opacity:1}
-body header .cats .navrow>a,body header .cats .navrow>button,body header .cats .navrow>*>a{color:#fbe9c6}
+body header .cats{border-top:1px solid rgba(224,179,90,.35)}
+body header .cats .navrow a{background:transparent;color:#fbe9c6}
+body header .cats .navrow a:hover,body header .cats .navrow a.on{color:#ffd577;border-bottom-color:#e0b35a;background:rgba(251,233,198,.08)}
+body header .cats .navrow .sep{background:rgba(224,179,90,.45)}
+/* cream plaque so the dark logo stays bright */
+body header .logo{background:#fdf1d8!important;border:1.5px solid #c99a4a;border-radius:18px;padding:4px 10px!important;margin:6px 0;justify-self:start;justify-content:center}
 </style>
 <!-- Light snowfall when the store opens, only in the MONTHS below. SECONDS = 0 keeps it snowing all the time. -->
 <canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:120;transition:opacity 2s"></canvas>
@@ -1986,6 +1991,7 @@ body header .cats .navrow>a,body header .cats .navrow>button,body header .cats .
   document.addEventListener("pointerdown",wipe);
   addEventListener("resize",size);
   addEventListener("load",size);
+  if(window.ResizeObserver)new ResizeObserver(size).observe(input);  // search bar can change width without a window resize
   size();requestAnimationFrame(tick);
 })();
 </script>

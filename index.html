@@ -1851,12 +1851,14 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 <script>
 (function(){
   var MONTHS=[11,0];   // 0 = January ... 11 = December
-  var DEPTH=innerWidth<=760?26:38;  // height of the snow in pixels
+  var PHONE=innerWidth<=760;
+  var DEPTH=PHONE?14:38;  // height of the snow in pixels
   var REFILL=1.5;      // how fast it comes back (pixels per second). 0 = never
   var WAIT=4;          // seconds before a wiped spot starts filling again
   var box=document.getElementById("sform"), input=document.getElementById("q");
   if(!box||!input||MONTHS.indexOf(new Date().getMonth())<0)return;
-  var SIDE=14, BASE=DEPTH+10, H=BASE+22, STEP=6;
+  if(PHONE)box.style.marginTop=(parseFloat(getComputedStyle(box).marginTop)+12)+"px"; // room for the snow below the buttons
+  var SIDE=0, BASE=DEPTH+10, H=BASE+22, STEP=6;
   var c=document.createElement("canvas"), x=c.getContext("2d");
   c.setAttribute("aria-hidden","true");
   c.style.cssText="position:absolute;left:-"+SIDE+"px;width:calc(100% + "+2*SIDE+"px);height:"+H+"px;pointer-events:none;z-index:2";
@@ -1893,7 +1895,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
         else shape.quadraticCurveTo(px,y,x1,BASE+2);
       }
       // soft, wavy bottom edge that hangs over the search bar
-      for(var bx=x1;bx>x0;){var nx=Math.max(x0,bx-46);shape.quadraticCurveTo((bx+nx)/2,BASE+8+4*Math.sin(bx*0.07),nx,BASE+2);bx=nx}
+      for(var bx=x1;bx>x0;){var nx=Math.max(x0,bx-46);shape.quadraticCurveTo((bx+nx)/2,BASE+(PHONE?3+2*Math.sin(bx*0.07):8+4*Math.sin(bx*0.07)),nx,BASE+2);bx=nx}
     }
     x.fill(shape);
     // fine grain on the snow
@@ -1971,14 +1973,18 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 @media(max-width:760px){
 header{background:#fdf1d8!important;border:0!important;box-shadow:none!important}
 header .hrow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"logo acts" "search search"!important;gap:8px!important;padding:8px 12px!important}
-header .logo{grid-area:logo;justify-content:flex-start!important;justify-self:start;background:none;padding:0}
-header .logo .spinlogo>img:first-child{height:76px!important;width:auto!important;max-width:none!important}
+header .logo{grid-area:logo;justify-content:flex-start!important;justify-self:start;min-width:0;background:none;padding:0}
+header .logo .spinlogo>img:first-child{height:76px!important;width:auto!important;max-width:100%!important;object-fit:contain}
 header .searchbox{grid-area:search;width:100%}
 header .searchbox input{width:100%;background:#fff!important;border:1.5px solid #c99a4a!important;border-radius:12px!important;height:48px;font-size:15px}
 header .acts{grid-area:acts;width:auto!important;justify-content:flex-end!important;gap:4px!important}
 header #hAcc{display:flex!important}
 header .ibtn.hb{color:#4d1525!important}
-header .ibtn.hb .lbl{display:none!important}
+header .ibtn.hb{flex-direction:column;justify-content:center;height:auto!important;gap:2px!important;padding:6px 4px 2px!important;min-width:60px}
+header .ibtn.hb .hi{width:23px;height:23px}
+header .ibtn.hb .lbl{display:block!important;text-align:center!important}
+header .ibtn.hb .lbl small{font-size:9.5px!important;max-width:72px!important;margin:0 auto}
+header .ibtn.hb .lbl b{font-size:12px!important}
 header .cats{display:none}
 .rcats{background:#fdf1d8;border-bottom:1.5px solid #c99a4a;gap:8px!important;padding:4px 12px 12px!important;justify-content:flex-start!important}
 .rcats a{flex:0 0 auto!important;flex-direction:row!important;gap:8px!important;padding:4px 14px 4px 4px;border:1px solid #c99a4a;border-radius:999px;background:#fff;color:#4d1525!important;white-space:nowrap}

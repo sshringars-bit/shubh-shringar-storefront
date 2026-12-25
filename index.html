@@ -1764,6 +1764,17 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   setInterval(show,2000); show(); pull();
 })();
 </script>
+<style>
+/* DARK HEADER: makes the logo and snow stand out */
+body header{background:radial-gradient(ellipse 210px 110px at 110px 60px,rgba(255,225,160,.22),rgba(255,225,160,0) 100%),#24070f!important;border-bottom:2px solid #b8863b!important}
+body header .ibtn.hb,body header .ibtn.hb:hover{color:#fbe9c6!important}
+body header .ibtn.hb:hover{background:rgba(251,233,198,.12)}
+body header .ibtn.hb .cnt{background:#e0b35a;color:#24070f}
+body header .cats{background:transparent}
+body header .searchbox input{background:#f3dfb4!important;border:1.5px solid #c99a4a!important;color:#3a0f1a}
+body header .searchbox input::placeholder{color:#6b2a3b;opacity:1}
+body header .cats .navrow>a,body header .cats .navrow>button,body header .cats .navrow>*>a{color:#fbe9c6}
+</style>
 <!-- Light snowfall when the store opens, only in the MONTHS below. SECONDS = 0 keeps it snowing all the time. -->
 <canvas id="snow" aria-hidden="true" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:120;transition:opacity 2s"></canvas>
 <script>

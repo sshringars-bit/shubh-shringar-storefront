@@ -865,7 +865,7 @@ const CONFIG = {
   freeShipAbove: 999,                // free shipping on orders at or above this amount (Rs)
   shippingFee: 79,                   // flat shipping fee below that amount (Rs). Set 0 for always free
   deliveryDays: "4-7 working days",
-  upiId: "shubhshringar1725@aubank",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
+  upiId: "",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
   social: { instagram: "https://www.instagram.com/shubhshringarcreations/", facebook: "https://www.facebook.com/profile.php?id=61590487776241", youtube: "https://www.youtube.com/@ShubhShringarsCreations" },   // paste full profile links to show them in the footer
   coupons: {                         // coupon codes customers can use
     "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" },
@@ -1368,7 +1368,7 @@ function checkoutView(){
       <div class="fg"><label for="f_state">State *</label><select id="f_state" name="state"><option value="">Select state</option>${STATES.map(s=>`<option ${saved.state===s?"selected":""}>${s}</option>`).join("")}</select><div class="err"></div></div>
       <h2 style="margin-top:8px">Payment</h2>
       <div class="pay">
-        <label><input type="radio" name="pay" value="UPI / Bank transfer" checked><span><b>UPI / Bank transfer</b><br>We will share payment details on WhatsApp once the order is confirmed.</span></label>
+        <label><input type="radio" name="pay" value="UPI / Bank transfer" checked><span><b>UPI / Bank transfer</b><br>After confirming your order, we will send you a secure Razorpay payment link on WhatsApp.</span></label>
       </div>
       <div class="fg"><label for="f_note">Order note (optional)</label><textarea id="f_note" name="note" rows="2" placeholder="Size, colour, gift message, etc."></textarea></div>
     </div>
@@ -1378,7 +1378,7 @@ function checkoutView(){
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
       <button class="btn wa block" type="submit" style="margin-top:14px">💬 Place order on WhatsApp</button>
-      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability, delivery time and payment with you there. Your order is confirmed only after our reply.</p>
+      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability, delivery time and send your Razorpay payment link there. Your order is confirmed only after our reply.</p>
     </div></form></div>`;
 }
 function validate(form){
@@ -1439,7 +1439,7 @@ function doneView(order, link, total, pay){
   const upi = CONFIG.upiId && pay.startsWith("UPI") ? `<a class="btn" href="upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.store)}&am=${total}&cu=INR&tn=${encodeURIComponent(order.no)}">Pay ${money(total)} with UPI</a>` : "";
   app.innerHTML = `<div class="wrap"><div class="page done"><div class="tick">✅</div><h1>Thank you!</h1>
     <p>Your order details are ready on WhatsApp.</p><div class="ono">${esc(order.no)}</div>
-    <p><b>Important:</b> please press <b>Send</b> in WhatsApp so we receive your order. We will reply to confirm availability, delivery and payment.</p>
+    <p><b>Important:</b> please press <b>Send</b> in WhatsApp so we receive your order. We will reply to confirm availability and delivery, then send your Razorpay payment link.</p>
     <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn wa" target="_blank" rel="noopener" href="${link}">💬 Open WhatsApp again</a>${upi}<a class="btn ghost" href="#/">Continue shopping</a></p></div></div>`;
 }
 

@@ -697,6 +697,89 @@ addEventListener("load",sscTrack);
 </script>
 </head>
 <body>
+<!-- FESTIVAL WELCOME SCREEN (phones only) -->
+<script>
+(function(){
+  var SECONDS = 3.5;
+  // [key, festival starts, festival ends, emoji, greeting, background]
+  var SHOW_DAYS_BEFORE = 2;
+  var F = [
+    ['christmas','2026-12-25','2026-12-25','🎄','Merry Christmas','#1b2342'],
+    ['newyear','2027-01-01','2027-01-01','🎆','Happy New Year 2027','#1b2342'],
+    ['lohri','2027-01-14','2027-01-14','🔥','Happy Lohri','#5a2412'],
+    ['sankranti','2027-01-15','2027-01-15','🪁','Happy Makar Sankranti','#14506b'],
+    ['republic','2027-01-26','2027-01-26','🇮🇳','Happy Republic Day','#14285a'],
+    ['vasant','2027-02-11','2027-02-11','🌼','Happy Vasant Panchami','#6b5000'],
+    ['ravidas','2027-02-20','2027-02-20','🙏','Happy Guru Ravidas Jayanti','#14405a'],
+    ['shivratri','2027-03-06','2027-03-06','🔱','Happy Maha Shivratri','#1f2350'],
+    ['eid','2027-03-10','2027-03-10','🌙','Eid Mubarak','#0f4a3a'],
+    ['holi','2027-03-21','2027-03-22','🎨','Happy Holi','#7a1f6b'],
+    ['chaitranavratri','2027-04-07','2027-04-15','🪔','Happy Navratri','#6b1220'],
+    ['baisakhi','2027-04-14','2027-04-14','🌾','Happy Baisakhi','#6b4a08'],
+    ['ramnavami','2027-04-15','2027-04-15','🏹','Happy Ram Navami','#7a3b0c'],
+    ['mahavir','2027-04-19','2027-04-19','🙏','Happy Mahavir Jayanti','#5a3410'],
+    ['hanuman','2027-04-20','2027-04-20','🚩','Happy Hanuman Jayanti','#8a2c0a'],
+    ['akshaya','2027-05-09','2027-05-09','🪙','Happy Akshaya Tritiya','#4a2a08'],
+    ['bakrid','2027-05-17','2027-05-17','🌙','Eid al-Adha Mubarak','#0f4a3a'],
+    ['buddha','2027-05-20','2027-05-20','🪷','Happy Buddha Purnima','#14405a'],
+    ['gurupurnima','2027-07-18','2027-07-18','📿','Happy Guru Purnima','#5a3410'],
+    ['teej','2027-08-04','2027-08-04','🌿','Happy Hariyali Teej','#14502a'],
+    ['nagpanchami','2027-08-06','2027-08-06','🐍','Happy Nag Panchami','#12443a'],
+    ['independence','2027-08-15','2027-08-15','🇮🇳','Happy Independence Day','#14285a'],
+    ['rakhi','2027-08-17','2027-08-17','🎁','Happy Raksha Bandhan','#6b1f3a'],
+    ['janmashtami','2027-08-24','2027-08-25','🦚','Happy Janmashtami','#10385e'],
+    ['ganesh','2027-09-04','2027-09-14','🌺','Ganpati Bappa Morya!','#7a2412'],
+    ['navratri','2027-09-30','2027-10-08','🪔','Happy Navratri','#6b1220'],
+    ['gandhi','2027-10-02','2027-10-02','🕊️','Happy Gandhi Jayanti','#14405a'],
+    ['dussehra','2027-10-09','2027-10-09','🏹','Happy Dussehra','#6b2a0c'],
+    ['valmiki','2027-10-15','2027-10-15','🙏','Happy Valmiki Jayanti','#5a3410'],
+    ['karwachauth','2027-10-18','2027-10-18','🌕','Happy Karwa Chauth','#5c1030'],
+    ['ahoi','2027-10-22','2027-10-22','⭐','Happy Ahoi Ashtami','#2a1a4a'],
+    ['dhanteras','2027-10-27','2027-10-27','🪙','Happy Dhanteras','#4a2a08'],
+    ['diwali','2027-10-28','2027-10-29','🪔','Happy Diwali','#2a0f3d'],
+    ['govardhan','2027-10-30','2027-10-30','🐄','Happy Govardhan Puja','#1f4a1a'],
+    ['bhaidooj','2027-10-31','2027-10-31','🎁','Happy Bhai Dooj','#6b1f3a'],
+    ['chhath','2027-11-04','2027-11-05','🌅','Happy Chhath Puja','#7a3208'],
+    ['devuthani','2027-11-10','2027-11-10','🌿','Happy Dev Uthani Ekadashi','#12443a'],
+    ['gurunanak','2027-11-14','2027-11-14','🙏','Happy Gurpurab','#14405a'],
+    ['christmas','2027-12-25','2027-12-25','🎄','Merry Christmas','#1b2342'],
+    ['newyear','2028-01-01','2028-01-01','🎆','Happy New Year 2028','#1b2342']
+  ];
+  var test = new URLSearchParams(location.search).get('festival');
+  if(!test && !window.matchMedia('(max-width:768px)').matches) return;
+  var d = new Date(), p = function(n){return (n<10?'0':'')+n;};
+  var today = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + SHOW_DAYS_BEFORE);
+  var soon = t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
+  var f;
+  if(test){ f = F.filter(function(x){return x[0]===test;})[0]; }
+  else {
+    // a festival that is on today comes first; otherwise the next one coming
+    var on = F.filter(function(x){return today>=x[1] && today<=x[2];});
+    var next = F.filter(function(x){return today<x[1] && soon>=x[1];});
+    on.sort(function(a,b){return a[1]<b[1]?1:-1;});
+    next.sort(function(a,b){return a[1]>b[1]?1:-1;});
+    f = on[0] || next[0];
+  }
+  if(!f) return;
+  if(!test){
+    try{
+      if(sessionStorage.getItem('festSeen'+f[0])) return;
+      sessionStorage.setItem('festSeen'+f[0],'1');
+    }catch(e){}
+  }
+  var s = document.createElement('div');
+  s.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity .5s;background:'+f[5];
+  s.innerHTML = '<div style="font-size:96px;line-height:1.2">'+f[3]+'</div>'+
+    '<div style="color:#fff;font:700 28px system-ui,sans-serif;margin:18px 0 22px">'+f[4]+'</div>'+
+    '<img src="/favicon.png" alt="Shubh Shringar Creations" style="width:180px;height:180px;border-radius:18px;background:#fff">';
+  document.body.appendChild(s);
+  var close = function(){ s.style.opacity='0'; setTimeout(function(){s.remove();},500); };
+  s.onclick = close;
+  setTimeout(close, SECONDS*1000);
+})();
+</script>
+
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
 
 <div class="topbar" id="topbar"></div>

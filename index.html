@@ -1275,6 +1275,7 @@ function productView(id){
         <button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>🛒 Add to cart</button>
         <button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button>
         <a class="btn wa full" target="_blank" rel="noopener" href="${waLink(`Hello, I am interested in: ${p.name} (${money(p.price)})\n${location.href}`)}">💬 Ask about this on WhatsApp</a>
+        <a class="btn ghost full" target="_blank" rel="noopener" href="${waLink(`Hello, I want a bulk price for: ${p.name}\n${location.href}\nQuantity needed: `)}">📦 Ask for bulk price</a>
       </div>
       ${/^https?:\/\//i.test(p.amazon||"") ? `<p style="margin:10px 0"><a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.amazon)}"><i class="fa-brands fa-amazon" aria-hidden="true" style="font-size:22px;margin-right:8px;vertical-align:middle"></i>Click here to see this product on Amazon</a><br><small>${p.amazonPrice?"Amazon price: "+money(p.amazonPrice)+". ":""}${p.amazonPrice>p.price?"You save "+money(p.amazonPrice-p.price)+" by buying here.":p.amazonPrice?"":"Amazon price may be higher."}</small></p>` : ""}
       <div class="pin"><b>Check delivery</b><div class="r"><input id="pinin" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" aria-label="Pincode"><button class="btn ghost" data-act="pin" style="padding:10px 16px">Check</button></div><div class="msg" id="pinmsg"></div></div>
@@ -1378,6 +1379,7 @@ function checkoutView(){
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
       <button class="btn wa block" type="submit" style="margin-top:14px">💬 Place order on WhatsApp</button>
+      <p class="note">🚚 Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.<br>↩️ Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>
       <p class="note">Your order is sent to us on WhatsApp. We will confirm availability, delivery time and send your Razorpay payment link there. Your order is confirmed only after our reply.</p>
     </div></form></div>`;
 }

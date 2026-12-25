@@ -861,7 +861,7 @@ const CONFIG = {
   shippingFee: 79,                   // flat shipping fee below that amount (Rs). Set 0 for always free
   deliveryDays: "4-7 working days",
   upiId: "shubhshringar1725@aubank",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
-  social: { instagram: "", facebook: "", youtube: "" },   // paste full profile links to show them in the footer
+  social: { instagram: "https://www.instagram.com/shubhshringarcreations/", facebook: "https://www.facebook.com/profile.php?id=61590487776241", youtube: "https://www.youtube.com/@ShubhShringarsCreations" },   // paste full profile links to show them in the footer
   coupons: {                         // coupon codes customers can use
     "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" },
     "FREESHIP":  { type: "ship", min: 0,   label: "Free shipping" }
@@ -873,6 +873,7 @@ const CONFIG = {
 
 // Email and links typed in admin.html (saved in store-data.js) replace the ones above
 const INFO = STORE.info || {};
+if(!INFO.amazon) INFO.amazon = "https://www.amazon.in/stores/ShubhShringarCreations/page/6EF86507-B0A7-4EFE-A3BA-52FC4A156BF3";
 if(INFO.email) CONFIG.email = INFO.email;
 ["instagram","facebook"].forEach(k => { if(INFO[k]) CONFIG.social[k] = INFO[k]; });
 
@@ -1481,10 +1482,10 @@ function buildChrome(){
   $("#nav").innerHTML = `<a href="#/" data-k="">Home</a><a href="#/all" data-k="all">All products</a><span class="sep"></span>` +
     CATEGORIES.map(c=>`<a href="#/c/${c.slug}" data-k="c/${c.slug}">${esc(c.name)}</a>`).join("") + `<span class="sep"></span>` +
     COLLECTIONS.map(c=>`<a href="#/col/${c.slug}" data-k="col/${c.slug}">${esc(c.name)}</a>`).join("");
-  const soc = Object.entries(CONFIG.social).filter(([k,u])=>u && k!=="instagram" && k!=="facebook").map(([k,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${k[0].toUpperCase()+k.slice(1)}</a>`).join("");
+  const soc = Object.entries(CONFIG.social).filter(([k,u])=>u && k!=="instagram" && k!=="facebook" && k!=="youtube").map(([k,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${k[0].toUpperCase()+k.slice(1)}</a>`).join("");
   const ext = u => `target="_blank" rel="noopener" href="${esc(u)}"`;
   const shops = ["Myntra","Amazon","Flipkart","Meesho"].map(n => { const u = INFO[n.toLowerCase()]; return u ? `<a ${ext(u)}>${n} ↗</a>` : `<b>${n}</b>`; }).join("");
-  const follow = ["Facebook","Instagram"].filter(n => CONFIG.social[n.toLowerCase()]).map(n => `<a ${ext(CONFIG.social[n.toLowerCase()])}><i class="fa-brands fa-${n.toLowerCase()}" aria-hidden="true"></i> ${n}</a>`).join("");
+  const follow = ["Facebook","Instagram","YouTube"].filter(n => CONFIG.social[n.toLowerCase()]).map(n => `<a ${ext(CONFIG.social[n.toLowerCase()])}><i class="fa-brands fa-${n.toLowerCase()}" aria-hidden="true"></i> ${n}</a>`).join("");
   $("#fmore").innerHTML = `<div><h4>Also available at</h4><p>${shops}</p></div>` + (follow ? `<div><h4>Find us at</h4><p>${follow}</p></div>` : "");
   $("#fgrid").innerHTML = `
     <div><div class="flogo"><img src="images/site-5.png" alt="${esc(CONFIG.store)}"></div>
@@ -1664,7 +1665,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     }).catch(function(){err.textContent="Could not connect. Try again, or leave the password empty.";btn.disabled=false;btn.textContent="Submit"});
   });
   var last=+get(sessionStorage,SKIP)||0;  // keeps the 2 minute wait across page reloads
-  later(Math.max(1200,last+AGAIN-Date.now()));
+  later(Math.max(20000,last+AGAIN-Date.now()));
 })();
 </script>
 <!-- Customer name badge, login and saved cart. Paste the login web app link between the quotes in API. -->

@@ -839,8 +839,9 @@ addEventListener("load",sscTrack);
 <nav class="bnav" id="bnav" aria-label="Quick menu">
   <a href="#/" data-b="home"><i>🏠</i>Home</a>
   <button type="button" data-act="cats" data-b="cats"><i>🗂️</i>Categories</button>
-  <a href="#/wishlist" data-b="wishlist"><i>♥</i>Wishlist<b id="bwc" style="display:none">0</b></a>
-  <button type="button" data-act="cart"><i>🛒</i>Cart<b id="bcc" style="display:none">0</b></button>
+  <button type="button" data-b="account" onclick="document.getElementById('hAcc').click()"><i>👤</i>Account</button>
+  <a href="https://wa.me/919625645719" target="_blank" rel="noopener"><i>💬</i>Help</a>
+  <b id="bwc" hidden style="display:none!important">0</b><b id="bcc" hidden style="display:none!important">0</b>
 </nav>
 <aside class="csheet" id="csheet" aria-label="Categories"></aside>
 
@@ -1208,7 +1209,7 @@ function homeView(){
     <div class="wrap terms"><strong>Good to know</strong><div><span>🚚</span><p><small>Delivery</small><b>Across India</b></p></div><div><span>📦</span><p><small>Free shipping</small><b>On ₹${CONFIG.freeShipAbove} and above</b></p></div><div><span>🎁</span><p><small>Gifting</small><b>Gift packing available</b></p></div><div><span>💬</span><p><small>Ordering</small><b>Easy on WhatsApp</b></p></div><div><span>🤲</span><p><small>Craft</small><b>Handmade with love</b></p></div></div>
     ${arrivals()}
     ${promos()}
-    <section class="blk wrap"><div class="sh"><h2>Shop by category</h2><a href="#/all">All products →</a></div>
+    <section class="blk wrap topcat"><div class="sh"><h2>Top Categories</h2><a href="#/all">All products →</a></div>
       <div class="mosaic">${CATEGORIES.map(tileCat).join("")}</div></section>
     ${rowSection("Bestsellers", PRODUCTS.filter(p=>p.best), "#/all")}
     ${priceShop()}
@@ -1497,7 +1498,7 @@ function buildChrome(){
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;
   const tile = (to,c) => `<a href="${to}" data-act="close"><span>${gicon(c)}</span>${esc(c.name)}</a>`;
-  const round = (k,c) => `<a href="#/${k}" data-k="${k}"><span>${gicon(c)}</span>${esc(c.name)}</a>`;
+  const round = (k,c) => `<a href="#/${k}" data-k="${k}"><span>${(()=>{const q=PRODUCTS.find(p=>p.cat===c.slug&&p.imgs&&p.imgs[0]),src=c.img||(q&&q.imgs[0]);return src?`<img class="gimg" src="${esc(src)}" alt="">`:c.icon})()}</span>${esc(c.name)}</a>`;
   $("#rcats").innerHTML = round("all",{icon:"🛍️",name:"All products"}) + CATEGORIES.map(c=>round("c/"+c.slug,c)).join("") + COLLECTIONS.map(c=>round("col/"+c.slug,c)).join("");
   $("#csheet").innerHTML = `<h3>Categories <button class="xbtn" data-act="close" aria-label="Close">×</button></h3>
     <div class="cgrid">${tile("#/all",{icon:"🛍️",name:"All products"})}${CATEGORIES.map(c=>tile("#/c/"+c.slug,c)).join("")}</div>
@@ -1823,6 +1824,72 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     clearInterval(timer);falling=false;
     setTimeout(function(){c.style.opacity=0;setTimeout(function(){stop=true;c.remove()},2000)},5000);
   },1000);
+})();
+</script>
+<style>
+/* APP-STYLE PHONE VIEW */
+@media(max-width:760px){html,body{overflow-x:hidden}#app{overflow-x:clip}}
+@media(max-width:760px){
+header{background:#fdf1d8!important;border:0!important;box-shadow:none!important}
+header .hrow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"logo acts" "search search"!important;gap:8px!important;padding:8px 12px!important}
+header .logo{grid-area:logo;justify-content:flex-start!important;justify-self:start;background:none;padding:0}
+header .logo .spinlogo>img:first-child{height:76px!important;width:auto!important;max-width:none!important}
+header .searchbox{grid-area:search;width:100%}
+header .searchbox input{width:100%;background:#fff!important;border:1.5px solid #c99a4a!important;border-radius:12px!important;height:48px;font-size:15px}
+header .acts{grid-area:acts;width:auto!important;justify-content:flex-end!important;gap:4px!important}
+header #hAcc{display:flex!important}
+header .ibtn.hb{color:#4d1525!important}
+header .ibtn.hb .lbl{display:none!important}
+header .cats{display:none}
+.rcats{background:#fdf1d8;border-bottom:1.5px solid #c99a4a;gap:8px!important;padding:4px 12px 12px!important;justify-content:flex-start!important}
+.rcats a{flex:0 0 auto!important;flex-direction:row!important;gap:8px!important;padding:4px 14px 4px 4px;border:1px solid #c99a4a;border-radius:999px;background:#fff;color:#4d1525!important;white-space:nowrap}
+.rcats a>span{width:36px!important;height:36px!important;font-size:19px!important;box-shadow:none!important;overflow:hidden;color:#4d1525}
+.rcats a>span img{width:100%;height:100%;object-fit:cover}
+.rcats a.on{background:#4d1525;color:#fff!important}
+#app:has(.topcat){display:flex;flex-direction:column}
+#app:has(.topcat)>*{width:100%;box-sizing:border-box;min-width:0}
+#app:has(.topcat)>:first-child{order:-2}
+#app>.topcat{order:-1}
+.topcat .sh{justify-content:center!important;text-align:center}
+.topcat .sh a{display:none}
+.topcat .mosaic{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 10px!important}
+.topcat .mtile,.topcat .mtile:first-child{grid-column:auto!important;grid-row:auto!important;aspect-ratio:auto!important;display:block;background:none;border-radius:0;overflow:visible;text-align:center}
+.topcat .mtile img,.topcat .mtile .mic{position:static!important;display:flex;align-items:center;justify-content:center;width:100%;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#f6ead3;font-size:36px!important}
+.topcat .mtile b,.topcat .mtile:first-child b{position:static!important;display:block;background:none;padding:6px 0 0!important;font-size:12px!important;line-height:1.3}
+.slide{border-radius:14px!important}
+.wafloat{display:none!important}
+}
+</style>
+<style>
+@media(max-width:760px){
+.rcats{scroll-behavior:auto!important}
+.rcats a[data-k="all"]{position:sticky;left:0;z-index:2;box-shadow:-12px 0 0 #fdf1d8,6px 0 10px #fdf1d8!important}
+}
+</style>
+<script>
+/* slow moving category strip (phones only) */
+(function(){
+  var SPEED = 18; // pixels per second: smaller = slower
+  var bar = document.getElementById('rcats');
+  if(!bar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var items = Array.prototype.slice.call(bar.querySelectorAll('a:not([data-k="all"])'));
+  if(!items.length) return;
+  var copy = items.map(function(a){ var c=a.cloneNode(true); c.setAttribute('aria-hidden','true'); c.tabIndex=-1; bar.appendChild(c); return c; });
+  var pos = 0, last = 0, waitUntil = 0, touching = false;
+  bar.addEventListener('touchstart', function(){ touching = true; }, {passive:true});
+  ['touchend','touchcancel'].forEach(function(n){ bar.addEventListener(n, function(){ touching=false; waitUntil=Date.now()+2500; }, {passive:true}); });
+  function step(t){
+    var dt = last ? Math.min(t-last,100) : 0; last = t;
+    if(innerWidth<=760 && !touching && Date.now()>waitUntil){
+      var loop = copy[0].offsetLeft - items[0].offsetLeft;
+      if(Math.abs(bar.scrollLeft-pos)>2) pos = bar.scrollLeft;
+      pos += SPEED*dt/1000;
+      if(loop>0 && pos>=loop) pos -= loop;
+      bar.scrollLeft = pos;
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 })();
 </script>
 </body>

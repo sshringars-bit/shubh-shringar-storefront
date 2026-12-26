@@ -1283,7 +1283,7 @@ function productView(id){
       <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a>
       ${p.specs?`<h3 style="margin-top:22px;color:var(--brand-dark)">Details</h3><table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`:""}
     </div></div>
-  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(v=>`<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p></div>`).join("")}</section>`:""}
+  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(v=>`<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`).join("")}</section>`:""}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
   <div class="pbar"><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"🛒 Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
   const tr = $("#gtrack");
@@ -1302,6 +1302,36 @@ function wishlistView(){
   app.innerHTML = `${crumbs([{t:"Wishlist"}])}<div class="wrap"><div class="lhead"><h1>My wishlist <small>(${list.length})</small></h1></div>
     <div class="grid">${list.length?list.map(card).join(""):`<div class="empty">Nothing saved yet.<br>Tap the ♥ on any product to save it here.<br><br><a class="btn" href="#/all">Browse products</a></div>`}</div></div>`;
 }
+/* Profile picture: kept in this browser only, one per account */
+const picKey = me => "ssc_pic_" + me.mobile;
+function picHtml(me){
+  const pic = store.get(picKey(me), "");
+  return `<div style="text-align:center;margin-bottom:12px">
+    <label style="display:inline-flex;width:92px;height:92px;border-radius:50%;overflow:hidden;border:2px solid var(--accent);background:var(--accent-soft);align-items:center;justify-content:center;font-size:40px;cursor:pointer" title="Choose your photo">${pic?`<img src="${esc(pic)}" alt="Your profile picture" style="width:100%;height:100%;object-fit:cover">`:"👤"}<input type="file" id="aPic" accept="image/*" hidden></label>
+    <div style="font-size:13px;margin-top:4px"><button type="button" id="aPicAdd" style="background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit">${pic?"Change photo":"Add photo"}</button>${pic?`<button type="button" id="aPicDel" style="margin-left:14px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit">Remove</button>`:""}</div></div>`;
+}
+function picEvents(me){
+  $("#aPicAdd").onclick = () => $("#aPic").click();
+  const del = $("#aPicDel");
+  if(del) del.onclick = () => { store.set(picKey(me), ""); accountView(); };
+  $("#aPic").onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,256,256);
+      g.drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      const data = c.toDataURL("image/jpeg", .85);
+      store.set(picKey(me), data);
+      if(store.get(picKey(me), "") !== data){ toast("Could not save the photo on this device"); return; }
+      toast("Photo saved"); accountView();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast("Please choose a photo file"); };
+    img.src = url;
+  };
+}
 function accountView(){
   setTitle("My account");
   const me = store.get("ssc_acct", null);
@@ -1319,11 +1349,12 @@ function accountView(){
   }
   else if(tab === "recent") body = `<h2>Recently viewed</h2>` + (recent.length ? `<div class="grid">${recent.map(card).join("")}</div>` : `<div class="abox">Products you view will appear here.</div>`);
   else body = `<h2>Contact us</h2><div class="abox"><p>📍 ${esc(CONFIG.address)}</p><p>📞 ${esc(CONFIG.phoneDisplay)}</p>${help("Hello " + CONFIG.store)}</div>`;
-  app.innerHTML = `${crumbs([{t:"My account"}])}<div class="wrap acc"><aside class="abox"><b>Hello, ${esc(me.name)}</b><br><small>${esc(me.mobile)}</small>
+  app.innerHTML = `${crumbs([{t:"My account"}])}<div class="wrap acc"><aside class="abox">${picHtml(me)}<b>Hello, ${esc(me.name)}</b><br><small>${esc(me.mobile)}</small>
     ${[["orders","Your orders"],["address","Your address"],["recent","Recently viewed"],["contact","Contact us"]].map(([k,l]) => `<a class="alink${k===tab?" on":""}" href="#/account/${k}">${l}</a>`).join("")}
     <a class="alink" href="#/wishlist">My wishlist (${wish.length})</a><button class="alink" id="aOut">Log out</button></aside>
     <section><div class="astats"><div class="abox">Total orders<b>${orders.length}</b></div><div class="abox">Saved address<b>${c.addr?1:0}</b></div><div class="abox">Last order<b>${orders[0]?esc(orders[0].date):"None"}</b></div></div>${body}</section></div>`;
   $("#aOut").onclick = () => window.sscLogout();
+  picEvents(me);
   const form = $("#aForm");
   if(form) form.onsubmit = e => { e.preventDefault(); store.set("ssc_cust", Object.fromEntries(new FormData(form))); toast("Address saved"); accountView(); };
 }

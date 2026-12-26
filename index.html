@@ -618,6 +618,59 @@ header .logo img{height:128px;max-width:200px}
  .wlead{grid-column:1/-1;grid-row:auto}
 }
 </style>
+<!-- Desktop only: one clean font, new product page and photo zoom. Delete this block and deskPdp() to undo. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+.lbox{position:fixed;inset:0;z-index:200;background:rgba(15,10,12,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.lbox img{max-width:92vw;max-height:92vh}
+@media(min-width:761px){
+ body,input,select,textarea,button,.btn,.ibtn,h1,h2,h3,h4,.serif,.slide h1,.coltile h3,.panel h2,.wl-ov h2,.wl-form h2,.cpromo h3{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+}
+@media(min-width:821px){
+ .dpdp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:48px;margin:10px auto 30px;width:100%}
+ .dpdp .gal{position:sticky}
+ .dpdp .gal .main{height:auto;aspect-ratio:1/1;max-height:max(320px,calc(100vh - 380px));width:100%;border:1px solid var(--line)}
+ .dpdp .gslide{overflow:hidden}
+ .dpdp .gslide img{transition:transform .12s ease-out;cursor:zoom-in}
+ .zhint{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;pointer-events:none;z-index:2}
+ .dpdp .gnum{left:12px;right:auto}
+ .stock{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;margin:4px 0}
+ .stock b{color:#15803d}.stock b.no{color:#c0262d}
+ .pbox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#f7f7f8;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+ .pbox .big{font-size:40px;font-weight:800}
+ .pbox s{color:var(--muted)}
+ .pbox .offb{display:inline-block;background:#d6293e;color:#fff;border-radius:5px;padding:2px 8px;font-size:12.5px;font-weight:700}
+ .pbox .save{margin-left:auto;text-align:center;background:#eaf6ee;border:1px solid #cfe8d8;border-radius:10px;padding:8px 16px;color:#15803d;font-size:12px;font-weight:700}
+ .pbox .save strong{display:block;font-size:24px}
+ .pbox small{flex-basis:100%;border-top:1px dashed var(--line);padding-top:10px;color:var(--muted)}
+ .ibox{border:1px dashed var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:14px}
+ .ibox .bar{height:6px;border-radius:4px;background:#eee;margin-top:9px;overflow:hidden}.ibox .bar i{display:block;height:100%;background:#15803d}
+ .dacts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+ .dacts .btn{padding:16px;font-size:16px;border-radius:8px}
+ .dpdp .qtyrow{flex-wrap:wrap;white-space:nowrap}
+ .dside{display:flex;gap:10px;margin-left:auto}.dside .btn{padding:10px 14px;font-size:14px}
+ .bulk{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fdf1f1;border-left:4px solid var(--brand);border-radius:10px;padding:14px 18px;margin:12px 0;font-weight:700}
+ .about{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+ .about details{border:1px solid var(--line);border-top:0;background:#fff}
+ .about details:first-of-type{border-top:1px solid var(--line);border-radius:14px 14px 0 0}
+ .about details:last-of-type{border-radius:0 0 14px 14px}
+ .about summary{display:flex;gap:22px;align-items:center;padding:20px 24px;cursor:pointer;list-style:none;font-weight:700;font-size:17px}
+ .about summary::-webkit-details-marker{display:none}
+ .about summary em{font-style:normal;color:#a3a8b8;font-size:13px}
+ .about summary::after{content:"+";margin-left:auto;font-size:24px;font-weight:400}
+ .about details[open] summary::after{content:"−"}
+ .about .dbody{padding:0 24px 20px 62px;color:#4a3d42;font-size:15px}
+ .glance{border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+ .glance .big{font-size:30px;font-weight:800}.glance s{color:var(--muted);margin-left:8px}
+ .sbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);transform:translateY(110%);visibility:hidden;transition:.25s}
+ .sbar.show{transform:none;visibility:visible}
+ .sbar>div{display:flex;align-items:center;gap:18px;max-width:1240px;margin:auto;padding:10px 16px}
+ .sbar .th{width:52px;height:52px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}.sbar .th img{width:100%;height:100%;object-fit:cover}
+ .sbar .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+ .sbar .btn{padding:13px 40px}
+ body.sbaron .wafloat{bottom:92px}
+}
+</style>
 <!-- Home page banners (managed from admin.html) -->
 <style>
 .hgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
@@ -703,6 +756,21 @@ function sscTrack(){
 addEventListener("hashchange",sscTrack);
 addEventListener("load",sscTrack);
 </script>
+<!-- Premium background colours: delete this style block to undo -->
+<style id="premium">
+:root{--bg:#f8f3ea;--card:#fffdf9;--line:#e6d9c0}
+body{background:#f8f3ea}
+header{background:#fffaf0!important;border-bottom:1px solid #c6a15b!important}
+nav.cats,.navrow a{background:#4a1420}
+.navrow a{color:#f6e7c1}
+.navrow a:hover,.navrow a.on{color:#f6e7c1;border-bottom-color:#c6a15b}
+.card,.cat,.panel,.way,.wcard,.terms,.page{background:#fffdf9;border-color:#e6d9c0}
+.trust,.pshop{background:#f1e8d8;border-color:#e6d9c0}
+.cpromo:nth-child(2){background:#f1e8d8}
+.topbar{background:#2e0b14}
+footer{background:#2e0b14;border-top:3px solid #c6a15b}
+@media(max-width:760px){.rcats{background:#fffaf0!important;border-bottom-color:#c6a15b!important}.rcats a[data-k="all"]{box-shadow:-12px 0 0 #f8f3ea,6px 0 10px #f8f3ea!important}}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->
@@ -1311,6 +1379,71 @@ function drawList(){
   $("#lcount").textContent = `(${l.length})`;
 }
 
+/* ---------- product page on computers ---------- */
+const onDesk = () => matchMedia("(min-width:821px)").matches;
+const reviewHtml = v => `<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`;
+function deskPdp(p, c, imgs, related){
+  const save = p.mrp - p.price, dis = p.out ? "disabled" : "";
+  const sub = totals().sub + p.price, left = CONFIG.freeShipAbove - sub;
+  const actions = `<button class="btn ghost" data-act="addq" data-id="${p.id}" ${dis}>${p.out?"Sold out":"Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${dis}>Buy now ›</button>`;
+  const sec = [];
+  if(p.desc) sec.push(["Description", `<p>${esc(p.desc)}</p>`]);
+  if(p.specs) sec.push(["Specifications", `<table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`]);
+  sec.push(["Shipping & returns", `<p>Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.</p><p>Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>`]);
+  const amazon = /^https?:\/\//i.test(p.amazon||"") ? `<p style="margin:10px 0"><a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.amazon)}"><i class="fa-brands fa-amazon" aria-hidden="true"></i> See this product on Amazon</a> <small>${p.amazonPrice?"Amazon price: "+money(p.amazonPrice):""}</small></p>` : "";
+  return `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
+  <div class="wrap pdp dpdp">
+    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}"></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs?`<span class="zhint">🔍 Hover to zoom · click to expand</span>`:""}${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+    <div class="info">
+      <a href="#/c/${c.slug}" class="pcat" style="color:var(--accent);font-weight:700">${esc(c.name)}</a>
+      <h1>${esc(p.name)}</h1>
+      <div class="stock">${p.out?'<b class="no">● Sold out</b>':'<b>● In stock</b>'}${stars(p)}</div>
+      <div class="pbox"><span class="big">${money(p.price)}</span>${save>0?`<div><div>MRP <s>${money(p.mrp)}</s></div><span class="offb">${off(p)}% OFF</span></div><div class="save">YOU SAVE<strong>${money(save)}</strong>per piece</div>`:""}<small>Price per piece · Inclusive of all taxes</small></div>
+      <div class="ibox">🚚 <b>Free delivery</b> when your cart reaches ${money(CONFIG.freeShipAbove)}. ${left>0?`With this item, add ${money(left)} more.`:`<b style="color:#15803d">You get it with this item.</b>`}<div class="bar"><i style="width:${Math.min(100,sub/CONFIG.freeShipAbove*100)}%"></i></div></div>
+      <div class="ibox">🎁 Gift packing on request · 🤲 Handcrafted · 💬 Order on WhatsApp</div>
+      <div class="qtyrow"><b>Quantity</b><div class="qty"><button data-act="pq-" aria-label="Decrease">−</button><span id="pq">1</span><button data-act="pq+" aria-label="Increase">+</button></div><span>Total <b id="pqt" data-price="${p.price}">${money(p.price)}</b></span>
+        <div class="dside"><button class="btn ghost" data-act="wish" data-wish="${p.id}" data-id="${p.id}">♥ ${wish.includes(p.id)?"Saved":"Save to wishlist"}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a></div></div>
+      <div class="dacts" id="dacts">${actions}</div>
+      <div class="bulk">Buying in bulk? Get special pricing<a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I want a bulk price for: ${p.name}\n${location.href}\nQuantity needed: `)}">Get bulk price →</a></div>
+      <a class="btn wa block" target="_blank" rel="noopener" href="${waLink(`Hello, I am interested in: ${p.name} (${money(p.price)})\n${location.href}`)}">💬 Ask about this on WhatsApp</a>
+      ${amazon}
+      <div class="pin"><b>Check delivery</b><div class="r"><input id="pinin" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" aria-label="Pincode"><button class="btn ghost" data-act="pin" style="padding:10px 16px">Check</button></div><div class="msg" id="pinmsg"></div></div>
+    </div></div>
+  <section class="blk wrap"><div class="sh"><h2>Product details</h2></div><div class="about"><div>${sec.map(([t,h],i)=>`<details ${i?"":"open"}><summary><em>0${i+1}</em>${t}</summary><div class="dbody">${h}</div></details>`).join("")}</div>
+    <aside class="glance"><small style="font-weight:700;letter-spacing:.1em;color:var(--muted)">AT A GLANCE</small><div style="margin:10px 0"><span class="big">${money(p.price)}</span>${save>0?`<s>${money(p.mrp)}</s>`:""}</div><p>Availability: <b>${p.out?"Sold out":"In stock"}</b></p><div class="dacts" style="gap:10px">${actions}</div><small style="color:var(--muted)">Free delivery on orders above ${money(CONFIG.freeShipAbove)}</small></aside></div></section>
+  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(reviewHtml).join("")}</section>`:""}
+  ${related.length?`<section class="blk wrap"><div class="sh"><h2>More to explore</h2><a href="#/c/${c.slug}">View all →</a></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
+  <div class="sbar" id="sbar"><div><span class="th" style="background:${p.color}">${thumb(p)}</span><span class="nm">${esc(p.name)}</span><span><b>${money(p.price)}</b>${save>0?` <s style="color:var(--muted)">${money(p.mrp)}</s>`:""}</span>${actions}</div></div>`;
+}
+function deskSetup(){
+  const gal = $(".dpdp .gal"), bar = $("#sbar"), main = $("#gmain");
+  gal.style.top = ($("header").offsetHeight + 12) + "px";
+  // show the bottom bar once the main buttons have scrolled out of view
+  new IntersectionObserver(([e]) => {
+    if(!bar.isConnected) return;
+    const show = !e.isIntersecting && e.boundingClientRect.top < innerHeight/2;
+    bar.classList.toggle("show", show); document.body.classList.toggle("sbaron", show);
+  }).observe($("#dacts"));
+  main.onpointermove = e => {
+    const img = e.target.closest(".gslide img"); if(!img || e.pointerType !== "mouse") return;
+    const r = main.getBoundingClientRect();
+    img.style.transformOrigin = `${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
+    img.style.transform = "scale(2.5)";
+    const h = $(".zhint"); if(h) h.style.display = "none";
+  };
+  main.onpointerleave = () => { $$("#gmain img").forEach(i => i.style.transform = ""); const h = $(".zhint"); if(h) h.style.display = ""; };
+  main.onclick = e => {
+    const img = e.target.closest(".gslide img"); if(!img) return;
+    const box = document.createElement("div"); box.className = "lbox";
+    box.innerHTML = `<img src="${esc(img.getAttribute("src"))}" alt="">`;
+    const shut = () => { box.remove(); removeEventListener("keydown", key); removeEventListener("hashchange", shut); };
+    const key = ev => { if(ev.key === "Escape") shut(); };
+    box.onclick = shut; addEventListener("keydown", key); addEventListener("hashchange", shut);
+    document.body.appendChild(box);
+  };
+}
+
 function productView(id){
   const p = byId(id);
   if(!p){ return notFound(); }
@@ -1319,7 +1452,8 @@ function productView(id){
   const related = PRODUCTS.filter(x=>x.cat===p.cat && x.id!==p.id).slice(0,4);
   pdpQty = 1;
   const imgs = p.imgs && p.imgs.length ? [...new Set(p.imgs)] : null;
-  app.innerHTML = `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
+  if(onDesk()) app.innerHTML = deskPdp(p, c, imgs, related);
+  else app.innerHTML = `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp">
     <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}"></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
       ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
@@ -1344,10 +1478,11 @@ function productView(id){
       <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a>
       ${p.specs?`<h3 style="margin-top:22px;color:var(--brand-dark)">Details</h3><table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`:""}
     </div></div>
-  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(v=>`<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`).join("")}</section>`:""}
+  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(reviewHtml).join("")}</section>`:""}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
   <div class="pbar"><button class="btn ghost pcart" data-act="cart" aria-label="Open cart">🛍️<b id="pcc"></b></button><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
   updateBadges();
+  if(onDesk()) deskSetup();
   const tr = $("#gtrack");
   tr.onscroll = () => { const i = Math.round(tr.scrollLeft / (tr.clientWidth||1)); const n = $("#gnum"); if(n) n.textContent = `${i+1} / ${imgs.length}`; $$(".thumbs button").forEach((b,k)=>b.classList.toggle("on", k===i)); };
 }
@@ -1548,7 +1683,7 @@ document.addEventListener("click", e => {
 
 /* ---------- router ---------- */
 function route(){
-  clearInterval(slideTimer); closeAll(); document.body.classList.remove("pdpage");
+  clearInterval(slideTimer); closeAll(); document.body.classList.remove("pdpage","sbaron");
   const raw = location.hash.replace(/^#\/?/, "");
   const parts = raw.split("/").map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
   const [r, a] = parts;
@@ -1636,8 +1771,8 @@ document.addEventListener("click", e => {
       break; }
     case "pf": LS.price = t.dataset.v; $$("#chips button").forEach(b=>b.classList.toggle("on", b===t)); drawList(); break;
     case "slide": if(window.__showSlide) window.__showSlide(id); break;
-    case "pq+": pdpQty = Math.min(20,pdpQty+1); $("#pq").textContent = pdpQty; break;
-    case "pq-": pdpQty = Math.max(1,pdpQty-1); $("#pq").textContent = pdpQty; break;
+    case "pq+": pdpQty = Math.min(20,pdpQty+1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); break;
+    case "pq-": pdpQty = Math.max(1,pdpQty-1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); break;
     case "gimg": { const tr = $("#gtrack"); tr.scrollTo({left: t.dataset.i * tr.clientWidth, behavior:"smooth"}); break; }
     case "pin": {
       const v = $("#pinin").value.trim(), m = $("#pinmsg");

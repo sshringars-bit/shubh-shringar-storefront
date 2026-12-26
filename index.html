@@ -298,7 +298,7 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   .rcats span{width:60px;height:60px;border-radius:50%;background:#f6ead3;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:29px}
   .rcats a.on{color:#7b3a3f}
   .rcats a.on span{border-color:#7b3a3f}
-  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom)}
   .bnav a,.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;background:none;border:0;font:600 12px/1.2 system-ui,sans-serif;color:#7a6a70;text-decoration:none;cursor:pointer}
   .bnav i{font-style:normal;font-size:21px;line-height:1}
   .bnav .on{color:#7b3a3f}
@@ -320,8 +320,11 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
   body.pdpage .bnav{display:none}
   body.pdpage{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .btns [data-act="addq"],.btns [data-act="buy"]{display:none}
-  .pbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.1);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-  .pbar .btn{border-radius:999px}
+  .pbar{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.1);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .pbar .btn{border-radius:999px;padding-inline:10px;white-space:nowrap}
+  .pdp{grid-template-columns:minmax(0,1fr)}
+  .pbar .pcart{position:relative;min-width:52px;padding:0 12px;font-size:20px}
+  .pcart b{position:absolute;top:-4px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#b8863b;color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;padding:0 4px}
   .pbar .btn[disabled]{opacity:.5}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -872,9 +875,9 @@ addEventListener("load",sscTrack);
 <nav class="bnav" id="bnav" aria-label="Quick menu">
   <a href="#/" data-b="home"><i>🏠</i>Home</a>
   <button type="button" data-act="cats" data-b="cats"><i>🗂️</i>Categories</button>
+  <button type="button" data-act="cart" data-b="bcart"><i>🛒</i>Cart<b id="bcc" style="display:none">0</b></button>
   <button type="button" data-b="account" onclick="document.getElementById('hAcc').click()"><i>👤</i>Account</button>
   <a href="https://wa.me/919625645719" target="_blank" rel="noopener"><i>💬</i>Help</a>
-  <b id="bwc" hidden style="display:none!important">0</b><b id="bcc" hidden style="display:none!important">0</b>
 </nav>
 <aside class="csheet" id="csheet" aria-label="Categories"></aside>
 
@@ -1016,7 +1019,7 @@ function saveCart(){ store.set("ssc_cart", cart); updateBadges(); renderDrawer()
 function addCart(id, q=1, open=true){
   const p = byId(id); if(!p || p.out) return;
   cart[id] = Math.min(20, (cart[id]||0) + q);
-  saveCart(); toast(`Added to cart: ${p.name}`);
+  saveCart(); toast(onPhone() ? "Added to cart" : `Added to cart: ${p.name}`);
   if(open) openCart();
 }
 function updateBadges(){
@@ -1024,7 +1027,7 @@ function updateBadges(){
   $("#cc").textContent = t.count;
   $("#hTot").textContent = money(t.sub);
   const wc = $("#wc"); wc.textContent = wish.length; wc.style.display = wish.length ? "inline-flex" : "none";
-  [["#bwc",wish.length],["#bcc",t.count]].forEach(([id,n]) => { const b=$(id); b.textContent=n; b.style.display=n?"flex":"none"; });
+  ["#bcc","#pcc"].forEach(id => { const b=$(id); if(b){ b.textContent=t.count; b.style.display=t.count?"flex":"none"; } });
 }
 function toggleWish(id){
   id = +id; const i = wish.indexOf(id);
@@ -1035,6 +1038,36 @@ function toggleWish(id){
 }
 let toastT;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ---------- phones: the product flies into the cart, the cart stays closed ---------- */
+const onPhone = () => matchMedia("(max-width:760px)").matches;
+function flyToCart(btn, id){
+  const p = byId(id);
+  const seen = r => r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  // fly to whichever cart button is on screen now
+  const icon = [$('header [data-act="cart"] .hic'), $('.bnav [data-act="cart"] i'), $(".pcart")].find(el => el && seen(el.getBoundingClientRect()));
+  if(!p || p.out || !icon || !icon.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pic = btn.closest(".card") ? btn.closest(".card").querySelector(".pimg") : $("#gmain");
+  let a = pic && pic.getBoundingClientRect();
+  if(!a || !seen(a)) a = btn.getBoundingClientRect();
+  const b = icon.getBoundingClientRect();
+  const to = {x:b.left+b.width/2, y:b.top+b.height/2};
+  const x = a.left+a.width/2, y = a.top+a.height/2, dx = to.x-x, dy = to.y-y;
+  const f = document.createElement("div");
+  f.className = "flyer"; f.setAttribute("aria-hidden","true");
+  f.style.cssText = `position:fixed;left:${x-45}px;top:${y-45}px;width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid #c99a4a;background:${p.color||"#fff"};display:flex;align-items:center;justify-content:center;font-size:44px;pointer-events:none;z-index:130;box-shadow:0 8px 20px rgba(0,0,0,.3)`;
+  f.innerHTML = thumb(p);
+  const img = f.querySelector("img"); if(img) img.style.cssText = "width:100%;height:100%;object-fit:cover";
+  document.body.appendChild(f);
+  f.animate([
+    {transform:"translate(0,0) scale(1)", opacity:1},
+    {transform:`translate(${dx*.4}px,${Math.min(dy*.6, dy-60)}px) scale(.8)`, opacity:1, offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(.2)`, opacity:.6}
+  ], {duration:850, easing:"cubic-bezier(.4,0,.2,1)"}).onfinish = () => {
+    f.remove();
+    icon.animate([{transform:"scale(1)"},{transform:"scale(1.45)"},{transform:"scale(1)"}], {duration:400});
+  };
+}
 
 /* ---------- drawer ---------- */
 function openCart(){ renderDrawer(); $("#ov").classList.add("show"); $("#drawer").classList.add("show"); }
@@ -1313,7 +1346,8 @@ function productView(id){
     </div></div>
   ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(v=>`<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`).join("")}</section>`:""}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
-  <div class="pbar"><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"🛒 Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
+  <div class="pbar"><button class="btn ghost pcart" data-act="cart" aria-label="Open cart">🛍️<b id="pcc"></b></button><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
+  updateBadges();
   const tr = $("#gtrack");
   tr.onscroll = () => { const i = Math.round(tr.scrollLeft / (tr.clientWidth||1)); const n = $("#gnum"); if(n) n.textContent = `${i+1} / ${imgs.length}`; $$(".thumbs button").forEach((b,k)=>b.classList.toggle("on", k===i)); };
 }
@@ -1583,8 +1617,8 @@ document.addEventListener("click", e => {
     if(window.sscGate(()=>{ pdpQty = qty; t.isConnected ? t.click() : toast("You are logged in. Please tap again."); })) return;
   }
   switch(act){
-    case "add": addCart(id,1,true); break;
-    case "addq": addCart(id,pdpQty,true); break;
+    case "add": addCart(id,1,!onPhone()); if(onPhone()) flyToCart(t,id); break;
+    case "addq": addCart(id,pdpQty,!onPhone()); if(onPhone()) flyToCart(t,id); break;
     case "buy": addCart(id,pdpQty,false); location.hash = "#/checkout"; break;
     case "wish": toggleWish(id); if(location.hash.startsWith("#/p/")){ t.textContent = wish.includes(id) ? "♥ Saved" : "♥ Save to wishlist"; } break;
     case "cart": closeAll(); openCart(); break;

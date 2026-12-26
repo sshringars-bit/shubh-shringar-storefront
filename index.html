@@ -878,6 +878,21 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
 @keyframes intrologo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes introzoom{to{transform:scale(1.6)}}
 @keyframes introout{to{opacity:0;visibility:hidden}}
+.rw{margin:14px 0;padding:14px;border:1px solid #eadfe0;border-radius:14px;background:radial-gradient(circle at 100% 0,#fde8e8,#fff 45%);color:#1f2433}
+.drawer .rw{margin:10px 14px}
+.rw-head{display:flex;gap:12px}.rw-head small{color:#d62f2f;font-weight:700;letter-spacing:.08em}.rw-head strong{display:block}.rw-head em{font-style:normal;color:#d62f2f}.rw-head p{margin:2px 0 0;font-size:13px;color:#667}
+.rw-ic{flex:none;width:44px;height:44px;border-radius:10px;background:#fdecec;display:grid;place-items:center;font-size:22px}
+.rw-track{position:relative;height:8px;border-radius:8px;background:#eef0f4;margin:40px 18px 48px 4px}
+.rw-fill{height:100%;border-radius:8px;background:repeating-linear-gradient(45deg,#d62f2f 0 8px,#fff 8px 14px);background-size:19.8px 100%;animation:rwrun .7s linear infinite;transition:width .5s}
+@keyframes rwrun{to{background-position:19.8px 0}}
+.rw-tag{position:absolute;bottom:18px;transform:translateX(-50%);background:#d62f2f;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap;animation:rwbob 1.2s ease-in-out infinite;z-index:2}
+@keyframes rwbob{50%{margin-bottom:4px}}
+.rw-m{position:absolute;top:-12px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:12px;white-space:nowrap}
+.rw-m:last-child{transform:translateX(calc(-100% + 18px));align-items:flex-end}
+.rw-m i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #dde1ea;display:grid;place-items:center}
+.rw-m.next i{border-color:#d62f2f;animation:rwpulse 1.4s infinite}.rw-m.done i{background:#15803d;border-color:#15803d;color:#fff}.rw-m.next b{color:#d62f2f}
+@keyframes rwpulse{0%{box-shadow:0 0 0 0 #d62f2f66}100%{box-shadow:0 0 0 12px #d62f2f00}}
+@media (prefers-reduced-motion:reduce){.rw *{animation:none!important}}
 </style>
 <script>
 (function(){
@@ -962,6 +977,7 @@ const CONFIG = {
   email: "support@shubhshringarcreations.in",
   address: "78, 1st Sixty Feet Road, Molarband Extension, Badarpur Border, New Delhi - 110044",
   freeShipAbove: 999,                // free shipping on orders at or above this amount (Rs)
+  giftAbove: 2499,                   // free surprise handmade gift at or above this amount (Rs)
   shippingFee: 79,                   // flat shipping fee below that amount (Rs). Set 0 for always free
   deliveryDays: "4-7 working days",
   upiId: "",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
@@ -1149,7 +1165,7 @@ function renderDrawer(){
   const left = Math.max(0, CONFIG.freeShipAbove - t.sub);
   const pct = Math.min(100, t.sub / CONFIG.freeShipAbove * 100);
   body.innerHTML = `
-    <div class="ship-bar">${left>0 ? `Add <b>${money(left)}</b> more for <b>free shipping</b>` : `🎉 You get <b>free shipping</b>`}<div class="bar"><i style="width:${pct}%"></i></div></div>
+    ${rewardBar(t.sub, 0)}
     <div class="items">${ids.map(i=>{ const p=byId(i); return `
       <div class="item"><div class="th" style="background:${p.color}">${thumb(p)}</div>
         <div class="in"><b>${esc(p.name)}</b><div>${money(p.price)}</div>
@@ -1382,6 +1398,19 @@ function drawList(){
 /* ---------- product page on computers ---------- */
 const onDesk = () => matchMedia("(min-width:821px)").matches;
 const reviewHtml = v => `<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`;
+/* ---------- reward bar: free shipping + free gift ---------- */
+function rewardInner(sub, add){
+  const A = CONFIG.freeShipAbove, B = CONFIG.giftAbove;
+  const pos = v => v <= A ? v / A * 50 : Math.min(100, 50 + (v - A) / (B - A) * 50);
+  const goal = sub < A ? A : sub < B ? B : 0, name = goal === A ? "Free Shipping" : "Free Surprise Handmade Gift";
+  const title = goal ? `Add <em>${money(goal - sub + add)}</em> more to unlock ${name}` : `You unlocked Free Shipping and a Surprise Handmade Gift`;
+  const note = !add ? "" : goal ? `This item takes you <b>${money(add)}</b> closer · <b>${money(goal - sub)}</b> to go after it` : `With this item you get both rewards`;
+  const mark = (v, icon, label) => `<div class="rw-m ${sub >= v ? "done" : goal === v ? "next" : ""}" style="left:${pos(v)}%"><i>${sub >= v ? "✓" : icon}</i><b>${money(v)}</b><small>${label}</small></div>`;
+  return `<div class="rw-head"><span class="rw-ic">🎁</span><div>${add ? "<small>WITH THIS ITEM</small>" : ""}<strong>${title}</strong>${note ? `<p>${note}</p>` : ""}</div></div>
+    <div class="rw-track">${add ? `<span class="rw-tag" style="left:clamp(22px,${pos(sub)}%,calc(100% - 30px))">+${money(add)}</span>` : ""}<div class="rw-fill" style="width:${pos(sub)}%"></div>${mark(A, "🚚", "Free Ship")}${mark(B, "🎁", "Surprise Gift")}</div>`;
+}
+const rewardBar = (sub, add) => `<div class="rw" data-base="${sub - add}">${rewardInner(sub, add)}</div>`;
+function updateReward(){ const el = $(".pdp .rw") || $("#app .rw"), q = $("#pqp"); if(el && q){ const add = q.dataset.price * pdpQty; el.innerHTML = rewardInner(+el.dataset.base + add, add); } }
 function deskPdp(p, c, imgs, related){
   const save = p.mrp - p.price, dis = p.out ? "disabled" : "";
   const sub = totals().sub + p.price, left = CONFIG.freeShipAbove - sub;
@@ -1400,7 +1429,7 @@ function deskPdp(p, c, imgs, related){
       <h1>${esc(p.name)}</h1>
       <div class="stock">${p.out?'<b class="no">● Sold out</b>':'<b>● In stock</b>'}${stars(p)}</div>
       <div class="pbox"><span class="big">${money(p.price)}</span>${save>0?`<div><div>MRP <s>${money(p.mrp)}</s></div><span class="offb">${off(p)}% OFF</span></div><div class="save">YOU SAVE<strong>${money(save)}</strong>per piece</div>`:""}<small>Price per piece · Inclusive of all taxes</small></div>
-      <div class="ibox">🚚 <b>Free delivery</b> when your cart reaches ${money(CONFIG.freeShipAbove)}. ${left>0?`With this item, add ${money(left)} more.`:`<b style="color:#15803d">You get it with this item.</b>`}<div class="bar"><i style="width:${Math.min(100,sub/CONFIG.freeShipAbove*100)}%"></i></div></div>
+      <span id="pqp" data-price="${p.price}" hidden></span>${rewardBar(totals().sub + p.price, p.price)}
       <div class="ibox">🎁 Gift packing on request · 🤲 Handcrafted · 💬 Order on WhatsApp</div>
       <div class="qtyrow"><b>Quantity</b><div class="qty"><button data-act="pq-" aria-label="Decrease">−</button><span id="pq">1</span><button data-act="pq+" aria-label="Increase">+</button></div><span>Total <b id="pqt" data-price="${p.price}">${money(p.price)}</b></span>
         <div class="dside"><button class="btn ghost" data-act="wish" data-wish="${p.id}" data-id="${p.id}">♥ ${wish.includes(p.id)?"Saved":"Save to wishlist"}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name+" - "+location.href)}">Share</a></div></div>
@@ -1465,6 +1494,7 @@ function productView(id){
       <div class="tax">Inclusive of all taxes. ${t_ship()}</div>
       <div class="hl"><span>🤲 Handcrafted</span><span>🎁 Gift packing on request</span><span>💬 Order on WhatsApp</span></div>
       <p class="desc">${esc(p.desc)}</p>
+      <span id="pqp" data-price="${p.price}" hidden></span>${rewardBar(totals().sub + p.price, p.price)}
       <div class="qtyrow"><b>Quantity</b><div class="qty"><button data-act="pq-" aria-label="Decrease">−</button><span id="pq">1</span><button data-act="pq+" aria-label="Increase">+</button></div></div>
       <div class="btns">
         <button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>🛒 Add to cart</button>
@@ -1648,6 +1678,7 @@ function placeOrder(d){
   items.forEach((it,n)=>{ msg += `${n+1}. ${it.name} x ${it.qty} = ${money(it.price*it.qty)}\n${it.code?`   ${it.code}\n`:""}`; });
   msg += `\nSubtotal: ${money(t.sub)}`;
   if(t.disc) msg += `\nDiscount (${couponCode}): -${money(t.disc)}`;
+  if(t.sub >= CONFIG.giftAbove) msg += `\nFree gift: Surprise handmade gift`;
   msg += `\nShipping: ${t.ship?money(t.ship):"Free"}\n*Total: ${money(t.total)}*\nPayment: ${d.pay}\n\n`;
   msg += `*Customer*\n${d.name.trim()}\nPhone: ${d.phone.trim()}\n${d.email.trim()?`Email: ${d.email.trim()}\n`:""}`;
   msg += `\n*Delivery address*\n${d.addr.trim()}\n${d.city.trim()}, ${d.state} - ${d.pin.trim()}`;
@@ -1713,7 +1744,7 @@ function route(){
 
 /* ---------- static parts ---------- */
 function buildChrome(){
-  $("#topbar").textContent = `✨ Free shipping on orders above ${money(CONFIG.freeShipAbove)} · Order easily on WhatsApp ✨`;
+  $("#topbar").textContent = `✨ Free shipping above ${money(CONFIG.freeShipAbove)} · Free handmade gift above ${money(CONFIG.giftAbove)} · Order easily on WhatsApp ✨`;
   $("#nav").innerHTML = `<a href="#/" data-k="">Home</a><a href="#/all" data-k="all">All products</a><span class="sep"></span>` +
     CATEGORIES.map(c=>`<a href="#/c/${c.slug}" data-k="c/${c.slug}">${esc(c.name)}</a>`).join("") + `<span class="sep"></span>` +
     COLLECTIONS.map(c=>`<a href="#/col/${c.slug}" data-k="col/${c.slug}">${esc(c.name)}</a>`).join("");
@@ -1771,8 +1802,8 @@ document.addEventListener("click", e => {
       break; }
     case "pf": LS.price = t.dataset.v; $$("#chips button").forEach(b=>b.classList.toggle("on", b===t)); drawList(); break;
     case "slide": if(window.__showSlide) window.__showSlide(id); break;
-    case "pq+": pdpQty = Math.min(20,pdpQty+1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); break;
-    case "pq-": pdpQty = Math.max(1,pdpQty-1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); break;
+    case "pq+": pdpQty = Math.min(20,pdpQty+1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); updateReward(); break;
+    case "pq-": pdpQty = Math.max(1,pdpQty-1); $("#pq").textContent = pdpQty; if($("#pqt")) $("#pqt").textContent = money($("#pqt").dataset.price*pdpQty); updateReward(); break;
     case "gimg": { const tr = $("#gtrack"); tr.scrollTo({left: t.dataset.i * tr.clientWidth, behavior:"smooth"}); break; }
     case "pin": {
       const v = $("#pinin").value.trim(), m = $("#pinmsg");

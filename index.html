@@ -788,9 +788,32 @@ addEventListener("load",sscTrack);
       '<div style="font-size:40px;margin-top:10px">'+f[3]+' ✨ '+f[3]+'</div>'+
     '</div>';
   document.body.appendChild(s);
+  window.sscFest = true;
   var close = function(){ s.style.opacity='0'; setTimeout(function(){s.remove();},500); };
   s.onclick = close;
   setTimeout(close, SECONDS*1000);
+})();
+</script>
+
+<!-- Logo opening animation (phones only, once per visit) -->
+<style>
+#intro{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:#fdf1d8;animation:introout .5s ease 1.7s forwards}
+#intro img{width:62vw;max-width:280px;height:auto;animation:intrologo 1s cubic-bezier(.2,.9,.3,1.25) both,introzoom .5s ease-in 1.7s forwards}
+@keyframes intrologo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes introzoom{to{transform:scale(1.6)}}
+@keyframes introout{to{opacity:0;visibility:hidden}}
+</style>
+<script>
+(function(){
+  if(window.sscFest || !matchMedia('(max-width:768px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try{ if(sessionStorage.getItem('ssc_intro')) return; sessionStorage.setItem('ssc_intro','1'); }catch(e){}
+  var d = document.createElement('div');
+  d.id = 'intro'; d.setAttribute('aria-hidden','true');
+  d.innerHTML = '<img src="images/site-5.png" alt="">';
+  d.firstChild.onerror = function(){ d.remove(); };
+  d.onclick = function(){ d.remove(); };
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 2300);
 })();
 </script>
 
@@ -1703,7 +1726,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     }).catch(function(){err.textContent="Could not connect. Try again, or leave the password empty.";btn.disabled=false;btn.textContent="Submit"});
   });
   var last=+get(sessionStorage,SKIP)||0;  // once closed, it stays closed for this visit
-  if(!last)later(20000);
+  if(!last)later(60000);  // the offer pop-up opens after 1 minute
 })();
 </script>
 <!-- Customer name badge, login and saved cart. Paste the login web app link between the quotes in API. -->

@@ -84,6 +84,7 @@ label.f textarea{min-height:84px;resize:vertical}
   <h1>Product Manager<small>Private page - only you use this. Customers never see it.</small></h1>
   <button class="btn gold" id="addBtn">＋ Add product</button>
   <button class="btn ghost" id="pubBtn">⬇ Download update package</button>
+  <button class="btn ghost" id="bkBtn">💾 Backup</button>
 </div>
 
 <div class="wrap">
@@ -271,7 +272,7 @@ if(!window.STORE){
 }
 
 /* ---------- draft storage (IndexedDB, with in-memory fallback) ---------- */
-const LIVE=window.STORE, liveStable=stable(LIVE), liveHash=hash(liveStable);
+let LIVE=window.STORE, liveStable=stable(LIVE);
 let D=clone(LIVE), idbOK=true;
 const idb={
   open(){return new Promise((res,rej)=>{const r=indexedDB.open("ssc-admin",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -281,17 +282,70 @@ const idb={
 };
 async function persist(){
   if(!idbOK)return;
-  try{ if(stable(D)===liveStable) await idb.del("draft"); else await idb.set("draft",{base:liveHash,data:D}); }
+  try{ if(stable(D)===liveStable) await idb.del("draft"); else await idb.set("draft",{base:LIVE,data:D}); }
   catch(e){idbOK=false;toast("Could not save the draft on this device. Download the package before closing this page.")}
 }
 let note="";
 async function loadDraft(){
   try{
     const d=await idb.get("draft");
-    if(d&&d.base===liveHash){D=d.data;note="draft"}
-    else if(d){await idb.del("draft");note="fresh"}
+    if(!d)return;
+    if(d.base&&typeof d.base==="object"){
+      D=d.data;
+      if(stable(d.base)===liveStable)note="draft";
+      else{D=merge(d.base,D,LIVE);note=changes().total?"draft":"fresh";await persist()}
+    }
+    else if(d.base===hash(liveStable)){D=d.data;note="draft"}   // draft saved by the older version of this page
+    else{await idb.del("draft");note="fresh"}
   }catch(e){idbOK=false}
 }
+
+/* ---------- keep the draft in step with what is already uploaded ---------- */
+// New photos become images/... files, exactly as they are named in the package.
+function packed(data){
+  const out=clone(data), files=[];
+  const move=(s,name)=>{if(!s.startsWith("data:"))return s;const n=`images/${name}-${hash(s)}.jpg`;files.push([n,s]);return n};
+  out.products.forEach(p=>{if(p.imgs)p.imgs=p.imgs.map(s=>move(s,"p"+p.id))});
+  ["categories","collections"].forEach(k=>out[k].forEach(c=>{if(c.img)c.img=move(c.img,(k==="categories"?"cat-":"col-")+c.slug)}));
+  if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{if(x&&x.img)x.img=move(x.img,"banner")});
+  return{out,files};
+}
+// Anything already in the store is taken from the store. Only work not uploaded yet stays as a change.
+function merge(base,mine,live){
+  const pub=packed(mine).out, res=clone(live);
+  const same=(a,b)=>stable(a===undefined?null:a)===stable(b===undefined?null:b);
+  ["categories","collections","banners","info"].forEach(k=>{
+    if(same(pub[k],base[k])||same(pub[k],live[k]))return;
+    if(mine[k]===undefined)delete res[k];else res[k]=clone(mine[k]);
+  });
+  const byId=list=>new Map(list.map(p=>[p.id,p]));
+  const bm=byId(base.products), mm=byId(mine.products), pm=byId(pub.products), lm=byId(live.products);
+  let next=Math.max(mine.nextId,live.nextId);
+  const list=[], extra=[];
+  live.products.forEach(t=>{
+    const b=bm.get(t.id), m=pm.get(t.id);
+    if(same(m,b)||same(m,t))list.push(clone(t));
+    else if(!m)return;                                                    // deleted here
+    else if(!b&&m.name!==t.name&&!same(m.imgs,t.imgs)){list.push(clone(t));extra.push({...clone(mm.get(t.id)),id:next++})}  // same number used twice
+    else list.push(clone(mm.get(t.id)));
+  });
+  mine.products.forEach(p=>{if(!lm.has(p.id)&&!same(pm.get(p.id),bm.get(p.id)))extra.push(clone(p))});
+  res.products=list.concat(extra);res.nextId=next;
+  return res;
+}
+async function syncLive(){
+  if(document.querySelector(".ov.show"))return;          // do not change things under an open form
+  try{
+    const r=await fetch("store-data.js?v="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    const win={};new Function("window",await r.text())(win);
+    const now=win.STORE;
+    if(!now||!Array.isArray(now.products)||stable(now)===liveStable||document.querySelector(".ov.show"))return;
+    D=merge(LIVE,D,now);LIVE=now;liveStable=stable(now);note="fresh";
+    await persist();render();
+  }catch(e){}   // offline, or opened as a file on the computer
+}
+window.addEventListener("focus",syncLive);
 
 /* ---------- changes vs live ---------- */
 function changes(){
@@ -750,20 +804,9 @@ function download(blob,name){
 }
 const dataToBlob=s=>{const [h,b]=s.split(",");const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
 async function exportPkg(){
-  if(!changes().total){toast("Nothing to publish yet");return}
-  const out=clone(D), files=[];
-  out.products.forEach(p=>{
-    if(!p.imgs)return;
-    p.imgs=p.imgs.map(s=>{if(!s.startsWith("data:"))return s;const n=`images/p${p.id}-${hash(s)}.jpg`;files.push([n,s]);return n});
-  });
-  ["categories","collections"].forEach(k=>out[k].forEach(c=>{
-    if(!c.img||!c.img.startsWith("data:"))return;
-    const n=`images/${k==="categories"?"cat":"col"}-${c.slug}-${hash(c.img)}.jpg`;files.push([n,c.img]);c.img=n;
-  }));
-  if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{
-    if(!x||!x.img||!x.img.startsWith("data:"))return;
-    const n=`images/banner-${hash(x.img)}.jpg`;files.push([n,x.img]);x.img=n;
-  });
+  await syncLive();
+  if(!changes().total){toast("Nothing to publish - the store already has everything");return}
+  const {out,files}=packed(D);
   const text=fmt(out);
   const readme="HOW TO PUBLISH\r\n1. Upload store-data.js to the same place as your store's index.html (replace the old one).\r\n2. Upload the images folder there too (if this package has one).\r\n3. Wait a minute or two, then refresh your store.\r\n";
   if(window.JSZip){
@@ -781,6 +824,32 @@ async function exportPkg(){
   }
 }
 $("#pubBtn").onclick=exportPkg;
+
+/* ---------- backup: everything on this page plus all its photos, in one ZIP ---------- */
+async function backup(){
+  if(!window.JSZip){toast("ZIP tool could not load. Check the internet and reload this page.");return}
+  const btn=$("#bkBtn");btn.disabled=true;btn.textContent="Making backup...";
+  try{
+    await syncLive();
+    const {out,files}=packed(D), z=new JSZip(), missing=[];
+    z.file("store-data.js",fmt(out));
+    files.forEach(([n,s])=>z.file(n,s.split(",")[1],{base64:true}));
+    const have=new Set(files.map(f=>f[0]));
+    const used=[...out.products.flatMap(p=>p.imgs||[]),...out.categories.map(c=>c.img),...out.collections.map(c=>c.img),
+      ...(out.banners?[...out.banners.main,...out.banners.side].map(x=>x&&x.img):[])];
+    for(const n of new Set(used)){
+      if(!n||have.has(n)||!n.startsWith("images/"))continue;
+      try{const r=await fetch(n);if(!r.ok)throw 0;z.file(n,await r.blob())}catch(e){missing.push(n)}
+    }
+    z.file("HOW-TO-RESTORE.txt","To put the store back to this backup:\r\n1. Unzip this file into a new folder.\r\n2. Upload store-data.js and the images folder to the same place as index.html (replace the old ones).\r\nThe backup includes changes that were on the admin page but not published yet.\r\n"+(missing.length?"\r\nPHOTOS NOT IN THIS BACKUP:\r\n"+missing.join("\r\n")+"\r\n":""));
+    const blob=await z.generateAsync({type:"blob",compression:"DEFLATE"});
+    const d=new Date(),two=x=>String(x).padStart(2,"0");
+    download(blob,`store-backup-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.zip`);
+    toast(missing.length?`Backup saved, but ${missing.length} photo(s) could not be included`:"Backup saved with all photos");
+  }catch(e){toast("Backup failed. Please try again.")}
+  btn.disabled=false;btn.textContent="💾 Backup";
+}
+$("#bkBtn").onclick=backup;
 
 /* ---------- start ---------- */
 loadDraft().then(()=>{fillCatFilter();render();if(note==="draft")toast("Your saved draft was restored")});

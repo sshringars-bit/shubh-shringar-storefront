@@ -476,7 +476,7 @@ header .logo img{height:128px;max-width:200px}
 .wl-offer{display:inline-block;align-self:center;margin-top:10px;border:2px dashed #e6c681;border-radius:12px;padding:6px 18px;color:#fff;font-size:12.5px;line-height:1.4}
 .wl-offer b{display:block;font-size:26px;color:#f6e7c1}
 .wl-side p,.wl-side .wl-pts{display:none}
-.wl-form h2{font-size:25px!important;line-height:1.2;text-align:center;color:var(--text);margin-bottom:2px}
+.wl-form h2{padding:0 28px;font-size:25px!important;line-height:1.2;text-align:center;color:var(--text);margin-bottom:2px}
 .wl-form .wl-sub{text-align:center;font-size:13.5px;color:var(--muted)}
 @media(max-height:760px) and (max-width:759px){.wl-side img{display:none}}
 @media(min-width:760px){
@@ -1032,7 +1032,7 @@ const CONFIG = {
   upiId: "",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
   social: { instagram: "https://www.instagram.com/shubhshringarcreations/", facebook: "https://www.facebook.com/profile.php?id=61590487776241", youtube: "https://www.youtube.com/@ShubhShringarsCreations" },   // paste full profile links to show them in the footer
   coupons: {                         // coupon codes customers can use
-    "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" }
+    "WELCOME": { type: "pct", value: 5, min: 499, high: { min: 1000, value: 10 }, label: "5% off on orders of ₹499 and above, 10% off on ₹1,000 and above" }
   },
   returnDays: 7,
   // Google Sheet web app that keeps a copy of every order
@@ -1127,6 +1127,8 @@ const app = $("#app");
 let cart = store.get("ssc_cart", {});
 let wish = store.get("ssc_wish", []);
 let couponCode = store.get("ssc_coupon", "");
+if(couponCode === "WELCOME10") couponCode = "WELCOME";   // the old code
+const rate = (c, sub) => c.high && sub >= c.high.min ? c.high.value : c.value;
 let slideTimer = null, LS = {sort:"pop", price:"all"}, curList = [], pdpQty = 1;
 
 /* ---------- cart math ---------- */
@@ -1142,7 +1144,7 @@ function totals(){
   if(couponCode && !c){ cNote = "Invalid coupon"; }
   else if(c){
     if(sub < (c.min||0)){ cNote = `Add ${money(c.min-sub)} more to use ${couponCode}`; }
-    else if(c.type==="pct") disc = Math.round(sub * c.value / 100);
+    else if(c.type==="pct") disc = Math.round(sub * rate(c, sub) / 100);
     else if(c.type==="flat") disc = Math.min(sub, c.value);
     else if(c.type==="ship") freeShip = true;
   }
@@ -1354,7 +1356,7 @@ function closing(){
     <section class="blk wrap"><div class="whyx"><div class="wlead"><h2>Why shop with us</h2><p>Handmade designs for weddings, pooja and home decor.</p>
         <div class="wnum"><div><b>₹${CONFIG.freeShipAbove}</b>Free shipping from</div><div><b>India</b>We deliver across</div></div><a href="#/all">Start shopping →</a></div>
       ${why("🤲","Made by hand","Carefully crafted and handpicked.")}${why("💬","Order on WhatsApp","Chat with us directly.")}${why("🎁","Gift ready","Gift packing on request.")}
-      ${why("🚚","Pan-India delivery","Packed safely, sent to your door.")}${why("✨","Custom designs","Made for your occasion.")}${why("🏷️","Welcome offer","Use code WELCOME10 at checkout.")}</div></section>`;
+      ${why("🚚","Pan-India delivery","Packed safely, sent to your door.")}${why("✨","Custom designs","Made for your occasion.")}${why("🏷️","Welcome offer","Use code WELCOME at checkout.")}</div></section>`;
 }
 // Banner settings saved by admin.html in store-data.js
 const BANNERS = STORE.banners || {};
@@ -1425,7 +1427,7 @@ function homeView(){
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
       <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.img?`linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7)),url('${esc(c.img)}') center/cover`:c.grad}">${c.img?"":`<span class="art">${c.icon}</span>`}<h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
-    <section class="blk wrap"><div class="promo"><div><h3>First order offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME10 ? CONFIG.coupons.WELCOME10.label : "")}</p></div><code>${CONFIG.coupons.WELCOME10 ? "WELCOME10" : "OFFER"}</code></div></section>
+    <section class="blk wrap"><div class="promo"><div><h3>Welcome offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME.label)}. Valid with Pay now.</p></div><code>WELCOME</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
     ${closing()}`;
   startSlider();
@@ -1460,8 +1462,8 @@ const reviewHtml = v => `<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="$
 /* the free gift is counted after coupon discounts */
 function giftInfo(sub){
   const c = couponCode && CONFIG.coupons[couponCode], B = CONFIG.giftAbove;
-  const d = !c || sub < (c.min||0) ? 0 : c.type === "pct" ? Math.round(sub * c.value / 100) : c.type === "flat" ? Math.min(sub, c.value) : 0;
-  const value = sub - d, left = value >= B ? 0 : d && c.type === "pct" ? Math.ceil(B / (1 - c.value / 100)) - sub : B - value;
+  const d = !c || sub < (c.min||0) ? 0 : c.type === "pct" ? Math.round(sub * rate(c, sub) / 100) : c.type === "flat" ? Math.min(sub, c.value) : 0;
+  const value = sub - d, left = value >= B ? 0 : d && c.type === "pct" ? Math.ceil(B / (1 - rate(c, B) / 100)) - sub : B - value;
   return {value, left};
 }
 function rewardInner(sub, add){
@@ -1986,7 +1988,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     <button class="wl-x" id="wlX" type="button" aria-label="Close">&times;</button>
     <div class="wl-side">
       <img src="images/site-5.png" alt="Shubh Shringar Creations logo">
-      <div class="wl-offer"><b>10% OFF</b>on orders above ₹499<br>Use code WELCOME10</div>
+      <div class="wl-offer"><b>5% OFF</b>on orders of ₹499 and above<b>10% OFF</b>on orders of ₹1,000 and above<br>Use code WELCOME with Pay now</div>
       <div class="wl-pts">Handmade with love &bull; Wedding, Pooja &amp; Home Decor</div>
     </div>
     <form class="wl-form" id="wlForm" novalidate>

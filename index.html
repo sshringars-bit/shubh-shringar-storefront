@@ -795,6 +795,21 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
 .pgrp .fa-cc-visa{color:#1a1f71}
 .pgrp .fa-cc-mastercard{color:#c8441b}
 </style>
+<!-- Find us online -->
+<style>
+.reach{background:#f1e8d8;border:1px solid #e6d9c0;border-radius:18px;padding:22px}
+.reach h3{font-size:22px;margin:22px 0 12px;color:var(--brand)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rcard,.rshop{background:#fffdf9;border:1px solid #e6d9c0;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px;transition:transform .3s,box-shadow .3s}
+a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(58,15,26,.14)}
+.rcard i{font-size:34px}
+.rcard small,.rshop small{color:var(--muted);font-size:13px}
+.r-instagram i{color:#c13584}.r-facebook i{color:#1877f2}.r-youtube i{color:#e60000}.r-whatsapp i{color:#1faa53}
+.rshop{align-items:center;justify-content:center;min-height:90px;text-align:center}
+.rshop b{font-size:22px;font-weight:800}
+.r-myntra b{color:#d6246e}.r-amazon b{color:#232f3e}.r-flipkart b{color:#2874f0}.r-meesho b{color:#7a1350}
+@media(max-width:700px){.reach{padding:14px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rshop b{font-size:18px}}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->
@@ -1436,6 +1451,16 @@ function startSlider(){
   };
   show(0); run();
 }
+/* "Find us online" section. Links come from CONFIG.social and admin.html */
+function reach(){
+  const go = u => u ? `a target="_blank" rel="noopener" href="${esc(u)}"` : "div";
+  const end = u => u ? "a" : "div";
+  const social = [["Instagram","instagram",CONFIG.social.instagram,"Follow us"],["Facebook","facebook",CONFIG.social.facebook,"Follow us"],["YouTube","youtube",CONFIG.social.youtube,"Subscribe"],["WhatsApp","whatsapp",waLink("Hello "+CONFIG.store),"Chat with us"]];
+  return `<section class="blk wrap"><div class="reach"><div class="sh"><h2>Find us online</h2></div>
+    <div class="rgrid">${social.filter(x=>x[2]).map(([n,k,u,t])=>`<${go(u)} class="rcard r-${k}"><i class="fa-brands fa-${k}" aria-hidden="true"></i><b>${n}</b><small>${t} →</small></a>`).join("")}</div>
+    <h3>Also available on</h3>
+    <div class="rgrid">${["Myntra","Amazon","Flipkart","Meesho"].map(n=>{const u=INFO[n.toLowerCase()];return `<${go(u)} class="rshop r-${n.toLowerCase()}"><b>${n}</b>${u?"<small>Visit store →</small>":""}</${end(u)}>`;}).join("")}</div></div></section>`;
+}
 function homeView(){
   setTitle("");
   app.innerHTML = `
@@ -1453,6 +1478,7 @@ function homeView(){
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
     <section class="blk wrap"><div class="promo"><div><h3>Welcome offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME.label)}. Valid with Pay now.</p></div><code>WELCOME</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
+    ${reach()}
     ${closing()}`;
   startSlider();
 }

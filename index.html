@@ -1785,7 +1785,7 @@ function payNow(d, form){
   Promise.all([payCall({action:"create", cart, coupon:couponCode}), loadRazorpay()]).then(([o])=>{
     if(o.error) return reset(o.error);
     if(o.amount !== Math.round(totals().total*100)) return reset("Prices have changed. Please refresh the page.");
-    const rz = new Razorpay({ key:o.keyId, order_id:o.orderId, amount:o.amount, currency:"INR", name:CONFIG.store,
+    const rz = new Razorpay({ key:o.keyId, order_id:o.orderId, amount:o.amount, currency:"INR", name:CONFIG.store, image:"https://shubhshringarcreations.in/pay-logo.png",
       prefill:{name:d.name.trim(), contact:d.phone.trim(), email:d.email.trim()}, theme:{color:"#7b3a3f"},
       modal:{ondismiss:()=>reset()},
       handler:r=>{

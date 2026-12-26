@@ -1900,7 +1900,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     }).catch(function(){err.textContent="Could not connect. Try again, or leave the password empty.";btn.disabled=false;btn.textContent="Submit"});
   });
   var last=+get(sessionStorage,SKIP)||0;  // once closed, it stays closed for this visit
-  if(!last)later(60000);  // the offer pop-up opens after 1 minute
+  if(!last)later(30000);  // the offer pop-up opens after 30 seconds
 })();
 </script>
 <!-- Customer name badge, login and saved cart. Paste the login web app link between the quotes in API. -->

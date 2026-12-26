@@ -586,6 +586,11 @@ header .logo img{height:128px;max-width:200px}
 .shots i{display:flex;aspect-ratio:1;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:8px;overflow:hidden;font-style:normal;font-size:30px}
 .shots img{width:100%;height:100%;object-fit:cover}
 .shots b{display:block}
+.pview{height:230px;overflow:hidden}
+.prun{animation:phonescroll 30s linear infinite}
+.prun .shots{padding-bottom:8px}
+.phone:hover .prun,.phone:active .prun{animation-play-state:paused}
+@keyframes phonescroll{to{transform:translateY(-50%)}}
 .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .way,.wcard{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
 .way>span,.wcard>span{display:inline-flex;width:40px;height:40px;border-radius:10px;background:var(--accent-soft);align-items:center;justify-content:center;font-size:21px}
@@ -1163,10 +1168,10 @@ function closing(){
   const li=a=>a.map(t=>`<li>${t}</li>`).join("");
   const way=(i,t,d,pts,to,go,ext)=>`<div class="way"><span>${i}</span><h3>${t}</h3><p>${d}</p><ul>${li(pts)}</ul><a href="${to}"${ext?' target="_blank" rel="noopener"':""}>${go} →</a></div>`;
   const why=(i,t,d)=>`<div class="wcard"><span>${i}</span><h4>${t}</h4><p>${d}</p></div>`;
-  const shots=PRODUCTS.slice(-4).reverse().map(p=>`<div><i>${thumb(p)}</i>${esc(p.name)}<b>${money(p.price)}</b></div>`).join("");
+  const inPhone=PRODUCTS.slice(-20).reverse(), shots=inPhone.map(p=>`<div><i>${thumb(p)}</i>${esc(p.name)}<b>${money(p.price)}</b></div>`).join("");
   return `<section class="blk wrap"><div class="pocket"><div><small>Shop on your phone</small><h2>Shubh Shringar, in your pocket</h2><p>No app to download. Open our website and add it to your home screen.</p>
       <ul><li><b>Android (Chrome)</b>Tap ⋮, then “Add to Home screen”.</li><li><b>iPhone (Safari)</b>Tap Share, then “Add to Home Screen”.</li></ul></div>
-      <div class="phone" aria-hidden="true"><strong>Shubh Shringar</strong><div class="shots">${shots}</div></div></div></section>
+      <div class="phone" aria-hidden="true"><strong>Shubh Shringar</strong><div class="pview"><div class="prun" style="animation-duration:${Math.max(12,inPhone.length*2.5)}s"><div class="shots">${shots}</div><div class="shots">${shots}</div></div></div></div></div></section>
     <section class="blk wrap"><div class="sh"><h2>Three ways to shop</h2></div><div class="ways">
       ${way("🏠","For home and pooja","Pieces that brighten your home and temple.",["Buy just what you need","Handmade with love"],"#/all","Start shopping")}
       ${way("🎁","For gifting","Thoughtful presents for the people you love.",["Gift packing available","Hampers on request"],waLink("Hello, I need help choosing a gift."),"Ask about gifts",1)}

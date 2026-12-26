@@ -810,6 +810,13 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 .r-myntra b{color:#d6246e}.r-amazon b{color:#232f3e}.r-flipkart b{color:#2874f0}.r-meesho b{color:#7a1350}
 @media(max-width:700px){.reach{padding:14px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rshop b{font-size:18px}}
 </style>
+<!-- Order status bar -->
+<style>
+.trk{margin:10px 0;font-size:13px}.trk p{margin-top:8px}
+.tsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tsteps span{border-top:4px solid #ddd;padding-top:6px;color:var(--muted);font-size:11px}
+.tsteps span.on{border-color:#1f9d55;color:var(--text);font-weight:700}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->
@@ -1708,6 +1715,24 @@ function picEvents(me){
     img.src = url;
   };
 }
+/* Order status bar. Status, Courier and Tracking link are typed in the Website Orders sheet */
+const STAGES = ["Received","Confirmed","Packed","Shipped","Delivered"];
+function trkHtml(r){
+  const st = String(r.status || "New").trim(), low = st.toLowerCase();
+  if(low === "cancelled") return `<p><b>This order was cancelled.</b></p>`;
+  const at = low === "new" ? 0 : STAGES.findIndex(x => x.toLowerCase() === low);
+  if(at < 0) return `<p>Status: <b>${esc(st)}</b></p>`;
+  return `<div class="tsteps">${STAGES.map((x,i) => `<span class="${i<=at?"on":""}">${x}</span>`).join("")}</div>`
+    + (r.courier ? `<p>Courier: <b>${esc(r.courier)}</b></p>` : "")
+    + (/^https?:\/\//i.test(r.link || "") ? `<p><a class="btn ghost" target="_blank" rel="noopener" href="${esc(r.link)}">Track parcel</a></p>` : "");
+}
+function loadTracking(){
+  $$(".trk").forEach(el => {
+    const none = () => el.textContent = "Status is not available yet. Please ask us on WhatsApp.";
+    fetch(`${CONFIG.ordersUrl}?no=${encodeURIComponent(el.dataset.no)}&phone=${encodeURIComponent(el.dataset.phone)}`)
+      .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r); }).catch(none);
+  });
+}
 function accountView(){
   setTitle("My account");
   const me = store.get("ssc_acct", null);
@@ -1718,7 +1743,7 @@ function accountView(){
   const recent = store.get("ssc_recent", []).map(byId).filter(Boolean);
   const help = t => `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(t)}">Get help on WhatsApp</a>`;
   let body = "";
-  if(tab === "orders") body = `<h2>Your orders</h2>` + (orders.length ? orders.map(o => `<div class="abox"><b>${esc(o.no)}</b> · ${esc(o.date)} · ${money(o.total)} · ${esc(o.pay)}<ul>${o.items.map(i => `<li><a href="#/p/${i.id}">${esc(i.name)}</a> × ${i.qty}</li>`).join("")}</ul>${help("Hello, I need help with order " + o.no)}</div>`).join("") : `<div class="abox">No orders yet. <a href="#/all">Start shopping</a></div>`);
+  if(tab === "orders") body = `<h2>Your orders</h2>` + (orders.length ? orders.map(o => `<div class="abox"><b>${esc(o.no)}</b> · ${esc(o.date)} · ${money(o.total)} · ${esc(o.pay)}<ul>${o.items.map(i => `<li><a href="#/p/${i.id}">${esc(i.name)}</a> × ${i.qty}</li>`).join("")}</ul><div class="trk" data-no="${esc(o.no)}" data-phone="${esc(o.phone||c.phone||"")}">Checking status...</div>${help("Hello, I need help with order " + o.no)}</div>`).join("") : `<div class="abox">No orders yet. <a href="#/all">Start shopping</a></div>`);
   else if(tab === "address"){
     const f = (k,l) => `<div class="fg"><label for="a_${k}">${l}</label><input id="a_${k}" name="${k}" value="${esc(c[k]||"")}"></div>`;
     body = `<h2>Your address</h2><form class="abox" id="aForm">${f("name","Full name")}${f("phone","Mobile number")}${f("email","Email")}${f("addr","Full address")}${f("city","City")}<div class="fg"><label for="a_state">State</label><select id="a_state" name="state"><option value="">Select state</option>${STATES.map(x => `<option${x===c.state?" selected":""}>${x}</option>`).join("")}</select></div>${f("pin","PIN code")}<button class="btn">Save address</button></form>`;
@@ -1731,6 +1756,7 @@ function accountView(){
     <section><div class="astats"><div class="abox">Total orders<b>${orders.length}</b></div><div class="abox">Saved address<b>${c.addr?1:0}</b></div><div class="abox">Last order<b>${orders[0]?esc(orders[0].date):"None"}</b></div></div>${body}</section></div>`;
   $("#aOut").onclick = () => window.sscLogout();
   picEvents(me);
+  loadTracking();
   const form = $("#aForm");
   if(form) form.onsubmit = e => { e.preventDefault(); store.set("ssc_cust", Object.fromEntries(new FormData(form))); toast("Address saved"); accountView(); };
 }
@@ -1867,7 +1893,7 @@ function placeOrder(d, online){
   msg += `\n*Delivery address*\n${d.addr.trim()}\n${d.city.trim()}, ${d.state} - ${d.pin.trim()}`;
   if((d.giftmsg||"").trim()) msg += `\n\n*Gift message*\n${d.giftmsg.trim()}`;
   if(d.note.trim()) msg += `\n\nNote: ${d.note.trim()}`;
-  const order = {no, date: now.toLocaleDateString("en-IN"), items, total: t.total, pay: d.pay};
+  const order = {no, phone: d.phone.trim(), date: now.toLocaleDateString("en-IN"), items, total: t.total, pay: d.pay};
   const orders = store.get("ssc_orders", []); orders.push(order); store.set("ssc_orders", orders.slice(-20));
   store.set("ssc_cust", {name:d.name,phone:d.phone,email:d.email,addr:d.addr,city:d.city,pin:d.pin,state:d.state});
   saveOrder({no, name:d.name.trim(), phone:d.phone.trim(), email:d.email.trim(),

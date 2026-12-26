@@ -771,6 +771,30 @@ nav.cats,.navrow a{background:#4a1420}
 footer{background:#2e0b14;border-top:3px solid #c6a15b}
 @media(max-width:760px){.rcats{background:#fffaf0!important;border-bottom-color:#c6a15b!important}.rcats a[data-k="all"]{box-shadow:-12px 0 0 #f8f3ea,6px 0 10px #f8f3ea!important}}
 </style>
+<!-- Animated WhatsApp button: delete this style block to undo -->
+<style>
+#wafloat{background:linear-gradient(145deg,#2ee676,#12a150);color:#fff;font-size:34px}
+#wafloat i{animation:wawig 4s ease-in-out infinite}
+#wafloat::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #25d366;animation:waring 1.8s ease-out infinite;pointer-events:none}
+#wafloat::after{content:"Chat with us 👋";position:absolute;right:calc(100% + 12px);top:50%;translate:0 -50%;background:#fff;color:#3a0f1a;border:1px solid #c6a15b;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;animation:wabub 10s ease infinite 2s}
+#wafloat:hover::after{opacity:1;animation:none}
+@keyframes waring{from{opacity:.8}to{opacity:0;transform:scale(1.6)}}
+@keyframes wawig{0%,70%,100%{transform:none}74%,82%,90%{transform:rotate(-14deg) scale(1.12)}78%,86%{transform:rotate(14deg) scale(1.12)}}
+@keyframes wabub{0%{opacity:0;transform:translateX(12px)}6%,35%{opacity:1;transform:none}42%,100%{opacity:0;transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){#wafloat i,#wafloat::before,#wafloat::after{animation:none}}
+</style>
+<!-- Payment options in the footer -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/solid.min.css">
+<style>
+.accept{gap:12px 16px}
+.pgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pgrp small{width:100%;font-size:11px;opacity:.75}
+.accept .pgrp b{background:#fff;color:#2a1c1f;border-radius:6px;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.pgrp .fa-brands{font-size:26px}
+.pgrp .fa-google-pay{font-size:34px}
+.pgrp .fa-cc-visa{color:#1a1f71}
+.pgrp .fa-cc-mastercard{color:#c8441b}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->
@@ -990,14 +1014,14 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
     <div class="fgrid" id="fgrid"></div>
     <div class="fmore" id="fmore"></div>
     <div class="fbot">
-      <div class="accept"><span>We accept:</span><b>UPI</b><b>Credit / Debit Card</b><b>Net Banking</b><b>Wallet</b></div>
+      <div class="accept"><span>We accept:</span><div class="pgrp"><small>UPI</small><b><i class="fa-brands fa-google-pay" role="img" aria-label="Google Pay"></i></b><b>PhonePe</b><b>Paytm</b><b>BHIM UPI</b></div><div class="pgrp"><small>Cards</small><b><i class="fa-brands fa-cc-visa" role="img" aria-label="Visa"></i></b><b><i class="fa-brands fa-cc-mastercard" role="img" aria-label="Mastercard"></i></b><b>RuPay</b></div><div class="pgrp"><small>Net Banking</small><b><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Major banks</b></div><div class="pgrp"><small>Wallets</small><b><i class="fa-solid fa-wallet" aria-hidden="true"></i> Popular wallets</b></div></div>
       <div id="copy"></div>
     </div>
   </div>
 <div style="text-align:center;font-weight:700;font-size:16px;line-height:2;padding:18px 16px 90px">For any query, feel free to reach out to us<br><a href="mailto:support@shubhshringarcreations.in" style="color:inherit;text-decoration:underline;overflow-wrap:anywhere">support@shubhshringarcreations.in</a><br><a href="https://wa.me/919625645719" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">WhatsApp</a></div>
 </footer>
 
-<a class="wafloat" id="wafloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+<a class="wafloat" id="wafloat" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
 <div class="overlay" id="ov" data-act="close"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart">
   <h3>Your Cart <button class="xbtn" data-act="close" aria-label="Close">×</button></h3>

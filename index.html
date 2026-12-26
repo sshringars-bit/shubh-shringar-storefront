@@ -930,6 +930,9 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
 .lux .vbadge::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:goldshine 2.6s ease-in-out infinite}
 @keyframes greenglow{50%{box-shadow:0 0 0 4px rgba(27,107,58,.18);background:#cdeed8}}
 @keyframes greentick{50%{transform:scale(1.18)}}
+/* product photo only: no colour box behind it */
+#gmain,#gmain .gslide{background:transparent!important}
+#gmain{border:0!important;box-shadow:none!important}
 </style>
 <script>
 (function(){

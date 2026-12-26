@@ -990,7 +990,7 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
     <div class="fgrid" id="fgrid"></div>
     <div class="fmore" id="fmore"></div>
     <div class="fbot">
-      <div class="accept"><span>We accept:</span><b>UPI</b><b>Bank Transfer</b></div>
+      <div class="accept"><span>We accept:</span><b>UPI</b><b>Credit / Debit Card</b><b>Net Banking</b><b>Wallet</b></div>
       <div id="copy"></div>
     </div>
   </div>
@@ -1492,7 +1492,7 @@ function perPiece(p){
   return `<div style="margin:6px 0;font-weight:600;color:#14532d">That's ${shown} per piece <span style="font-weight:400;color:#75645f">(pack of ${n})</span></div>`;
 }
 function trustRow(){
-  return `<div class="trust"><span>🔒 UPI / Bank transfer</span><a href="#/page/returns">↩️ ${CONFIG.returnDays}-day damage support</a><a target="_blank" rel="noopener" href="${waLink("Hello, I need help with a product: " + location.href)}">💬 WhatsApp help</a></div>`;
+  return `<div class="trust"><span>🔒 UPI / Card / Wallet</span><a href="#/page/returns">↩️ ${CONFIG.returnDays}-day damage support</a><a target="_blank" rel="noopener" href="${waLink("Hello, I need help with a product: " + location.href)}">💬 WhatsApp help</a></div>`;
 }
 function reviewBlock(p){
   const list = (p.reviews || []).map(r => `<div>${reviewHtml(r)}${r.photo ? `<img class="rphoto" src="${esc(r.photo)}" alt="Customer photo" loading="lazy">` : ""}</div>`).join("");
@@ -1726,8 +1726,7 @@ function checkoutView(){
       <div class="fg"><label for="f_gift">Gift message (optional)</label><textarea id="f_gift" name="giftmsg" rows="2" maxlength="150" placeholder="Is this a gift? Write a short message, up to 150 characters"></textarea><div class="err"></div></div>
       <h2 style="margin-top:8px">Payment</h2>
       <div class="pay">
-        ${PAY_ON?`<label><input type="radio" name="pay" value="Online" checked><span><b>Pay now</b><br>UPI or card, securely through Razorpay.</span></label>`:""}
-        <label><input type="radio" name="pay" value="UPI / Bank transfer" ${PAY_ON?"":"checked"}><span><b>UPI / Bank transfer</b><br>After confirming your order, we will send you a secure Razorpay payment link on WhatsApp.</span></label>
+        <label><input type="radio" name="pay" value="Online" checked><span><b>Pay now</b><br>Pay by UPI, Credit Card / Debit Card, Net Banking or Wallet, securely through Razorpay.</span></label>
       </div>
       <div class="fg"><label for="f_note">Order note (optional)</label><textarea id="f_note" name="note" rows="2" placeholder="Size, colour, delivery instructions, etc."></textarea></div>
     </div>
@@ -1736,9 +1735,9 @@ function checkoutView(){
       <div class="coupon" style="margin-top:12px"><input id="cpn" placeholder="Coupon code" value="${esc(couponCode)}"><button type="button" class="btn ghost" data-act="coupon" style="padding:10px 16px">Apply</button></div>
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
-      <button class="btn wa block" type="submit" style="margin-top:14px">${PAY_ON?"Place order":"💬 Place order on WhatsApp"}</button>
+      <button class="btn wa block" type="submit" style="margin-top:14px">Place order</button>
       <p class="note">🚚 Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.<br>↩️ Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>
-      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability and delivery time there.${PAY_ON?"":" We will also send your Razorpay payment link. Your order is confirmed only after our reply."}</p>
+      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability and delivery time there.</p>
     </div></form></div>`;
 }
 function validate(form){

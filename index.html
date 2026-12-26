@@ -1073,7 +1073,9 @@ const PAGES = {
   shipping: { title: "Shipping & Delivery", html: `
     <p>We deliver across India. Orders are usually delivered in <b>__DAYS__</b> after confirmation.</p>
     <p>Shipping is <b>free on orders of __FREE__ and above</b>. For smaller orders a flat shipping fee of __FEE__ applies.</p>
-    <p>After you place an order we confirm the details, availability and delivery time with you on WhatsApp. You will receive tracking details once your order is shipped.</p>` },
+    <p>After you place an order we confirm the details, availability and delivery time with you on WhatsApp. You will receive tracking details once your order is shipped.</p>
+    <h3>Free surprise handmade gift</h3>
+    <p>Orders with a product total of __GIFT__ or more, counted after discounts and excluding shipping, receive one surprise handmade gift. The design may vary and it cannot be exchanged for cash. If a cancellation or return brings your order below __GIFT__, we may ask for the gift to be returned.</p>` },
   returns: { title: "Return & Replacement Policy", html: `
     <p>We want you to be happy with your purchase. If your item arrives damaged, defective or different from what you ordered, message us on WhatsApp within <b>__RET__ days</b> of delivery with photos or an unboxing video, and we will arrange a replacement or refund.</p>
     <h3>Not eligible</h3>
@@ -1208,8 +1210,8 @@ function openCart(){ renderDrawer(); $("#ov").classList.add("show"); $("#drawer"
 function closeAll(){ $("#ov").classList.remove("show"); $("#drawer").classList.remove("show"); $("#csheet").classList.remove("show"); }
 function thumb(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="">` : p.em; }
 function addOns(sub){
-  const goal = sub < CONFIG.freeShipAbove ? CONFIG.freeShipAbove : sub < CONFIG.giftAbove ? CONFIG.giftAbove : 0;
-  const gap = goal ? goal - sub : 0;
+  const g = giftInfo(sub), goal = sub < CONFIG.freeShipAbove ? CONFIG.freeShipAbove : g.left ? CONFIG.giftAbove : 0;
+  const gap = !goal ? 0 : goal === CONFIG.giftAbove ? g.left : goal - sub;
   const list = PRODUCTS.filter(p => !p.out && !cart[p.id]).sort((a,b) => Math.abs(a.price - gap) - Math.abs(b.price - gap)).slice(0,3);
   if(!list.length) return "";
   return `<div class="addons"><h4>You may also like</h4>${list.map(p => `<div class="ao"><div class="th" style="background:${p.color}">${thumb(p)}</div><div class="nm"><a href="#/p/${p.id}" data-act="close">${esc(p.name)}</a><b>${money(p.price)}</b>${gap && p.price >= gap ? `<small>Unlocks ${goal === CONFIG.freeShipAbove ? "Free Shipping" : "your Free Gift"}</small>` : ""}</div><button class="btn ghost" data-act="aoadd" data-id="${p.id}">Add</button></div>`).join("")}</div>`;
@@ -1456,17 +1458,25 @@ function drawList(){
 const onDesk = () => matchMedia("(min-width:821px)").matches;
 const reviewHtml = v => `<div class="rvw"><b>${esc(v.n)}</b> <span aria-label="${v.s} out of 5">${"★".repeat(v.s)}${"☆".repeat(5-v.s)}</span><p>${esc(v.t)}</p>${v.imgs&&v.imgs.length?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${v.imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(v.n)}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;display:block"></a>`).join("")}</p>`:""}</div>`;
 /* ---------- reward bar: free shipping + free gift ---------- */
+/* the free gift is counted after coupon discounts */
+function giftInfo(sub){
+  const c = couponCode && CONFIG.coupons[couponCode], B = CONFIG.giftAbove;
+  const d = !c || sub < (c.min||0) ? 0 : c.type === "pct" ? Math.round(sub * c.value / 100) : c.type === "flat" ? Math.min(sub, c.value) : 0;
+  const value = sub - d, left = value >= B ? 0 : d && c.type === "pct" ? Math.ceil(B / (1 - c.value / 100)) - sub : B - value;
+  return {value, left};
+}
 function rewardInner(sub, add){
   const A = CONFIG.freeShipAbove, B = CONFIG.giftAbove;
   const pos = v => v <= A ? v / A * 50 : Math.min(100, 50 + (v - A) / (B - A) * 50);
-  const goal = sub < A ? A : sub < B ? B : 0, name = goal === A ? "Free Shipping" : "Free Surprise Handmade Gift";
+  const g = giftInfo(sub), goal = sub < A ? A : g.left ? B : 0, name = goal === A ? "Free Shipping" : "Free Surprise Handmade Gift";
   const title = !goal ? `${add ? "With this item, you get" : "You unlocked"} Free Shipping and a Surprise Handmade Gift`
-    : add ? `Add this and you're only <em>${money(goal - sub)}</em> away from ${name}`
-    : `Add <em>${money(goal - sub)}</em> more to unlock ${name}`;
+    : add ? `Add this and you're only <em>${money(goal === B ? g.left : goal - sub)}</em> away from ${name}`
+    : `Add <em>${money(goal === B ? g.left : goal - sub)}</em> more to unlock ${name}`;
   const note = goal === B ? (add ? "With this item, you get Free Shipping" : "You unlocked Free Shipping") : "";
-  const mark = (v, icon, label) => `<div class="rw-m ${sub >= v ? "done" : goal === v ? "next" : ""}" style="left:${pos(v)}%"><i>${sub >= v ? "✓" : icon}</i><b>${money(v)}</b><small>${label}</small></div>`;
+  const seen = sub < A ? sub : Math.max(A, g.value), got = v => v === A ? sub >= A : !g.left;
+  const mark = (v, icon, label) => `<div class="rw-m ${got(v) ? "done" : goal === v ? "next" : ""}" style="left:${pos(v)}%"><i>${got(v) ? "✓" : icon}</i><b>${money(v)}</b><small>${label}</small></div>`;
   return `<div class="rw-head"><span class="rw-ic">🎁</span><div>${add ? "<small>WITH THIS ITEM</small>" : ""}<strong>${title}</strong>${note ? `<p>${note}</p>` : ""}</div></div>
-    <div class="rw-track">${add ? `<span class="rw-tag" style="left:clamp(22px,${pos(sub)}%,calc(100% - 30px))">+${money(add)}</span>` : ""}<div class="rw-fill" style="width:${pos(sub)}%"></div>${mark(A, "🚚", "Free Ship")}${mark(B, "🎁", "Surprise Gift")}</div>`;
+    <div class="rw-track">${add ? `<span class="rw-tag" style="left:clamp(22px,${pos(seen)}%,calc(100% - 30px))">+${money(add)}</span>` : ""}<div class="rw-fill" style="width:${pos(seen)}%"></div>${mark(A, "🚚", "Free Ship")}${mark(B, "🎁", "Surprise Gift")}</div>`;
 }
 const rewardBar = (sub, add) => `<div class="rw" data-base="${sub - add}">${rewardInner(sub, add)}</div>`;
 function updateReward(){ const el = $(".pdp .rw") || $("#app .rw"), q = $("#pqp"); if(el && q){ const add = q.dataset.price * pdpQty; el.innerHTML = rewardInner(+el.dataset.base + add, add); } }
@@ -1681,7 +1691,7 @@ function pageView(slug){
     .replace(/__PHONEDISP__/g, esc(CONFIG.phoneDisplay)).replace(/__PHONE__/g, CONFIG.whatsapp.replace(/\D/g,""))
     .replace(/__ADDRESS__/g, esc(CONFIG.address)).replace(/__WALINK__/g, waLink("Hello "+CONFIG.store))
     .replace(/__EMAILLINE__/g, CONFIG.email?`<p><b>Email:</b> <a href="mailto:${esc(CONFIG.email)}" style="color:var(--brand)">${esc(CONFIG.email)}</a></p>`:"")
-    .replace(/__DAYS__/g, esc(CONFIG.deliveryDays)).replace(/__FREE__/g, money(CONFIG.freeShipAbove)).replace(/__FEE__/g, money(CONFIG.shippingFee)).replace(/__RET__/g, CONFIG.returnDays);
+    .replace(/__GIFT__/g, money(CONFIG.giftAbove)).replace(/__DAYS__/g, esc(CONFIG.deliveryDays)).replace(/__FREE__/g, money(CONFIG.freeShipAbove)).replace(/__FEE__/g, money(CONFIG.shippingFee)).replace(/__RET__/g, CONFIG.returnDays);
   app.innerHTML = `${crumbs([{t:pg.title}])}<div class="wrap"><div class="page"><h1>${esc(pg.title)}</h1>${html}</div></div>`;
 }
 function trackView(){
@@ -1714,11 +1724,12 @@ function checkoutView(){
       <div class="f2"><div class="fg"><label for="f_city">City *</label><input id="f_city" name="city" autocomplete="address-level2" value="${v("city")}"><div class="err"></div></div>
       <div class="fg"><label for="f_pin">Pincode *</label><input id="f_pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${v("pin")}"><div class="err"></div></div></div>
       <div class="fg"><label for="f_state">State *</label><select id="f_state" name="state"><option value="">Select state</option>${STATES.map(s=>`<option ${saved.state===s?"selected":""}>${s}</option>`).join("")}</select><div class="err"></div></div>
+      <div class="fg"><label for="f_gift">Gift message (optional)</label><textarea id="f_gift" name="giftmsg" rows="2" maxlength="150" placeholder="Is this a gift? Write a short message, up to 150 characters"></textarea><div class="err"></div></div>
       <h2 style="margin-top:8px">Payment</h2>
       <div class="pay">
         <label><input type="radio" name="pay" value="UPI / Bank transfer" checked><span><b>UPI / Bank transfer</b><br>After confirming your order, we will send you a secure Razorpay payment link on WhatsApp.</span></label>
       </div>
-      <div class="fg"><label for="f_note">Order note (optional)</label><textarea id="f_note" name="note" rows="2" placeholder="Size, colour, gift message, etc."></textarea></div>
+      <div class="fg"><label for="f_note">Order note (optional)</label><textarea id="f_note" name="note" rows="2" placeholder="Size, colour, delivery instructions, etc."></textarea></div>
     </div>
     <div class="panel" style="position:sticky;top:150px"><h2>Order summary</h2>
       ${ids.map(i=>{const p=byId(i);return `<div class="item" style="padding:8px 0"><div class="th" style="background:${p.color};width:50px;height:50px;font-size:26px">${thumb(p)}</div><div class="in"><b>${esc(p.name)}</b><span style="color:var(--muted)">Qty ${cart[i]}</span></div><div style="font-weight:700">${money(p.price*cart[i])}</div></div>`}).join("")}
@@ -1768,10 +1779,11 @@ function placeOrder(d){
   msg += `\nSubtotal: ${money(t.sub)}`;
   if(t.disc) msg += `\nDiscount (${couponCode}): -${money(t.disc)}`;
   track("generate_lead", {currency:"INR", value:t.total});
-  if(t.sub >= CONFIG.giftAbove) msg += `\nFree gift: Surprise handmade gift`;
+  if(!giftInfo(t.sub).left) msg += `\nFree gift: Surprise handmade gift`;
   msg += `\nShipping: ${t.ship?money(t.ship):"Free"}\n*Total: ${money(t.total)}*\nPayment: ${d.pay}\n\n`;
   msg += `*Customer*\n${d.name.trim()}\nPhone: ${d.phone.trim()}\n${d.email.trim()?`Email: ${d.email.trim()}\n`:""}`;
   msg += `\n*Delivery address*\n${d.addr.trim()}\n${d.city.trim()}, ${d.state} - ${d.pin.trim()}`;
+  if((d.giftmsg||"").trim()) msg += `\n\n*Gift message*\n${d.giftmsg.trim()}`;
   if(d.note.trim()) msg += `\n\nNote: ${d.note.trim()}`;
   const order = {no, date: now.toLocaleDateString("en-IN"), items, total: t.total, pay: d.pay};
   const orders = store.get("ssc_orders", []); orders.push(order); store.set("ssc_orders", orders.slice(-20));
@@ -1779,7 +1791,7 @@ function placeOrder(d){
   saveOrder({no, name:d.name.trim(), phone:d.phone.trim(), email:d.email.trim(),
     address:`${d.addr.trim()}, ${d.city.trim()}, ${d.state} - ${d.pin.trim()}`,
     items:items.map(it=>`${it.name} x ${it.qty} = ${money(it.price*it.qty)}${it.code?` (${it.code})`:""}`).join("\n"),
-    total:t.total, pay:d.pay, note:d.note.trim()});
+    total:t.total, pay:d.pay, note:[d.note.trim(), (d.giftmsg||"").trim() && "Gift message: " + d.giftmsg.trim()].filter(Boolean).join(" | ")});
   const link = waLink(msg);
   window.open(link, "_blank");
   cart = {}; couponCode = ""; store.set("ssc_coupon",""); saveCart();

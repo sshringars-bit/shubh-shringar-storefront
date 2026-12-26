@@ -933,6 +933,15 @@ footer{background:#2e0b14;border-top:3px solid #c6a15b}
 /* product photo only: no colour box behind it */
 #gmain,#gmain .gslide{background:transparent!important}
 #gmain{border:0!important;box-shadow:none!important}
+.trust{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:10px 0;font-size:13px;color:#14532d;font-weight:600}
+.trust a{color:inherit;text-decoration:none}
+.pbar .trust{grid-column:1/-1;margin:0;font-size:clamp(10px,3vw,13px)}
+.lux{padding-bottom:30px}
+.rphoto{display:block;width:140px;height:140px;object-fit:cover;border-radius:10px;margin:0 0 14px}
+.rask{margin-top:14px;padding:16px;border:1px dashed #c6a15b;border-radius:12px;text-align:center}.rask p{margin:6px 0 12px}
+.addons{margin-top:14px;border-top:1px solid #c6a15b;padding-top:10px}.addons h4{margin:0 0 8px}
+.ao{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ao .th{flex:none;width:52px;height:52px;border-radius:8px;overflow:hidden;display:grid;place-items:center}.ao .th img{width:100%;height:100%;object-fit:cover}
+.ao .nm{flex:1;min-width:0;font-size:13px}.ao .nm a,.ao .nm b,.ao .nm small{display:block}.ao .nm small{color:#14532d;font-weight:600}.ao .btn{flex:none;padding:6px 14px}
 </style>
 <script>
 (function(){
@@ -1197,6 +1206,13 @@ function flyToCart(btn, id){
 function openCart(){ renderDrawer(); $("#ov").classList.add("show"); $("#drawer").classList.add("show"); }
 function closeAll(){ $("#ov").classList.remove("show"); $("#drawer").classList.remove("show"); $("#csheet").classList.remove("show"); }
 function thumb(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="">` : p.em; }
+function addOns(sub){
+  const goal = sub < CONFIG.freeShipAbove ? CONFIG.freeShipAbove : sub < CONFIG.giftAbove ? CONFIG.giftAbove : 0;
+  const gap = goal ? goal - sub : 0;
+  const list = PRODUCTS.filter(p => !p.out && !cart[p.id]).sort((a,b) => Math.abs(a.price - gap) - Math.abs(b.price - gap)).slice(0,3);
+  if(!list.length) return "";
+  return `<div class="addons"><h4>You may also like</h4>${list.map(p => `<div class="ao"><div class="th" style="background:${p.color}">${thumb(p)}</div><div class="nm"><a href="#/p/${p.id}" data-act="close">${esc(p.name)}</a><b>${money(p.price)}</b>${gap && p.price >= gap ? `<small>Unlocks ${goal === CONFIG.freeShipAbove ? "Free Shipping" : "your Free Gift"}</small>` : ""}</div><button class="btn ghost" data-act="aoadd" data-id="${p.id}">Add</button></div>`).join("")}</div>`;
+}
 function renderDrawer(){
   const body = $("#drawerbody"); const t = totals(); const ids = Object.keys(cart);
   if(!ids.length){
@@ -1211,7 +1227,7 @@ function renderDrawer(){
         <div class="in"><b>${esc(p.name)}</b><div>${money(p.price)}</div>
           <div style="display:flex;align-items:center;margin-top:6px"><div class="qty"><button data-act="dec" data-id="${p.id}" aria-label="Decrease">−</button><span>${cart[i]}</span><button data-act="inc" data-id="${p.id}" aria-label="Increase">+</button></div>
           <button class="rm" data-act="rm" data-id="${p.id}">Remove</button></div></div>
-        <div style="font-weight:700">${money(p.price*cart[i])}</div></div>`; }).join("")}</div>
+        <div style="font-weight:700">${money(p.price*cart[i])}</div></div>`; }).join("")}${addOns(t.sub)}</div>
     <div class="dfoot">
       <div class="coupon"><input id="cpn" placeholder="Coupon code" value="${esc(couponCode)}" aria-label="Coupon code"><button class="btn ghost" data-act="coupon" style="padding:10px 16px">Apply</button></div>
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin:-4px 0 8px">${esc(t.cNote)}</div>`:""}
@@ -1443,8 +1459,10 @@ function rewardInner(sub, add){
   const A = CONFIG.freeShipAbove, B = CONFIG.giftAbove;
   const pos = v => v <= A ? v / A * 50 : Math.min(100, 50 + (v - A) / (B - A) * 50);
   const goal = sub < A ? A : sub < B ? B : 0, name = goal === A ? "Free Shipping" : "Free Surprise Handmade Gift";
-  const title = goal ? `Add <em>${money(goal - sub + add)}</em> more to unlock ${name}` : `You unlocked Free Shipping and a Surprise Handmade Gift`;
-  const note = !add ? "" : goal ? `This item takes you <b>${money(add)}</b> closer · <b>${money(goal - sub)}</b> to go after it` : `With this item you get both rewards`;
+  const title = !goal ? `${add ? "With this item, you get" : "You unlocked"} Free Shipping and a Surprise Handmade Gift`
+    : add ? `Add this and you're only <em>${money(goal - sub)}</em> away from ${name}`
+    : `Add <em>${money(goal - sub)}</em> more to unlock ${name}`;
+  const note = goal === B ? (add ? "With this item, you get Free Shipping" : "You unlocked Free Shipping") : "";
   const mark = (v, icon, label) => `<div class="rw-m ${sub >= v ? "done" : goal === v ? "next" : ""}" style="left:${pos(v)}%"><i>${sub >= v ? "✓" : icon}</i><b>${money(v)}</b><small>${label}</small></div>`;
   return `<div class="rw-head"><span class="rw-ic">🎁</span><div>${add ? "<small>WITH THIS ITEM</small>" : ""}<strong>${title}</strong>${note ? `<p>${note}</p>` : ""}</div></div>
     <div class="rw-track">${add ? `<span class="rw-tag" style="left:clamp(22px,${pos(sub)}%,calc(100% - 30px))">+${money(add)}</span>` : ""}<div class="rw-fill" style="width:${pos(sub)}%"></div>${mark(A, "🚚", "Free Ship")}${mark(B, "🎁", "Surprise Gift")}</div>`;
@@ -1456,9 +1474,24 @@ function etaText(){
   const day = k => { const d = new Date(); while(k > 0){ d.setDate(d.getDate()+1); if(d.getDay()) k--; } return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}); };
   return `Get it by ${day(+n[0])} – ${day(+n[n.length-1])}`;
 }
+function perPiece(p){
+  const m = String(p.name).match(/(?:pack|set) of\s*(\d+)|(\d+)\s*(?:pcs|pieces)\b/i), n = m ? +(m[1] || m[2]) : 0;
+  if(n < 2) return "";
+  const each = p.price / n, shown = Number.isInteger(each) ? money(each) : "about ₹" + (each < 10 ? each.toFixed(1) : Math.round(each));
+  return `<div style="margin:6px 0;font-weight:600;color:#14532d">That's ${shown} per piece <span style="font-weight:400;color:#75645f">(pack of ${n})</span></div>`;
+}
+function trustRow(){
+  return `<div class="trust"><span>🔒 UPI / Bank transfer</span><a href="#/page/returns">↩️ ${CONFIG.returnDays}-day damage support</a><a target="_blank" rel="noopener" href="${waLink("Hello, I need help with a product: " + location.href)}">💬 WhatsApp help</a></div>`;
+}
+function reviewBlock(p){
+  const list = (p.reviews || []).map(r => `<div>${reviewHtml(r)}${r.photo ? `<img class="rphoto" src="${esc(r.photo)}" alt="Customer photo" loading="lazy">` : ""}</div>`).join("");
+  const msg = `Hello, here is my review of ${p.name}.\nMy rating (1 to 5): \nMy comments: \nI am attaching a photo. You may show my review and photo on your website (yes/no): `;
+  return `<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${list}
+    <div class="rask"><b>📷 Bought this? Share your photo</b><p>Send your photo and review on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${waLink(msg)}">Send photo review</a></div></section>`;
+}
 function codeLine(p){
   const x = [p.sku && `SKU: <b>${esc(p.sku)}</b>`, p.batch && `Batch ID: <b>${esc(p.batch)}</b>`].filter(Boolean);
-  return x.length ? `<div class="sku" style="font-size:13px;color:#75645f;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 18px">${x.map(v=>`<span>${v}</span>`).join("")}</div>` : "";
+  return perPiece(p) + (x.length ? `<div class="sku" style="font-size:13px;color:#75645f;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 18px">${x.map(v=>`<span>${v}</span>`).join("")}</div>` : "");
 }
 function deskPdp(p, c, imgs, related){
   const save = p.mrp - p.price, dis = p.out ? "disabled" : "";
@@ -1491,7 +1524,7 @@ function deskPdp(p, c, imgs, related){
     </div></div>
   <section class="blk wrap"><div class="sh"><h2>Product details</h2></div><div class="about"><div>${sec.map(([t,h],i)=>`<details ${i?"":"open"}><summary><em>0${i+1}</em>${t}</summary><div class="dbody">${h}</div></details>`).join("")}</div>
     <aside class="glance"><small style="font-weight:700;letter-spacing:.1em;color:var(--muted)">AT A GLANCE</small><div style="margin:10px 0"><span class="big">${money(p.price)}</span>${save>0?`<s>${money(p.mrp)}</s>`:""}</div><p>Availability: <b>${p.out?"Sold out":"In stock"}</b></p><div class="dacts" style="gap:10px">${actions}</div><small style="color:var(--muted)">Free delivery on orders above ${money(CONFIG.freeShipAbove)}</small></aside></div></section>
-  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(reviewHtml).join("")}</section>`:""}
+  ${reviewBlock(p)}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>More to explore</h2><a href="#/c/${c.slug}">View all →</a></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
   <div class="sbar" id="sbar"><div><span class="th" style="background:${p.color}">${thumb(p)}</span><span class="nm">${esc(p.name)}</span><span><b>${money(p.price)}</b>${save>0?` <s style="color:var(--muted)">${money(p.mrp)}</s>`:""}</span>${actions}</div></div>`;
 }
@@ -1553,13 +1586,14 @@ function productView(id){
         <a class="btn wa full" target="_blank" rel="noopener" href="${waLink(`Hello, I am interested in: ${p.name} (${money(p.price)})\n${location.href}`)}">💬 Ask about this on WhatsApp</a>
         <a class="btn ghost full" target="_blank" rel="noopener" href="${waLink(`Hello, I want a bulk price for: ${p.name}\n${location.href}\nQuantity needed: `)}">📦 Ask for bulk price</a>
       </div>
+      ${trustRow()}
       ${/^https?:\/\//i.test(p.amazon||"") ? `<p style="margin:10px 0"><a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.amazon)}"><i class="fa-brands fa-amazon" aria-hidden="true" style="font-size:22px;margin-right:8px;vertical-align:middle"></i>Click here to see this product on Amazon</a><br><small>${p.amazonPrice?"Amazon price: "+money(p.amazonPrice)+". ":""}${p.amazonPrice>p.price?"You save "+money(p.amazonPrice-p.price)+" by buying here.":p.amazonPrice?"":"Amazon price may be higher."}</small></p>` : ""}
       <div class="pin"><b>Check delivery</b><div class="r"><input id="pinin" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" aria-label="Pincode"><button class="btn ghost" data-act="pin" style="padding:10px 16px">Check</button></div><div class="msg" id="pinmsg"></div></div>
       <details class="acc"><summary>Description</summary><p>${esc(p.desc)}</p>${p.specs?`<table class="spec">${Object.entries(p.specs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`:""}</details>
     </div></div>
-  ${p.reviews&&p.reviews.length?`<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${p.reviews.map(reviewHtml).join("")}</section>`:""}
+  ${reviewBlock(p)}
   ${related.length?`<section class="blk wrap"><div class="sh"><h2>You may also like</h2></div><div class="grid">${related.map(card).join("")}</div></section>`:""}
-  <div class="pbar"><button class="btn ghost pcart" data-act="cart" aria-label="Open cart">🛍️<b id="pcc"></b></button><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
+  <div class="pbar">${trustRow()}<button class="btn ghost pcart" data-act="cart" aria-label="Open cart">🛍️<b id="pcc"></b></button><button class="btn ghost" data-act="addq" data-id="${p.id}" ${p.out?"disabled":""}>${p.out?"Sold out":"Add to cart"}</button><button class="btn" data-act="buy" data-id="${p.id}" ${p.out?"disabled":""}>Buy now</button></div>`;
   updateBadges();
   if(onDesk()) deskSetup();
   const tr = $("#gtrack");
@@ -1827,12 +1861,13 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]"); if(!t) return;
   const act = t.dataset.act, id = +t.dataset.id;
   // Cart and Buy now need a customer account. Wishlist does not: it is saved in this browser.
-  if(["add","addq","buy"].includes(act) && window.sscGate){
+  if(["add","addq","aoadd","buy"].includes(act) && window.sscGate){
     const qty = pdpQty;
     if(window.sscGate(()=>{ pdpQty = qty; t.isConnected ? t.click() : toast("You are logged in. Please tap again."); })) return;
   }
   switch(act){
     case "add": addCart(id,1,!onPhone()); if(onPhone()) flyToCart(t,id); break;
+    case "aoadd": addCart(id,1,false); break;
     case "addq": addCart(id,pdpQty,!onPhone()); if(onPhone()) flyToCart(t,id); break;
     case "buy": addCart(id,pdpQty,false); location.hash = "#/checkout"; break;
     case "wish": toggleWish(id); if(location.hash.startsWith("#/p/")){ t.textContent = wish.includes(id) ? "♥ Saved" : "♥ Save to wishlist"; } break;
@@ -2088,7 +2123,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var REST="header .ibtn";  // Wishlist and Cart buttons
   function size(){var r=window.devicePixelRatio||1;w=document.documentElement.clientWidth;h=document.documentElement.clientHeight;c.style.width=w+"px";c.style.height=h+"px";c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
   size();addEventListener("resize",size);
-  for(var i=0,n=w<640?55:110;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:0.7+Math.random()*1.1,v:22+Math.random()*30,p:Math.random()*6.3});
+  for(var i=0,n=w<640?18:35;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:0.6+Math.random()*0.8,v:12+Math.random()*16,p:Math.random()*6.3});
   function find(){
     tops=[];
     document.querySelectorAll(REST).forEach(function(el){
@@ -2112,6 +2147,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function draw(t){
     if(stop)return;
     var d=Math.min(0.05,(t-last)/1000||0);last=t;
+    // dots show on the home page only
+    if(!/^#?\/?$/.test(location.hash)){x.clearRect(0,0,w,h);tops=[];scan=-1e9;requestAnimationFrame(draw);return}
     if(t-scan>300){find();scan=t}
     x.clearRect(0,0,w,h);x.fillStyle="#fff";x.strokeStyle="rgba(120,160,205,.6)";x.lineWidth=0.6;
     tops.forEach(function(s){s.q=s.el.getBoundingClientRect()});
@@ -2123,7 +2160,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
         add(s.p,Math.round(dx/3),1.2);return true;
       });
       if(landed||f.y>h+5){f.y=-5;f.x=Math.random()*w;if(!falling)f.y=1e9}
-      if(f.y<h+5){x.fillStyle="rgba(158,188,236,.85)";x.beginPath();x.arc(f.x,f.y,f.r*1.25,0,6.3);x.fill();x.fillStyle="#fff"}
+      if(f.y<h+5){x.fillStyle="rgba(158,188,236,.5)";x.beginPath();x.arc(f.x,f.y,f.r*1.25,0,6.3);x.fill();x.fillStyle="#fff"}
     });
     tops.forEach(function(s){
       var q=s.q,p=s.p,n=p.length,i;

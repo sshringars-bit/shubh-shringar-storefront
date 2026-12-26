@@ -816,6 +816,18 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 .tsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .tsteps span{border-top:4px solid #ddd;padding-top:6px;color:var(--muted);font-size:11px}
 .tsteps span.on{border-color:#1f9d55;color:var(--text);font-weight:700}
+.road{position:relative;height:56px;margin-top:6px}
+.rider{position:absolute;bottom:-3px;left:0;width:76px;animation:ride 6s linear infinite}
+.rider svg{display:block;width:100%;overflow:visible;animation:bump .45s ease-in-out infinite alternate}
+.rider .wh{animation:spin .6s linear infinite}
+.rider::before{content:"";position:absolute;right:100%;top:45%;width:22px;height:12px;border-block:2px solid #c6a15b;opacity:.8;animation:puff .5s linear infinite}
+.trk p.rmsg{margin:0 0 6px;font-weight:700;color:#1f7a4d}
+.trk .road+p.rmsg{margin:6px 0}
+@keyframes ride{from{left:0}to{left:calc(80% - 76px)}}
+@keyframes bump{to{translate:0 -2px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes puff{to{translate:-8px 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.rider{left:calc(80% - 76px);animation:none}.rider svg,.rider .wh,.rider::before{animation:none}}
 </style>
 </head>
 <body>
@@ -1722,7 +1734,8 @@ function trkHtml(r){
   if(low === "cancelled") return `<p><b>This order was cancelled.</b></p>`;
   const at = low === "new" ? 0 : STAGES.findIndex(x => x.toLowerCase() === low);
   if(at < 0) return `<p>Status: <b>${esc(st)}</b></p>`;
-  return `<div class="tsteps">${STAGES.map((x,i) => `<span class="${i<=at?"on":""}">${x}</span>`).join("")}</div>`
+  const ride = at === 3 ? `<div class="road"><div class="rider"><svg viewBox="0 0 80 56" aria-hidden="true"><rect x="6" y="13" width="21" height="19" rx="3" fill="#b8863b"/><path d="M16.5 13v19" stroke="#f6e7c1" stroke-width="3"/><path d="M8 35h24l9 8h13l6-17h5l5 17h-9l-3 3H20l-4-4H8z" fill="#641f2e"/><path d="M61 27l-4-7h8" fill="none" stroke="#2b2024" stroke-width="3" stroke-linecap="round"/><path d="M32 33l12 1 6 8" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 32l5-15" stroke="#1f9d55" stroke-width="10" stroke-linecap="round"/><path d="M39 21l9 6 10-6" fill="none" stroke="#1f9d55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="9" r="7" fill="#e8b48c"/><path d="M33 9a8 8 0 0 1 16-1z" fill="#d6293e"/><g transform="translate(17 44)"><g class="wh"><circle r="8" fill="#fff" stroke="#2b2024" stroke-width="4"/><path d="M-6 0H6M0-6V6" stroke="#2b2024" stroke-width="1.5"/></g></g><g transform="translate(65 44)"><g class="wh"><circle r="8" fill="#fff" stroke="#2b2024" stroke-width="4"/><path d="M-6 0H6M0-6V6" stroke="#2b2024" stroke-width="1.5"/></g></g></svg></div></div><p class="rmsg">Your parcel is on the way!</p>` : at === 4 ? `<p class="rmsg">🎉 Delivered. Thank you for shopping with us!</p>` : "";
+  return `${ride}<div class="tsteps">${STAGES.map((x,i) => `<span class="${i<=at?"on":""}">${x}</span>`).join("")}</div>`
     + (r.courier ? `<p>Courier: <b>${esc(r.courier)}</b></p>` : "")
     + (/^https?:\/\//i.test(r.link || "") ? `<p><a class="btn ghost" target="_blank" rel="noopener" href="${esc(r.link)}">Track parcel</a></p>` : "");
 }

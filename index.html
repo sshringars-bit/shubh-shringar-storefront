@@ -1032,8 +1032,7 @@ const CONFIG = {
   upiId: "",                         // optional, e.g. "yourname@upi" - shows a "Pay now" button after ordering
   social: { instagram: "https://www.instagram.com/shubhshringarcreations/", facebook: "https://www.facebook.com/profile.php?id=61590487776241", youtube: "https://www.youtube.com/@ShubhShringarsCreations" },   // paste full profile links to show them in the footer
   coupons: {                         // coupon codes customers can use
-    "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" },
-    "FREESHIP":  { type: "ship", min: 0,   label: "Free shipping" }
+    "WELCOME10": { type: "pct",  value: 10, min: 499, label: "10% off on orders above Rs 499" }
   },
   returnDays: 7,
   // Google Sheet web app that keeps a copy of every order
@@ -1727,7 +1726,8 @@ function checkoutView(){
       <div class="fg"><label for="f_gift">Gift message (optional)</label><textarea id="f_gift" name="giftmsg" rows="2" maxlength="150" placeholder="Is this a gift? Write a short message, up to 150 characters"></textarea><div class="err"></div></div>
       <h2 style="margin-top:8px">Payment</h2>
       <div class="pay">
-        <label><input type="radio" name="pay" value="UPI / Bank transfer" checked><span><b>UPI / Bank transfer</b><br>After confirming your order, we will send you a secure Razorpay payment link on WhatsApp.</span></label>
+        ${PAY_ON?`<label><input type="radio" name="pay" value="Online" checked><span><b>Pay now</b><br>UPI or card, securely through Razorpay.</span></label>`:""}
+        <label><input type="radio" name="pay" value="UPI / Bank transfer" ${PAY_ON?"":"checked"}><span><b>UPI / Bank transfer</b><br>After confirming your order, we will send you a secure Razorpay payment link on WhatsApp.</span></label>
       </div>
       <div class="fg"><label for="f_note">Order note (optional)</label><textarea id="f_note" name="note" rows="2" placeholder="Size, colour, delivery instructions, etc."></textarea></div>
     </div>
@@ -1736,9 +1736,9 @@ function checkoutView(){
       <div class="coupon" style="margin-top:12px"><input id="cpn" placeholder="Coupon code" value="${esc(couponCode)}"><button type="button" class="btn ghost" data-act="coupon" style="padding:10px 16px">Apply</button></div>
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
-      <button class="btn wa block" type="submit" style="margin-top:14px">💬 Place order on WhatsApp</button>
+      <button class="btn wa block" type="submit" style="margin-top:14px">${PAY_ON?"Place order":"💬 Place order on WhatsApp"}</button>
       <p class="note">🚚 Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.<br>↩️ Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>
-      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability, delivery time and send your Razorpay payment link there. Your order is confirmed only after our reply.</p>
+      <p class="note">Your order is sent to us on WhatsApp. We will confirm availability and delivery time there.${PAY_ON?"":" We will also send your Razorpay payment link. Your order is confirmed only after our reply."}</p>
     </div></form></div>`;
 }
 function validate(form){
@@ -1768,7 +1768,38 @@ function saveOrder(o){
   if(!CONFIG.ordersUrl) return;
   try{ fetch(CONFIG.ordersUrl,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).catch(()=>{}); }catch(e){}
 }
-function placeOrder(d){
+/* ---------- online payment (Razorpay) ---------- */
+// PAY_LIVE stays false while test keys are used: only ?paytest=1 shows "Pay now"
+const PAY_LIVE = false;
+const PAY_ON = PAY_LIVE || /[?&]paytest=1/.test(location.search);
+const PAY_URL = "https://script.google.com/macros/s/AKfycbxF5eAxZbGPb3TffroNPMypZgB_0zl7k7k5XKykiwq60ZbhjWN3jhBklzPLMAFXNHepBw/exec";
+const payCall = body => fetch(PAY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json());
+function loadRazorpay(){
+  if(window.Razorpay) return Promise.resolve();
+  return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="https://checkout.razorpay.com/v1/checkout.js"; s.onload=ok; s.onerror=()=>{ s.remove(); no(); }; document.head.appendChild(s); });
+}
+function payNow(d, form){
+  const btn = form.querySelector('[type="submit"]'); if(btn.disabled) return;
+  btn.disabled = true; btn.textContent = "Opening payment...";
+  const reset = msg => { btn.disabled = false; btn.textContent = "Place order"; if(msg) toast(msg); };
+  Promise.all([payCall({action:"create", cart, coupon:couponCode}), loadRazorpay()]).then(([o])=>{
+    if(o.error) return reset(o.error);
+    if(o.amount !== Math.round(totals().total*100)) return reset("Prices have changed. Please refresh the page.");
+    const rz = new Razorpay({ key:o.keyId, order_id:o.orderId, amount:o.amount, currency:"INR", name:CONFIG.store,
+      prefill:{name:d.name.trim(), contact:d.phone.trim(), email:d.email.trim()}, theme:{color:"#7b3a3f"},
+      modal:{ondismiss:()=>reset()},
+      handler:r=>{
+        btn.textContent = "Checking payment...";
+        const done = ok => { const test = o.keyId.indexOf("rzp_test_")===0 ? "TEST " : "";
+          d.pay = `${test}${ok?"Paid online":"Online payment, please check"} (${r.razorpay_payment_id})`;
+          placeOrder(d, true); };
+        payCall({action:"verify", orderId:o.orderId, paymentId:r.razorpay_payment_id, signature:r.razorpay_signature})
+          .then(v=>done(v.paid===true)).catch(()=>done(false));
+      }});
+    rz.open();
+  }).catch(()=>reset("Could not open payment. Please try again."));
+}
+function placeOrder(d, online){
   const t = totals(); const ids = Object.keys(cart);
   const now = new Date();
   const pad = n => String(n).padStart(2,"0");
@@ -1793,7 +1824,7 @@ function placeOrder(d){
     items:items.map(it=>`${it.name} x ${it.qty} = ${money(it.price*it.qty)}${it.code?` (${it.code})`:""}`).join("\n"),
     total:t.total, pay:d.pay, note:[d.note.trim(), (d.giftmsg||"").trim() && "Gift message: " + d.giftmsg.trim()].filter(Boolean).join(" | ")});
   const link = waLink(msg);
-  window.open(link, "_blank");
+  if(!online) window.open(link, "_blank");
   cart = {}; couponCode = ""; store.set("ssc_coupon",""); saveCart();
   doneView(order, link, t.total, d.pay);
 }
@@ -1801,9 +1832,9 @@ function doneView(order, link, total, pay){
   setTitle("Order placed");
   const upi = CONFIG.upiId && pay.startsWith("UPI") ? `<a class="btn" href="upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.store)}&am=${total}&cu=INR&tn=${encodeURIComponent(order.no)}">Pay ${money(total)} with UPI</a>` : "";
   app.innerHTML = `<div class="wrap"><div class="page done"><div class="tick">✅</div><h1>Thank you!</h1>
-    <p>Your order details are ready on WhatsApp.</p><div class="ono">${esc(order.no)}</div>
-    <p><b>Important:</b> please press <b>Send</b> in WhatsApp so we receive your order. We will reply to confirm availability and delivery, then send your Razorpay payment link.</p>
-    <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn wa" target="_blank" rel="noopener" href="${link}">💬 Open WhatsApp again</a>${upi}<a class="btn ghost" href="#/">Continue shopping</a></p></div></div>`;
+    <p>${/Paid online|Online payment/.test(pay)?`${esc(pay)}. Now send your order to us on WhatsApp.`:"Your order details are ready on WhatsApp."}</p><div class="ono">${esc(order.no)}</div>
+    <p><b>Important:</b> please press <b>Send</b> in WhatsApp so we receive your order. We will reply to confirm availability and delivery${/Paid online|Online payment/.test(pay)?"":", then send your Razorpay payment link"}.</p>
+    <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn wa" target="_blank" rel="noopener" href="${link}">${/Paid online|Online payment/.test(pay)?"💬 Send order on WhatsApp":"💬 Open WhatsApp again"}</a>${upi}<a class="btn ghost" href="#/">Continue shopping</a></p></div></div>`;
 }
 
 /* categories and collections that have their own link (set in admin.html) */
@@ -1928,7 +1959,7 @@ document.addEventListener("submit", e => {
     if(q) location.hash = "#/search/" + encodeURIComponent(q); return;
   }
   if(e.target.id === "coform"){
-    e.preventDefault(); const d = validate(e.target); if(d) placeOrder(d);
+    e.preventDefault(); const d = validate(e.target); if(d){ if(d.pay==="Online") payNow(d, e.target); else placeOrder(d); }
   }
 });
 document.addEventListener("change", e => { if(e.target.id === "sort"){ LS.sort = e.target.value; drawList(); } });

@@ -1769,8 +1769,8 @@ function saveOrder(o){
   try{ fetch(CONFIG.ordersUrl,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).catch(()=>{}); }catch(e){}
 }
 /* ---------- online payment (Razorpay) ---------- */
-// PAY_LIVE stays false while test keys are used: only ?paytest=1 shows "Pay now"
-const PAY_LIVE = false;
+// PAY_LIVE = true shows "Pay now" to all customers
+const PAY_LIVE = true;
 const PAY_ON = PAY_LIVE || /[?&]paytest=1/.test(location.search);
 const PAY_URL = "https://script.google.com/macros/s/AKfycbxF5eAxZbGPb3TffroNPMypZgB_0zl7k7k5XKykiwq60ZbhjWN3jhBklzPLMAFXNHepBw/exec";
 const payCall = body => fetch(PAY_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json());
@@ -1785,7 +1785,7 @@ function payNow(d, form){
   Promise.all([payCall({action:"create", cart, coupon:couponCode}), loadRazorpay()]).then(([o])=>{
     if(o.error) return reset(o.error);
     if(o.amount !== Math.round(totals().total*100)) return reset("Prices have changed. Please refresh the page.");
-    const rz = new Razorpay({ key:o.keyId, order_id:o.orderId, amount:o.amount, currency:"INR", name:CONFIG.store, image:"https://shubhshringarcreations.in/pay-logo.png",
+    const rz = new Razorpay({ key:o.keyId, order_id:o.orderId, amount:o.amount, currency:"INR", name:CONFIG.store, image:"https://shubhshringarcreations.in/pay-logo2.png",
       prefill:{name:d.name.trim(), contact:d.phone.trim(), email:d.email.trim()}, theme:{color:"#7b3a3f"},
       modal:{ondismiss:()=>reset()},
       handler:r=>{

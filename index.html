@@ -1152,6 +1152,7 @@ function saveCart(){ store.set("ssc_cart", cart); updateBadges(); renderDrawer()
 function addCart(id, q=1, open=true){
   const p = byId(id); if(!p || p.out) return;
   cart[id] = Math.min(20, (cart[id]||0) + q);
+  track("add_to_cart", gaItem(p, q));
   saveCart(); toast(onPhone() ? "Added to cart" : `Added to cart: ${p.name}`);
   if(open) openCart();
 }
@@ -1490,6 +1491,9 @@ function reviewBlock(p){
   return `<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div>${list}
     <div class="rask"><b>📷 Bought this? Share your photo</b><p>Send your photo and review on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${waLink(msg)}">Send photo review</a></div></section>`;
 }
+/* ---------- visitor tracking (Google Analytics) ---------- */
+function track(name, data){ if(window.gtag) gtag("event", name, data || {}); }
+const gaItem = (p, q) => ({currency:"INR", value:p.price*q, items:[{item_id:p.sku||p.id, item_name:p.name, price:p.price, quantity:q}]});
 function codeLine(p){
   const x = [p.sku && `SKU: <b>${esc(p.sku)}</b>`, p.batch && `Batch ID: <b>${esc(p.batch)}</b>`].filter(Boolean);
   return perPiece(p) + (x.length ? `<div class="sku" style="font-size:13px;color:#75645f;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 18px">${x.map(v=>`<span>${v}</span>`).join("")}</div>` : "");
@@ -1505,8 +1509,8 @@ function deskPdp(p, c, imgs, related){
   const amazon = /^https?:\/\//i.test(p.amazon||"") ? `<p style="margin:10px 0"><a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.amazon)}"><i class="fa-brands fa-amazon" aria-hidden="true"></i> See this product on Amazon</a> <small>${p.amazonPrice?"Amazon price: "+money(p.amazonPrice):""}</small></p>` : "";
   return `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp dpdp">
-    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}"></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs?`<span class="zhint">🔍 Hover to zoom · click to expand</span>`:""}${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
-      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs?`<span class="zhint">🔍 Hover to zoom · click to expand</span>`:""}${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}</div>
     <div class="info">
       <a href="#/c/${c.slug}" class="pcat" style="color:var(--accent);font-weight:700">${esc(c.name)}</a>
       <h1>${esc(p.name)}</h1>
@@ -1568,8 +1572,8 @@ function productView(id){
   if(onDesk()) app.innerHTML = deskPdp(p, c, imgs, related);
   else app.innerHTML = `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp lux">
-    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<button class="wish ${wish.includes(p.id)?"on":""}" data-act="wish" data-wish="${p.id}" data-id="${p.id}" aria-label="Save to wishlist">♥</button><div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}"></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
-      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}</div>
+    <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<button class="wish ${wish.includes(p.id)?"on":""}" data-act="wish" data-wish="${p.id}" data-id="${p.id}" aria-label="Save to wishlist">♥</button><div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}</div>
     <div class="info">
       <div class="badges"><div class="vbadge"><i>✓</i> Genuine &amp; Verified</div><div class="pbadge"><i>★</i> Premium Quality</div></div>
       <div class="ttl"><h1>${esc(p.name)}</h1><button class="shr" data-act="share" data-name="${esc(p.name)}" aria-label="Share this product"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8"/></svg></button></div>
@@ -1671,8 +1675,9 @@ function accountView(){
 }
 function pageView(slug){
   const pg = PAGES[slug]; if(!pg) return notFound();
+  const gaNote = slug === "privacy" ? "<h3>Visitor analytics</h3><p>We use Google Analytics to see which pages and products are viewed, added to the cart and ordered. Google uses cookies and receives information about your device and visit. You can block cookies in your browser.</p>" : "";
   setTitle(pg.title);
-  const html = pg.html
+  const html = (pg.html + gaNote)
     .replace(/__PHONEDISP__/g, esc(CONFIG.phoneDisplay)).replace(/__PHONE__/g, CONFIG.whatsapp.replace(/\D/g,""))
     .replace(/__ADDRESS__/g, esc(CONFIG.address)).replace(/__WALINK__/g, waLink("Hello "+CONFIG.store))
     .replace(/__EMAILLINE__/g, CONFIG.email?`<p><b>Email:</b> <a href="mailto:${esc(CONFIG.email)}" style="color:var(--brand)">${esc(CONFIG.email)}</a></p>`:"")
@@ -1762,6 +1767,7 @@ function placeOrder(d){
   items.forEach((it,n)=>{ msg += `${n+1}. ${it.name} x ${it.qty} = ${money(it.price*it.qty)}\n${it.code?`   ${it.code}\n`:""}`; });
   msg += `\nSubtotal: ${money(t.sub)}`;
   if(t.disc) msg += `\nDiscount (${couponCode}): -${money(t.disc)}`;
+  track("generate_lead", {currency:"INR", value:t.total});
   if(t.sub >= CONFIG.giftAbove) msg += `\nFree gift: Surprise handmade gift`;
   msg += `\nShipping: ${t.ship?money(t.ship):"Free"}\n*Total: ${money(t.total)}*\nPayment: ${d.pay}\n\n`;
   msg += `*Customer*\n${d.name.trim()}\nPhone: ${d.phone.trim()}\n${d.email.trim()?`Email: ${d.email.trim()}\n`:""}`;

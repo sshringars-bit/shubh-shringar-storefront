@@ -1474,6 +1474,7 @@ function etaText(){
   const day = k => { const d = new Date(); while(k > 0){ d.setDate(d.getDate()+1); if(d.getDay()) k--; } return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}); };
   return `Get it by ${day(+n[0])} – ${day(+n[n.length-1])}`;
 }
+const unitOf = p => /(?:pack|set) of\s*([2-9]|\d{2,})|\b([2-9]|\d{2,})\s*(?:pcs|pieces)\b/i.test(p.name) ? "pack" : "piece";
 function perPiece(p){
   const m = String(p.name).match(/(?:pack|set) of\s*(\d+)|(\d+)\s*(?:pcs|pieces)\b/i), n = m ? +(m[1] || m[2]) : 0;
   if(n < 2) return "";
@@ -1511,7 +1512,7 @@ function deskPdp(p, c, imgs, related){
       <h1>${esc(p.name)}</h1>
       <div class="stock">${p.out?'<b class="no">● Sold out</b>':'<b>● In stock</b>'}${stars(p)}</div>
       ${codeLine(p)}
-      <div class="pbox"><span class="big">${money(p.price)}</span>${save>0?`<div><div>MRP <s>${money(p.mrp)}</s></div><span class="offb">${off(p)}% OFF</span></div><div class="save">YOU SAVE<strong>${money(save)}</strong>per piece</div>`:""}<small>Price per piece · Inclusive of all taxes</small></div>
+      <div class="pbox"><span class="big">${money(p.price)}</span>${save>0?`<div><div>MRP <s>${money(p.mrp)}</s></div><span class="offb">${off(p)}% OFF</span></div><div class="save">YOU SAVE<strong>${money(save)}</strong>per ${unitOf(p)}</div>`:""}<small>Price per ${unitOf(p)} · Inclusive of all taxes</small></div>
       <span id="pqp" data-price="${p.price}" hidden></span>${rewardBar(totals().sub + p.price, p.price)}
       <div class="ibox">🎁 Gift packing on request · 🤲 Handcrafted · 💬 Order on WhatsApp</div>
       <div class="qtyrow"><b>Quantity</b><div class="qty"><button data-act="pq-" aria-label="Decrease">−</button><span id="pq">1</span><button data-act="pq+" aria-label="Increase">+</button></div><span>Total <b id="pqt" data-price="${p.price}">${money(p.price)}</b></span>

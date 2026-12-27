@@ -1908,7 +1908,7 @@ function orderActions(el){
 }
 function loadTracking(){
   $$(".trk").forEach(el => {
-    const none = () => el.textContent = "Status is not available yet. Please ask us on WhatsApp.";
+    const none = () => { el.innerHTML = `<p>Status is not available yet. Please ask us on WhatsApp.</p><p class="bill" style="color:#75645f">📄 Your invoice will be available to download after delivery.</p>`; orderActions(el); };
     fetch(`${CONFIG.ordersUrl}?no=${encodeURIComponent(el.dataset.no)}&phone=${encodeURIComponent(el.dataset.phone)}`)
       .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r, el.dataset.no); orderActions(el); }).catch(none);
   });
@@ -2541,7 +2541,14 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var REST="header .ibtn";  // Wishlist and Cart buttons
   function size(){var r=window.devicePixelRatio||1;w=document.documentElement.clientWidth;h=document.documentElement.clientHeight;c.style.width=w+"px";c.style.height=h+"px";c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
   size();addEventListener("resize",size);
-  for(var i=0,n=w<640?32:65;i<n;i++)flakes.push({x:Math.random()*w,y:Math.random()*h-h*0.6,r:1.4+Math.random()*1.6,v:12+Math.random()*16,p:Math.random()*6.3});
+  for(var i=0,n=w<640?38:80;i<n;i++)flakes.push({star:i%9===0,x:Math.random()*w,y:Math.random()*h-h*0.6,r:1.3+Math.random()*1.5,v:12+Math.random()*16,p:Math.random()*6.3});
+  // six-armed snowflake that turns slowly as it falls
+  function snowflake(f){
+    var R=4+f.r*2;
+    x.save();x.translate(f.x,f.y);x.rotate(f.p*0.35);x.strokeStyle="rgba(105,148,215,.9)";x.lineWidth=1.2;x.lineCap="round";x.beginPath();
+    for(var a=0;a<6;a++){x.moveTo(0,0);x.lineTo(0,-R);x.moveTo(-R*0.28,-R*0.85);x.lineTo(0,-R*0.6);x.lineTo(R*0.28,-R*0.85);x.rotate(Math.PI/3)}
+    x.stroke();x.restore();
+  }
   function find(){
     tops=[];
     document.querySelectorAll(REST).forEach(function(el){
@@ -2555,7 +2562,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       tops.push({el:el,p:p,rad:rad});
     });
   }
-  function add(p,i,amt){for(var k=-2;k<=2;k++){var j=i+k;if(j>=0&&j<p.length)p[j]=Math.min(11,p[j]+amt*(1-Math.abs(k)/3))}}
+  function add(p,i,amt){for(var k=-2;k<=2;k++){var j=i+k;if(j>=0&&j<p.length)p[j]=Math.min(6,p[j]+amt*(1-Math.abs(k)/3))}}
   function surface(s,q,dx){ // follows rounded corners
     var e=Math.min(dx,q.width-dx),R=s.rad;
     return q.top+(e<R?R-Math.sqrt(Math.max(0,R*R-(R-e)*(R-e))):0);
@@ -2578,7 +2585,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
         add(s.p,Math.round(dx/3),1.2);return true;
       });
       if(landed||f.y>h+5){f.y=-5;f.x=Math.random()*w;if(!falling)f.y=1e9}
-      if(f.y<h+5){x.fillStyle="rgba(125,165,225,.85)";x.beginPath();x.arc(f.x,f.y,f.r*1.25,0,6.3);x.fill();x.fillStyle="#fff"}
+      if(f.y<h+5){if(f.star)snowflake(f);else{x.fillStyle="rgba(135,172,230,.8)";x.beginPath();x.arc(f.x,f.y,f.r*1.25,0,6.3);x.fill();x.fillStyle="#fff"}}
     });
     tops.forEach(function(s){
       var q=s.q,p=s.p,n=p.length,i;
@@ -2619,12 +2626,12 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 (function(){
   var MONTHS=[11,0];   // 0 = January ... 11 = December
   var PHONE=innerWidth<=760;
-  var DEPTH=PHONE?22:46;  // height of the snow in pixels
+  var DEPTH=PHONE?14:38;  // height of the snow in pixels
   var REFILL=1.5;      // how fast it comes back (pixels per second). 0 = never
   var WAIT=4;          // seconds before a wiped spot starts filling again
   var box=document.getElementById("sform"), input=document.getElementById("q");
   if(!box||!input||MONTHS.indexOf(new Date().getMonth())<0)return;
-  if(PHONE)box.style.marginTop=(parseFloat(getComputedStyle(box).marginTop)+20)+"px"; // room for the snow below the buttons
+  if(PHONE)box.style.marginTop=(parseFloat(getComputedStyle(box).marginTop)+12)+"px"; // room for the snow below the buttons
   var SIDE=0, BASE=DEPTH+10, H=BASE+22, STEP=6;
   var c=document.createElement("canvas"), x=c.getContext("2d");
   c.setAttribute("aria-hidden","true");
@@ -2647,8 +2654,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function paint(){
     x.clearRect(0,0,w,H);
     var n=now.length,i,g=x.createLinearGradient(0,BASE-DEPTH,0,BASE+14);
-    g.addColorStop(0,"#ffffff");g.addColorStop(0.45,"#e8f0fd");g.addColorStop(1,"#c3d5f3");
-    x.fillStyle=g;x.shadowColor="rgba(80,115,185,.6)";x.shadowBlur=9;x.shadowOffsetY=2;
+    g.addColorStop(0,"#ffffff");g.addColorStop(0.5,"#f1f5fd");g.addColorStop(1,"#dfe8f8");
+    x.fillStyle=g;x.shadowColor="rgba(110,140,200,.35)";x.shadowBlur=9;x.shadowOffsetY=2;
     var shape=new Path2D();
     // each stretch of snow is drawn on its own, so wiped spots stay clean
     for(i=0;i<n;i++){
@@ -2665,7 +2672,6 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       for(var bx=x1;bx>x0;){var nx=Math.max(x0,bx-46);shape.quadraticCurveTo((bx+nx)/2,BASE+(PHONE?3+2*Math.sin(bx*0.07):8+4*Math.sin(bx*0.07)),nx,BASE+2);bx=nx}
     }
     x.fill(shape);
-    x.save();x.shadowColor="transparent";x.strokeStyle="rgba(105,145,210,.75)";x.lineWidth=1.2;x.stroke(shape);x.restore();
     // fine grain on the snow
     x.save();x.shadowColor="transparent";x.clip(shape);x.fillStyle="rgba(150,178,228,.28)";
     for(i=0;i<w*1.6;i++){var u=Math.sin(i*12.9898)*43758.5453,v=Math.sin(i*78.233)*24634.6345;x.fillRect((u-Math.floor(u))*w,BASE-DEPTH+(v-Math.floor(v))*(DEPTH+12),1,1)}

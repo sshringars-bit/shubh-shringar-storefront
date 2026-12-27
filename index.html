@@ -2328,14 +2328,49 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     if(box.style.display!=="block")return;
     box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b>One last step</b><div>Enter your mobile number, so we can deliver your orders.</div><input id="acM" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number">'+
       (r.needPin?'<input id="acP" type="password" maxlength="50" autocomplete="current-password" placeholder="Password of that account">':'')+
-      '<button id="acGo">Continue</button><div id="acE" role="alert"></div><div style="font-size:12px;color:#75645f;margin-top:8px">New customers: by signing up you agree we may contact you about orders and offers.</div>';
+      '<button id="acGo">Continue</button>'+(r.needPin?'<button id="acF" type="button" style="background:none;color:var(--brand);text-decoration:underline;padding:4px;font-weight:400">Forgot password?</button>':'')+'<div id="acE" role="alert"></div><div style="font-size:12px;color:#75645f;margin-top:8px">New customers: by signing up you agree we may contact you about orders and offers.</div>';
     box.querySelector("#acX").onclick=hide;
+    if(r.needPin)box.querySelector("#acF").onclick=function(){forgot(box.querySelector("#acM").value.trim(),credential)};
     box.querySelector("#acM").value=mobile||"";
     box.querySelector("#acE").textContent=r.error||"";
     box.querySelector("#acGo").onclick=function(){
       var m=box.querySelector("#acM").value.trim(), p=box.querySelector("#acP");
       if(!/^[6-9]\d{9}$/.test(m)){box.querySelector("#acE").textContent="Enter a valid 10-digit mobile number.";return}
       googleStep(credential,m,p?p.value:"");
+    };
+  }
+  /* ---------- forgot password: a code is emailed to the address on the account ---------- */
+  function forgot(id,credential){
+    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b>Reset password</b><div>We will email a code to the address saved on your account.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><button id="acGo">Send code</button><div id="acE" role="alert"></div>';
+    box.querySelector("#acX").onclick=hide;
+    box.querySelector("#acM").value=id||"";
+    box.querySelector("#acGo").onclick=function(){
+      var go=this, err=box.querySelector("#acE"), m=box.querySelector("#acM").value.trim();
+      go.disabled=true; err.textContent="Please wait...";
+      call({action:"forgot",mobile:m}).then(function(r){
+        go.disabled=false;
+        if(r.noEmail){
+          err.innerHTML='No email is saved on this account. <a target="_blank" rel="noopener" style="text-decoration:underline">Message us on WhatsApp</a> and we will help you.';
+          err.querySelector("a").href=waLink("Hello, I forgot my password. My account is "+m);
+          return;
+        }
+        if(!r.sent){err.textContent=r.error||"Something went wrong. Please try again.";return}
+        newPassword(m,r.email,credential);
+      }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again."});
+    };
+  }
+  function newPassword(id,email,credential){
+    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b>Enter the code</b><div id="acI"></div><input id="acC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"><input id="acP" type="password" maxlength="50" autocomplete="new-password" placeholder="New password (at least 6)"><button id="acGo">Save password</button><div id="acE" role="alert"></div>';
+    box.querySelector("#acI").textContent="Code sent to "+email+". Check spam too.";
+    box.querySelector("#acX").onclick=hide;
+    box.querySelector("#acGo").onclick=function(){
+      var go=this, err=box.querySelector("#acE");
+      go.disabled=true; err.textContent="Please wait...";
+      call({action:"reset",mobile:id,code:box.querySelector("#acC").value.trim(),pin:box.querySelector("#acP").value,credential:credential||""}).then(function(r){
+        go.disabled=false;
+        if(!r.token){err.textContent=r.error||"Something went wrong. Please try again.";return}
+        signedIn(r,r.mobile); toast("Password changed");
+      }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again."});
     };
   }
   btn.onclick=function(){
@@ -2372,9 +2407,10 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       };
       return;
     }
-    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b></b><div id="acG" style="margin-top:10px;display:flex;justify-content:center"></div><div id="acOr" hidden style="text-align:center;font-size:12px;color:#75645f;margin:8px 0 2px">or use your mobile number</div><div>New here? Enter your mobile number, a new password and your name.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div><div style="font-size:12px;color:#75645f;margin-top:8px">New customers: by signing up you agree we may contact you about orders and offers.</div>';
+    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b></b><div id="acG" style="margin-top:10px;display:flex;justify-content:center"></div><div id="acOr" hidden style="text-align:center;font-size:12px;color:#75645f;margin:8px 0 2px">or use your mobile number</div><div>New here? Enter your mobile number, a new password and your name.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><button id="acF" type="button" style="background:none;color:var(--brand);text-decoration:underline;padding:4px;font-weight:400">Forgot password?</button><div id="acE" role="alert"></div><div style="font-size:12px;color:#75645f;margin-top:8px">New customers: by signing up you agree we may contact you about orders and offers.</div>';
     box.querySelector("b").textContent=title||"Log in or sign up";
     box.querySelector("#acX").onclick=hide;
+    box.querySelector("#acF").onclick=function(){forgot(box.querySelector("#acM").value.trim())};
     googleButton();
     var saved=store.get("ssc_member",null);
     if(saved){box.querySelector("#acM").value=saved.mobile||"";box.querySelector("#acN").value=saved.name||"";}

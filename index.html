@@ -1018,6 +1018,24 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 .addons{margin-top:14px;border-top:1px solid #c6a15b;padding-top:10px}.addons h4{margin:0 0 8px}
 .ao{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ao .th{flex:none;width:52px;height:52px;border-radius:8px;overflow:hidden;display:grid;place-items:center}.ao .th img{width:100%;height:100%;object-fit:cover}
 .ao .nm{flex:1;min-width:0;font-size:13px}.ao .nm a,.ao .nm b,.ao .nm small{display:block}.ao .nm small{color:#14532d;font-weight:600}.ao .btn{flex:none;padding:6px 14px}
+
+/* premium bottom bar on product pages */
+@media(max-width:820px){
+.pbar{gap:8px 10px;border-top:1px solid #d9bd7c;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(74,20,32,.16);animation:pbUp .45s ease-out}
+.pbar .trust{flex-wrap:wrap;justify-content:space-around;gap:2px 6px;font-size:clamp(9.5px,2.7vw,12px);background:none;border:0;padding:0;color:#6d5a50;font-weight:500}
+.pbar .trust span,.pbar .trust a{font-size:inherit;filter:none;white-space:nowrap}
+.pbar .btn{border-radius:999px;min-height:48px;transition:transform .15s}
+.pbar .btn:active{transform:scale(.95)}
+.pbar .btn.ghost{background:#fffaf2;border:1.5px solid var(--brand);color:var(--brand)}
+.pbar .btn[data-act="buy"]{position:relative;overflow:hidden;border:1px solid #d9bd7c;background:linear-gradient(135deg,#7a2638,#4a1420);color:#fff;box-shadow:0 6px 16px rgba(94,26,42,.35)}
+.pbar .btn[data-act="buy"]:not([disabled])::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,226,160,.55),transparent);transform:skewX(-20deg);animation:pbShine 3.2s ease-in-out infinite}
+.pbar .pcart{min-width:52px;border-color:#d9bd7c!important}
+.pbar .pcart.bump{animation:pbBump .6s ease}
+}
+@keyframes pbUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pbShine{0%,55%{left:-60%}90%,100%{left:130%}}
+@keyframes pbBump{30%{transform:scale(1.18) rotate(-8deg)}60%{transform:scale(.95) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.pbar,.pbar .pcart.bump,.pbar .btn::after{animation:none!important}}
 </style>
 <script>
 (function(){
@@ -1232,6 +1250,7 @@ function addCart(id, q=1, open=true){
   const p = byId(id); if(!p || p.out) return;
   cart[id] = Math.min(20, (cart[id]||0) + q);
   track("add_to_cart", gaItem(p, q));
+  if(onPhone() && navigator.vibrate) navigator.vibrate(35); // light buzz (not supported on iPhone)
   saveCart(); toast(onPhone() ? "Added to cart" : `Added to cart: ${p.name}`);
   if(open) openCart();
 }
@@ -2726,6 +2745,13 @@ header .cats{display:none}
   }
   requestAnimationFrame(step);
 })();
+</script>
+<script>
+document.addEventListener("click",function(e){
+  if(!e.target.closest('.pbar [data-act="addq"]'))return;
+  var c=document.querySelector(".pbar .pcart"); if(!c)return;
+  c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+},true);
 </script>
 </body>
 </html>

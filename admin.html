@@ -186,6 +186,13 @@ label.f textarea{min-height:84px;resize:vertical}
         <input type="file" id="file" accept="image/*" multiple hidden>
       </div>
 
+      <div>
+        <div class="sec">Short clip <span class="hint">- optional, one MP4 video, up to 60 seconds and 10 MB</span></div>
+        <video id="vidPrev" controls playsinline style="display:none;max-width:100%;max-height:260px;border-radius:12px;background:#000;margin-bottom:8px"></video>
+        <div class="acts" style="justify-content:flex-start"><button type="button" class="btn ghost sm" id="vidAdd">＋ Add clip</button><button type="button" class="btn ghost sm" id="vidDel" style="color:var(--red)">Remove clip</button></div>
+        <input type="file" id="vfile" accept="video/mp4,video/webm" hidden>
+      </div>
+
       <div class="checks">
         <label><input type="checkbox" id="fBest"> Bestseller</label>
         <label><input type="checkbox" id="fNew"> New arrival</label>
@@ -310,8 +317,8 @@ async function loadDraft(){
 // New photos become images/... files, exactly as they are named in the package.
 function packed(data){
   const out=clone(data), files=[];
-  const move=(s,name)=>{if(!s.startsWith("data:"))return s;const n=`images/${name}-${hash(s)}.jpg`;files.push([n,s]);return n};
-  out.products.forEach(p=>{if(p.imgs)p.imgs=p.imgs.map(s=>move(s,"p"+p.id));(p.reviews||[]).forEach(r=>{if(r.imgs)r.imgs=r.imgs.map(s=>move(s,"review-"+p.id))})});
+  const move=(s,name,ext="jpg")=>{if(!s.startsWith("data:"))return s;const n=`images/${name}-${hash(s)}.${ext}`;files.push([n,s]);return n};
+  out.products.forEach(p=>{if(p.vid)p.vid=move(p.vid,"clip-"+p.id,p.vid.startsWith("data:video/webm")?"webm":"mp4");if(p.imgs)p.imgs=p.imgs.map(s=>move(s,"p"+p.id));(p.reviews||[]).forEach(r=>{if(r.imgs)r.imgs=r.imgs.map(s=>move(s,"review-"+p.id))})});
   ["categories","collections"].forEach(k=>out[k].forEach(c=>{if(c.img)c.img=move(c.img,(k==="categories"?"cat-":"col-")+c.slug)}));
   if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{if(x&&x.img)x.img=move(x.img,"banner")});
   return{out,files};
@@ -401,7 +408,7 @@ function render(){
       <div class="th" style="background:${esc(p.color||"#f3e6dc")}">${thumb(p)}</div>
       <div class="meta"><b>${esc(p.name)}</b>
         <span class="price">${money(p.price)}${p.mrp>p.price?`<s>${money(p.mrp)}</s>`:""} · ${esc(c?c.name:p.cat)}${p.sku?" · SKU "+esc(p.sku):""}${p.batch?" · Batch "+esc(p.batch):""}</span><br>
-        ${p.best?'<span class="chip">Bestseller</span>':""}${p.isNew?'<span class="chip n">New</span>':""}${p.out?'<span class="chip r">Out of stock</span>':""}${(p.imgs&&p.imgs.length)?`<span class="chip">${p.imgs.length} photo${p.imgs.length>1?"s":""}</span>`:'<span class="chip r">No photo</span>'}
+        ${p.best?'<span class="chip">Bestseller</span>':""}${p.isNew?'<span class="chip n">New</span>':""}${p.out?'<span class="chip r">Out of stock</span>':""}${p.vid?'<span class="chip">🎬 Clip</span>':""}${(p.imgs&&p.imgs.length)?`<span class="chip">${p.imgs.length} photo${p.imgs.length>1?"s":""}</span>`:'<span class="chip r">No photo</span>'}
       </div>
       <div class="acts"><button class="btn ghost sm" data-a="edit">Edit</button><button class="btn ghost sm" data-a="stock">${p.out?"Back in stock":"Mark sold out"}</button><button class="btn ghost sm" data-a="del" style="color:var(--red)">Delete</button></div>
     </div>`}).join(""):'<div class="empty">No products found.</div>';
@@ -656,7 +663,7 @@ function askDelete(p){
 }
 
 /* ---------- form ---------- */
-let editing=null, fPhotos=[];
+let editing=null, fPhotos=[], fVid="";
 const MAXPH=6;
 function openForm(p){
   editing=p||null;
@@ -678,6 +685,7 @@ function openForm(p){
   $("#fBest").checked=!!v.best;$("#fNew").checked=!!v.isNew;$("#fOut").checked=!!v.out;
   [...$("#fColl").querySelectorAll("input")].forEach(i=>i.checked=(v.coll||[]).includes(i.value));
   fPhotos=(v.imgs||[]).slice();
+  fVid=v.vid||"";showVid();
   $("#specs").innerHTML="";
   const sp=Object.entries(v.specs||{});(sp.length?sp:[["",""]]).forEach(([k,x])=>addSpecRow(k,x));
   const c=catBy($("#fCat").value);
@@ -688,7 +696,7 @@ function openForm(p){
   $("#formOv").classList.add("show");
   $("#formOv").scrollTop=0;
 }
-function closeForm(){$("#formOv").classList.remove("show");editing=null}
+function closeForm(){$("#vidPrev").pause();$("#formOv").classList.remove("show");editing=null}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeForm);
 $("#addBtn").onclick=()=>openForm(null);
 $("#delBtn").onclick=()=>editing&&askDelete(editing);
@@ -746,6 +754,30 @@ $("#photos").addEventListener("click",e=>{
   if(x){fPhotos.splice(+x.dataset.x,1);renderPhotos()}
   if(m){const i=+m.dataset.m;if(i>0){fPhotos.unshift(fPhotos.splice(i,1)[0]);renderPhotos()}}
 });
+/* ---------- one short clip per product ---------- */
+function showVid(){
+  const v=$("#vidPrev");
+  if(fVid){v.src=fVid;v.style.display="block"}else{v.removeAttribute("src");v.load();v.style.display="none"}
+  $("#vidDel").style.display=fVid?"":"none";
+  $("#vidAdd").textContent=fVid?"Change clip":"＋ Add clip";
+}
+$("#vidAdd").onclick=()=>$("#vfile").click();
+$("#vidDel").onclick=()=>{fVid="";showVid()};
+$("#vfile").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const no=m=>{$("#ferr").textContent=m;toast(m)};
+  if(!/^video\/(mp4|webm)$/.test(f.type))return no("Please choose an MP4 video.");
+  if(f.size>10*1024*1024)return no(`This clip is ${(f.size/1048576).toFixed(1)} MB. The limit is 10 MB, so trim it or save it at a lower quality.`);
+  const url=URL.createObjectURL(f),v=document.createElement("video");v.preload="metadata";
+  v.onerror=()=>{URL.revokeObjectURL(url);no("This video could not be played. Please save it as a normal MP4.")};
+  v.onloadedmetadata=()=>{
+    URL.revokeObjectURL(url);
+    if(!v.videoWidth)return no("This video could not be played. Please save it as a normal MP4.");
+    if(v.duration>61)return no("Please keep the clip to 60 seconds or less.");
+    const r=new FileReader();r.onload=()=>{fVid=r.result;$("#ferr").textContent="";showVid()};r.readAsDataURL(f);
+  };
+  v.src=url;
+};
 function shrink(file,MAX=1100){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file), img=new Image();
@@ -778,7 +810,7 @@ $("#form").addEventListener("submit",e=>{
   if(!(price>0))return err("Please enter the selling price.");
   if(mrpIn&&mrpIn<price)return err("MRP cannot be less than the selling price.");
   const o=editing?clone(editing):{};
-  ["best","isNew","out","badge","coll","imgs","specs","sku","batch","hsn","gst","amazon","amazonPrice","rating","rcount","reviews"].forEach(k=>delete o[k]);
+  ["best","isNew","out","badge","coll","imgs","vid","specs","sku","batch","hsn","gst","amazon","amazonPrice","rating","rcount","reviews"].forEach(k=>delete o[k]);
   o.id=editing?editing.id:D.nextId++;
   o.name=name;o.cat=$("#fCat").value;o.price=price;o.mrp=mrpIn||price;
   o.em=$("#fEm").value.trim()||"🎁";o.color=$("#fColor").value;
@@ -793,6 +825,7 @@ $("#form").addEventListener("submit",e=>{
   const badge=$("#fBadge").value.trim();if(badge)o.badge=badge;
   const coll=[...$("#fColl").querySelectorAll("input:checked")].map(i=>i.value);if(coll.length)o.coll=coll;
   if(fPhotos.length)o.imgs=fPhotos.slice();
+  if(fVid)o.vid=fVid;
   o.desc=$("#fDesc").value.trim();
   const az=$("#fAz").value.trim(),azp=Math.round(+$("#fAzPrice").value);
   if(az&&!/^https?:\/\//i.test(az))return err("Amazon link must start with https://");
@@ -838,7 +871,7 @@ function download(blob,name){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
-const dataToBlob=s=>{const [h,b]=s.split(",");const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
+const dataToBlob=s=>{const [h,b]=s.split(",");const type=h.slice(5).split(";")[0];const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})};
 async function exportPkg(){
   await syncLive();
   if(!changes().total){toast("Nothing to publish - the store already has everything");return}
@@ -871,7 +904,7 @@ async function backup(){
     z.file("store-data.js",fmt(out));
     files.forEach(([n,s])=>z.file(n,s.split(",")[1],{base64:true}));
     const have=new Set(files.map(f=>f[0]));
-    const used=[...out.products.flatMap(p=>[...(p.imgs||[]),...(p.reviews||[]).flatMap(r=>r.imgs||[])]),...out.categories.map(c=>c.img),...out.collections.map(c=>c.img),
+    const used=[...out.products.flatMap(p=>[...(p.imgs||[]),p.vid,...(p.reviews||[]).flatMap(r=>r.imgs||[])]),...out.categories.map(c=>c.img),...out.collections.map(c=>c.img),
       ...(out.banners?[...out.banners.main,...out.banners.side].map(x=>x&&x.img):[])];
     for(const n of new Set(used)){
       if(!n||have.has(n)||!n.startsWith("images/"))continue;

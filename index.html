@@ -173,6 +173,7 @@ select,.field,textarea{font-family:inherit;font-size:15px}
 .thumbs button{flex:none;width:70px;height:70px;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#fff}
 .thumbs button.on{border-color:var(--brand)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
+.clip{margin-top:12px}.clip b{display:block;font-size:14px;margin-bottom:6px}.clip video{display:block;width:100%;max-height:420px;background:#000;border-radius:12px}
 .info h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(22px,3vw,31px);line-height:1.2;margin:4px 0 10px}
 .info .price{font-size:30px}
 .info .price s{font-size:17px}
@@ -1617,7 +1618,7 @@ function deskPdp(p, c, imgs, related){
   return `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp dpdp">
     <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs?`<span class="zhint">🔍 Hover to zoom · click to expand</span>`:""}${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
-      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}${clipHtml(p)}</div>
     <div class="info">
       <a href="#/c/${c.slug}" class="pcat" style="color:var(--accent);font-weight:700">${esc(c.name)}</a>
       <h1>${esc(p.name)}</h1>
@@ -1668,6 +1669,7 @@ function deskSetup(){
   };
 }
 
+const clipHtml = p => p.vid ? `<div class="clip"><b>🎬 Product video</b><video src="${esc(p.vid)}" controls playsinline preload="metadata"></video></div>` : "";
 function productView(id){
   const p = byId(id);
   if(!p){ return notFound(); }
@@ -1680,7 +1682,7 @@ function productView(id){
   else app.innerHTML = `${crumbs([{t:c.name,to:"#/c/"+c.slug},{t:p.name}])}
   <div class="wrap pdp lux">
     <div class="gal"><div class="main" id="gmain" style="background:${p.color}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:""}<button class="wish ${wish.includes(p.id)?"on":""}" data-act="wish" data-wish="${p.id}" data-id="${p.id}" aria-label="Save to wishlist">♥</button><div class="gtrack" id="gtrack">${imgs?imgs.map((u,i)=>`<div class="gslide"><img src="${esc(u)}" alt="${esc(p.name)} - photo ${i+1}" decoding="async" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join(""):`<div class="gslide"><span class="emo">${p.em}</span></div>`}</div>${imgs&&imgs.length>1?`<span class="gnum" id="gnum">1 / ${imgs.length}</span>`:""}</div>
-      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}</div>
+      ${imgs&&imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<button class="${i?"":"on"}" data-act="gimg" data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`:""}${clipHtml(p)}</div>
     <div class="info">
       <div class="badges"><div class="vbadge"><i>✓</i> Genuine &amp; Verified</div><div class="pbadge"><i>★</i> Premium Quality</div></div>
       <div class="ttl"><h1>${esc(p.name)}</h1><button class="shr" data-act="share" data-name="${esc(p.name)}" aria-label="Share this product"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8"/></svg></button></div>

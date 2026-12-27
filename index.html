@@ -830,22 +830,29 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 </style>
 <!-- Order status bar -->
 <style>
-.trk{margin:10px 0;font-size:13px}.trk p{margin-top:8px}
+.trk{margin:14px 0;font-size:13px}.trk p{margin-top:8px}
 .tsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.tsteps span{border-top:4px solid #ddd;padding-top:6px;color:var(--muted);font-size:11px}
-.tsteps span.on{border-color:#1f9d55;color:var(--text);font-weight:700}
-.road{position:relative;height:56px;margin-top:6px}
-.rider{position:absolute;bottom:-3px;left:0;width:76px;animation:ride 6s linear infinite}
-.rider svg{display:block;width:100%;overflow:visible;animation:bump .45s ease-in-out infinite alternate}
-.rider .wh{animation:spin .6s linear infinite}
-.rider::before{content:"";position:absolute;right:100%;top:45%;width:22px;height:12px;border-block:2px solid #c6a15b;opacity:.8;animation:puff .5s linear infinite}
-.trk p.rmsg{margin:0 0 6px;font-weight:700;color:#1f7a4d}
-.trk .road+p.rmsg{margin:6px 0}
-@keyframes ride{from{left:0}to{left:calc(80% - 76px)}}
-@keyframes bump{to{translate:0 -2px}}
+.tsteps span{position:relative;padding-top:14px;color:var(--muted);font-size:11px;letter-spacing:.03em}
+.tsteps span::before,.tsteps span::after{content:"";position:absolute;left:0;right:0;top:2px;height:4px;border-radius:4px;background:#eadfca}
+.tsteps span::after{display:none}
+.tsteps span.on{color:var(--text);font-weight:700}
+.tsteps span.on::after{display:block;background:linear-gradient(90deg,#b8863b,#e2c274,#b8863b);transform-origin:left;animation:tfill .7s calc(var(--i) * .65s) cubic-bezier(.45,0,.2,1) both}
+.road{position:relative;height:80px;margin-top:6px}
+.rider{position:absolute;bottom:-1px;left:var(--stop);width:112px;animation:ride 3.2s cubic-bezier(.35,0,.15,1) both}
+.rider svg{display:block;width:100%;overflow:visible;animation:bump .2s ease-in-out 16 alternate}
+.rider .wh{animation:spin .8s linear 4}
+.rider::before{content:"";position:absolute;right:100%;top:45%;width:26px;height:12px;border-block:2px solid #c6a15b;opacity:0;animation:puff .4s linear 7}
+.rider::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#b8863b;opacity:0;animation:arrive 1.1s 3.2s ease-out both}
+.trk p.rmsg{margin:0 0 8px;font-weight:600;font-size:14px;color:#7a5a1e;letter-spacing:.02em}
+.trk .road+p.rmsg{margin:12px 0 8px;animation:msgin .8s 2.9s cubic-bezier(.16,1,.3,1) both}
+@keyframes tfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ride{from{left:0}to{left:var(--stop)}}
+@keyframes bump{to{translate:0 -1.5px}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes puff{to{translate:-8px 0;opacity:0}}
-@media(prefers-reduced-motion:reduce){.rider{left:calc(80% - 76px);animation:none}.rider svg,.rider .wh,.rider::before{animation:none}}
+@keyframes puff{from{opacity:.8}to{translate:-10px 0;opacity:0}}
+@keyframes arrive{from{opacity:1;box-shadow:0 0 0 0 rgba(184,134,59,.6)}to{opacity:1;box-shadow:0 0 0 14px rgba(184,134,59,0)}}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tsteps span.on::after,.rider,.rider svg,.rider .wh,.rider::before,.rider::after,.trk .road+p.rmsg{animation:none}}
 </style>
 </head>
 <body>
@@ -1848,8 +1855,8 @@ function trkHtml(r){
   if(low === "cancelled") return `<p><b>This order was cancelled.</b></p>`;
   const at = low === "new" ? 0 : STAGES.findIndex(x => x.toLowerCase() === low);
   if(at < 0) return `<p>Status: <b>${esc(st)}</b></p>`;
-  const ride = at === 3 ? `<div class="road"><div class="rider"><svg viewBox="0 0 80 56" aria-hidden="true"><rect x="6" y="13" width="21" height="19" rx="3" fill="#b8863b"/><path d="M16.5 13v19" stroke="#f6e7c1" stroke-width="3"/><path d="M8 35h24l9 8h13l6-17h5l5 17h-9l-3 3H20l-4-4H8z" fill="#641f2e"/><path d="M61 27l-4-7h8" fill="none" stroke="#2b2024" stroke-width="3" stroke-linecap="round"/><path d="M32 33l12 1 6 8" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 32l5-15" stroke="#1f9d55" stroke-width="10" stroke-linecap="round"/><path d="M39 21l9 6 10-6" fill="none" stroke="#1f9d55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="9" r="7" fill="#e8b48c"/><path d="M33 9a8 8 0 0 1 16-1z" fill="#d6293e"/><g transform="translate(17 44)"><g class="wh"><circle r="8" fill="#fff" stroke="#2b2024" stroke-width="4"/><path d="M-6 0H6M0-6V6" stroke="#2b2024" stroke-width="1.5"/></g></g><g transform="translate(65 44)"><g class="wh"><circle r="8" fill="#fff" stroke="#2b2024" stroke-width="4"/><path d="M-6 0H6M0-6V6" stroke="#2b2024" stroke-width="1.5"/></g></g></svg></div></div><p class="rmsg">Your parcel is on the way!</p>` : at === 4 ? `<p class="rmsg">🎉 Delivered. Thank you for shopping with us!</p>` : "";
-  return `${ride}<div class="tsteps">${STAGES.map((x,i) => `<span class="${i<=at?"on":""}">${x}</span>`).join("")}</div>`
+  const ride = at >= 3 ? `<div class="road"><div class="rider" style="--stop:min(calc(${at*20+10}% - 56px),calc(100% - 112px))"><svg viewBox="0 0 128 80" aria-hidden="true"><defs><linearGradient id="scB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c2f45"/><stop offset="1" stop-color="#471220"/></linearGradient><linearGradient id="scG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9b"/><stop offset="1" stop-color="#ad7d2c"/></linearGradient><linearGradient id="scL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe29a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></linearGradient></defs><ellipse cx="62" cy="75" rx="50" ry="3.5" fill="#000" opacity=".12"/><path d="M107 34L128 28V48Z" fill="url(#scL)"/><rect x="8" y="22" width="30" height="24" rx="3" fill="url(#scB)" stroke="#c9a24f" stroke-width="1"/><rect x="6" y="19" width="34" height="7" rx="2" fill="#7a2638" stroke="#c9a24f" stroke-width="1"/><path d="M23 19v27" stroke="url(#scG)" stroke-width="4"/><path d="M23 19c-12-1-10-12 0-2c10-10 12 1 0 2z" fill="url(#scG)"/><path d="M8 46h34v4H12z" fill="#2b2024"/><path d="M10 62c0-12 9-17 20-17h22c6 0 7 6 9 11h17c6-2 7-11 9-22l4-9h8c5 9 9 20 9 29c-6-3-13-1-15 7l-3 3H48c0-9-7-14-16-14s-15 5-16 13z" fill="url(#scB)"/><path d="M16 55c4-6 9-8 16-8h18M95 52c3-8 3-14 5-21" fill="none" stroke="url(#scG)" stroke-width="1.8" stroke-linecap="round"/><path d="M35 44c2-4 6-4 12-3h10v5H36z" fill="#2b2024"/><path d="M98 28l-4-9h9" fill="none" stroke="#2b2024" stroke-width="3" stroke-linecap="round"/><circle cx="105" cy="33" r="4.5" fill="#fff4cf" stroke="#c9a24f" stroke-width="1.5"/><path d="M51 43l18 3l9 13" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M75 59h10" stroke="#2b2024" stroke-width="5" stroke-linecap="round"/><path d="M51 42c0-10 4-19 12-21c6 0 9 4 8 9l-9 14z" fill="#efe3c6"/><path d="M62 24l-7 18" stroke="url(#scG)" stroke-width="2"/><path d="M66 28l12 8l17-16" fill="none" stroke="#e5d3ad" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="19" r="3" fill="#2b2024"/><circle cx="69" cy="15" r="7.5" fill="#e8b48c"/><path d="M59 16c-1-17 22-18 20-2l-9-2l-3 7z" fill="url(#scB)"/><path d="M61 10c4-5 11-6 16-2" fill="none" stroke="url(#scG)" stroke-width="1.8"/><path d="M71 12h9l-1 5h-6z" fill="#2b2024" opacity=".75"/><g transform="translate(32 62)"><circle r="13" fill="#1d1518"/><g class="wh"><circle r="9.5" fill="#f4ead6" stroke="#c9a24f" stroke-width="1.5"/><g stroke="#8a6a2c" stroke-width="1"><path d="M0 0V-9" transform="rotate(0)"/><path d="M0 0V-9" transform="rotate(45)"/><path d="M0 0V-9" transform="rotate(90)"/><path d="M0 0V-9" transform="rotate(135)"/><path d="M0 0V-9" transform="rotate(180)"/><path d="M0 0V-9" transform="rotate(225)"/><path d="M0 0V-9" transform="rotate(270)"/><path d="M0 0V-9" transform="rotate(315)"/></g></g><circle r="3" fill="#641f2e" stroke="#e2c274" stroke-width="1"/></g><g transform="translate(100 62)"><circle r="13" fill="#1d1518"/><g class="wh"><circle r="9.5" fill="#f4ead6" stroke="#c9a24f" stroke-width="1.5"/><g stroke="#8a6a2c" stroke-width="1"><path d="M0 0V-9" transform="rotate(0)"/><path d="M0 0V-9" transform="rotate(45)"/><path d="M0 0V-9" transform="rotate(90)"/><path d="M0 0V-9" transform="rotate(135)"/><path d="M0 0V-9" transform="rotate(180)"/><path d="M0 0V-9" transform="rotate(225)"/><path d="M0 0V-9" transform="rotate(270)"/><path d="M0 0V-9" transform="rotate(315)"/></g></g><circle r="3" fill="#641f2e" stroke="#e2c274" stroke-width="1"/></g></svg></div></div><p class="rmsg">${at === 4 ? "🎉 Delivered. Thank you for shopping with us!" : "Your parcel is on the way!"}</p>` : "";
+  return `${ride}<div class="tsteps">${STAGES.map((x,i) => `<span class="${i<=at?"on":""}" style="--i:${i}">${x}</span>`).join("")}</div>`
     + (r.courier ? `<p>Courier: <b>${esc(r.courier)}</b></p>` : "")
     + (/^https?:\/\//i.test(r.link || "") ? `<p><a class="btn ghost" target="_blank" rel="noopener" href="${esc(r.link)}">Track parcel</a></p>` : "");
 }

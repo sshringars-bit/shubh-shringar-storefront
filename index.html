@@ -177,6 +177,13 @@ select,.field,textarea{font-family:inherit;font-size:15px}
 @media(max-width:600px){.vrow{grid-auto-columns:62%;gap:10px}}
 .vcard{scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .vcard video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.vbox{display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;position:relative}
+.vbox i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:20px;display:flex;align-items:center;justify-content:center;padding-left:4px;pointer-events:none}
+.vbox.on i{display:none}
+#vpop{position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+#vpop>div{position:relative;display:flex;flex-direction:column;gap:10px;max-width:100%;align-items:center}
+#vpop video{max-width:min(92vw,480px);max-height:76vh;max-height:76dvh;min-width:240px;background:#000;border-radius:12px}
+#vpop .vx{position:absolute;top:8px;right:8px;z-index:1;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#2b2024;font-size:24px;line-height:1;cursor:pointer}
 .vcard p{font-size:13px;margin:8px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vcard a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 10px 10px;font-size:13px;margin-top:auto}.vcard a span{color:var(--brand);font-weight:700}
 .clip{margin-top:12px}.clip b{display:block;font-size:14px;margin-bottom:6px}.clip video{display:block;width:100%;max-height:420px;background:#000;border-radius:12px}
@@ -1522,11 +1529,43 @@ function clipRow(){
   if(!list.length) return "";
   return `<section class="blk wrap"><div class="sh"><h2>Watch &amp; shop</h2></div><div class="vrow">${list.map(x => {
     const name = x.t || (x.p ? x.p.name : ""), poster = x.p && x.p.imgs && x.p.imgs[0];
-    return `<div class="vcard"><video src="${esc(x.vid)}${poster ? "" : "#t=0.1"}" ${poster ? `poster="${esc(poster)}" preload="none"` : `preload="metadata"`} controls playsinline></video>${name ? `<p>${esc(name)}</p>` : ""}${x.p ? `<a href="#/p/${x.p.id}"><b>${money(x.p.price)}</b><span>View product →</span></a>` : ""}</div>`;
+    return `<div class="vcard"><button type="button" class="vbox" data-src="${esc(x.vid)}" data-pid="${x.p ? x.p.id : ""}" aria-label="Play ${esc(name || "clip")} with sound"><video src="${esc(x.vid)}${poster ? "" : "#t=0.1"}" ${poster ? `poster="${esc(poster)}" preload="none"` : `preload="metadata"`} muted loop playsinline tabindex="-1"></video><i aria-hidden="true">▶</i></button>${name ? `<p>${esc(name)}</p>` : ""}${x.p ? `<a href="#/p/${x.p.id}"><b>${money(x.p.price)}</b><span>View product →</span></a>` : ""}</div>`;
   }).join("")}</div></section>`;
 }
 // only one clip plays at a time
 document.addEventListener("play", e => { if(e.target.tagName === "VIDEO") $$("video").forEach(v => { if(v !== e.target) v.pause(); }); }, true);
+/* mouse over a clip: silent preview. Click or tap: opens with sound. */
+const vboxOf = e => { const b = e.target.closest && e.target.closest(".vbox"); return b && !b.contains(e.relatedTarget) ? b : null; };
+document.addEventListener("pointerover", e => { const b = vboxOf(e); if(!b || e.pointerType !== "mouse") return; const v = b.querySelector("video"); v.muted = true; v.play().catch(()=>{}); b.classList.add("on"); });
+document.addEventListener("pointerout", e => { const b = vboxOf(e); if(!b || e.pointerType !== "mouse") return; b.querySelector("video").pause(); b.classList.remove("on"); });
+function closeClip(){ const m = $("#vpop"); if(!m) return; m.querySelector("video").pause(); m.remove(); if(seenClips.size) playSeen(); }
+function openClip(b){
+  closeClip(); $$(".vbox video").forEach(v => v.pause());
+  const p = byId(+b.dataset.pid), m = document.createElement("div");
+  m.id = "vpop"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Product video");
+  m.innerHTML = `<div><button type="button" class="vx" aria-label="Close">×</button><video src="${esc(b.dataset.src)}" controls autoplay loop playsinline></video>${p ? `<a class="btn block" href="#/p/${p.id}">View product · ${money(p.price)}</a>` : ""}</div>`;
+  m.onclick = e => { if(e.target === m || e.target.closest(".vx") || e.target.closest("a")) closeClip(); };
+  document.body.appendChild(m);
+  m.querySelector("video").play().catch(()=>{});
+  m.querySelector(".vx").focus();
+}
+document.addEventListener("visibilitychange", () => { if(seenClips.size) playSeen(); });
+document.addEventListener("click", e => { const b = e.target.closest(".vbox"); if(b) openClip(b); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeClip(); });
+addEventListener("hashchange", closeClip);
+/* phones have no cursor: the clip on screen previews silently, one at a time */
+const seenClips = new Set(); let clipWatch;
+function playSeen(){
+  const all = $$(".vbox"), first = $("#vpop") || document.hidden ? null : all.find(b => seenClips.has(b));
+  all.forEach(b => { const v = b.querySelector("video"); b.classList.toggle("on", b === first);
+    if(b === first){ v.muted = true; v.play().catch(()=>b.classList.remove("on")); } else v.pause(); });
+}
+function watchClips(){
+  if(clipWatch) clipWatch.disconnect(); seenClips.clear();
+  if(!window.IntersectionObserver || !matchMedia("(hover:none)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData)) return;
+  clipWatch = new IntersectionObserver(list => { list.forEach(x => seenClips[x.intersectionRatio >= .6 ? "add" : "delete"](x.target)); playSeen(); }, {threshold:[0,.6]});
+  $$(".vbox").forEach(b => clipWatch.observe(b));
+}
 function homeView(){
   setTitle("");
   app.innerHTML = `
@@ -1548,6 +1587,7 @@ function homeView(){
     ${reach()}
     ${closing()}`;
   startSlider();
+  watchClips();
 }
 
 function listingView(title, list, crumbItems){

@@ -219,6 +219,10 @@ table.spec td:first-child{color:var(--muted);width:40%}
 .sumrow{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
 .sumrow.t{font-weight:800;font-size:18px;border-top:1px solid #eee;margin-top:6px;padding-top:9px}
 .sumrow .g{color:var(--green)}
+.cnudge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:#eef8f1;border:1px dashed #2e8b57;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13.5px}
+.cnudge .btn{padding:6px 12px;font-size:13px}
+.cn-add{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #cfe6d7;padding-top:6px}
+.cn-add span{min-width:0;font-size:12.5px;line-height:1.35}.cn-add small{color:#1f7a4d}.cn-add .btn{flex:none}
 
 /* checkout */
 .co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;margin:18px 0 30px;align-items:start}
@@ -1291,11 +1295,34 @@ function renderDrawer(){
           <button class="rm" data-act="rm" data-id="${p.id}">Remove</button></div></div>
         <div style="font-weight:700">${money(p.price*cart[i])}</div></div>`; }).join("")}${addOns(t.sub)}</div>
     <div class="dfoot">
+      ${couponNudge(t)}
       <div class="coupon"><input id="cpn" placeholder="Coupon code" value="${esc(couponCode)}" aria-label="Coupon code"><button class="btn ghost" data-act="coupon" style="padding:10px 16px">Apply</button></div>
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin:-4px 0 8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
       <a class="btn block" style="margin-top:12px" href="#/checkout" data-act="close">Proceed to checkout</a>
     </div>`;
+}
+/* ---------- coupon nudge: shows how much more to add for the next discount ---------- */
+function couponNudge(t){
+  const code = "WELCOME", c = CONFIG.coupons[code];
+  if(!c || c.type !== "pct") return "";
+  const applied = couponCode === code;
+  const goal = t.sub < c.min ? c.min : c.high && t.sub < c.high.min ? c.high.min : 0;
+  const use = applied ? "" : `<button class="btn" data-act="usecpn" data-code="${code}">Apply</button>`;
+  if(!goal){
+    const off = Math.round(t.sub * rate(c, t.sub) / 100);
+    return applied ? `<div class="cnudge ok"><div>🎉 <b>You are saving ${money(off)}</b> with ${rate(c, t.sub)}% off</div></div>`
+      : `<div class="cnudge"><div>🏷️ <b>Save ${money(off)}</b> with code ${code}</div>${use}</div>`;
+  }
+  const gap = goal - t.sub, pct = rate(c, goal);
+  // smallest in-stock product, not already in the cart, that reaches the next step
+  const p = PRODUCTS.filter(x => !x.out && !cart[x.id] && x.price >= gap).sort((a,b) => a.price - b.price)[0];
+  let extra = "";
+  if(p){
+    const sub = t.sub + p.price, off = Math.round(sub * rate(c, sub) / 100);
+    extra = `<div class="cn-add"><span>${esc(p.name)} · <b>${money(p.price)}</b><br><small>You save ${money(off)}${applied ? "" : " with " + code}</small></span><button class="btn ghost" data-act="aoadd" data-id="${p.id}">+ Add</button></div>`;
+  }
+  return `<div class="cnudge"><div>🏷️ Add <b>${money(gap)}</b> more to get <b>${pct}% OFF</b>${applied ? "" : " with " + code}</div>${use}${extra}</div>`;
 }
 function sumHtml(t){
   return `<div class="sumrow"><span>Subtotal</span><span>${money(t.sub)}</span></div>
@@ -2017,6 +2044,7 @@ document.addEventListener("click", e => {
     case "inc": cart[id] = Math.min(20,(cart[id]||0)+1); saveCart(); break;
     case "dec": cart[id] = (cart[id]||0)-1; if(cart[id]<=0) delete cart[id]; saveCart(); break;
     case "rm": delete cart[id]; saveCart(); break;
+    case "usecpn": couponCode = t.dataset.code; store.set("ssc_coupon", couponCode); renderDrawer(); if(location.hash==="#/checkout") checkoutView(); toast(totals().cNote || "Coupon applied"); break;
     case "coupon": {
       const code = ($("#cpn").value||"").trim().toUpperCase();
       couponCode = code; store.set("ssc_coupon", code);

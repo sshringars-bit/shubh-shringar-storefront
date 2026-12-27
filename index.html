@@ -173,6 +173,12 @@ select,.field,textarea{font-family:inherit;font-size:15px}
 .thumbs button{flex:none;width:70px;height:70px;border:2px solid var(--line);border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#fff}
 .thumbs button.on{border-color:var(--brand)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
+.vrow{display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+@media(max-width:600px){.vrow{grid-auto-columns:62%;gap:10px}}
+.vcard{scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.vcard video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.vcard p{font-size:13px;margin:8px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 10px 10px;font-size:13px;margin-top:auto}.vcard a span{color:var(--brand);font-weight:700}
 .clip{margin-top:12px}.clip b{display:block;font-size:14px;margin-bottom:6px}.clip video{display:block;width:100%;max-height:420px;background:#000;border-radius:12px}
 .info h1{font-family:Georgia,serif;font-weight:600;font-size:clamp(22px,3vw,31px);line-height:1.2;margin:4px 0 10px}
 .info .price{font-size:30px}
@@ -1508,6 +1514,19 @@ function reach(){
     <h3>Also available on</h3>
     <div class="rgrid">${["Myntra","Amazon","Flipkart","Meesho"].map(n=>{const u=INFO[n.toLowerCase()];return `<${go(u)} class="rshop r-${n.toLowerCase()}"><b>${n}</b>${u?"<small>Visit store →</small>":""}</${end(u)}>`;}).join("")}</div></div></section>`;
 }
+/* ---------- Watch & shop: home page clips first, then product clips ---------- */
+function clipRow(){
+  const own = (STORE.clips || []).map(c => ({vid:c.vid, t:c.t, p:byId(c.pid)}));
+  const used = new Set(own.map(x => x.vid));
+  const list = own.concat(PRODUCTS.filter(p => p.vid && !p.out && !used.has(p.vid)).slice().sort((a,b) => b.id - a.id).map(p => ({vid:p.vid, p}))).slice(0, 12);
+  if(!list.length) return "";
+  return `<section class="blk wrap"><div class="sh"><h2>Watch &amp; shop</h2></div><div class="vrow">${list.map(x => {
+    const name = x.t || (x.p ? x.p.name : ""), poster = x.p && x.p.imgs && x.p.imgs[0];
+    return `<div class="vcard"><video src="${esc(x.vid)}${poster ? "" : "#t=0.1"}" ${poster ? `poster="${esc(poster)}" preload="none"` : `preload="metadata"`} controls playsinline></video>${name ? `<p>${esc(name)}</p>` : ""}${x.p ? `<a href="#/p/${x.p.id}"><b>${money(x.p.price)}</b><span>View product →</span></a>` : ""}</div>`;
+  }).join("")}</div></section>`;
+}
+// only one clip plays at a time
+document.addEventListener("play", e => { if(e.target.tagName === "VIDEO") $$("video").forEach(v => { if(v !== e.target) v.pause(); }); }, true);
 function homeView(){
   setTitle("");
   app.innerHTML = `
@@ -1523,6 +1542,7 @@ function homeView(){
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
       <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.img?`linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7)),url('${esc(c.img)}') center/cover`:c.grad}">${c.img?"":`<span class="art">${c.icon}</span>`}<h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
+    ${clipRow()}
     <section class="blk wrap"><div class="promo"><div><h3>Welcome offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME.label)}. Valid with Pay now.</p></div><code>WELCOME</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
     ${reach()}

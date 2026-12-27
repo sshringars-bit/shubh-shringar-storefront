@@ -127,6 +127,15 @@ label.f textarea{min-height:84px;resize:vertical}
   </style>
   <details id="info"><summary>Email and links</summary><p class="hint" style="margin:8px 0 0">Paste the full link of your own page or shop. Leave a box empty if you have none.</p><div id="ibody"></div></details>
 
+  <details class="help" id="hclips"><summary>Home page clips (Watch &amp; shop)</summary>
+    <div style="padding:0 14px 14px">
+      <p class="hint" style="margin:0 0 8px">Product clips appear on the home page on their own. Add extra clips here (up to 8). MP4, up to 60 seconds and 10 MB.</p>
+      <div id="cbody"></div>
+      <button type="button" class="btn sm" id="hcAdd">＋ Add home clip</button>
+      <input type="file" id="hcFile" accept="video/mp4,video/webm" hidden>
+    </div>
+  </details>
+
   <details id="banners"><summary>Home page banners</summary><div id="bbody"></div><input type="file" id="bfile" accept="image/*" hidden></details>
 
   <details class="help" id="help">
@@ -320,6 +329,7 @@ function packed(data){
   const move=(s,name,ext="jpg")=>{if(!s.startsWith("data:"))return s;const n=`images/${name}-${hash(s)}.${ext}`;files.push([n,s]);return n};
   out.products.forEach(p=>{if(p.vid)p.vid=move(p.vid,"clip-"+p.id,p.vid.startsWith("data:video/webm")?"webm":"mp4");if(p.imgs)p.imgs=p.imgs.map(s=>move(s,"p"+p.id));(p.reviews||[]).forEach(r=>{if(r.imgs)r.imgs=r.imgs.map(s=>move(s,"review-"+p.id))})});
   ["categories","collections"].forEach(k=>out[k].forEach(c=>{if(c.img)c.img=move(c.img,(k==="categories"?"cat-":"col-")+c.slug)}));
+  (out.clips||[]).forEach(c=>{c.vid=move(c.vid,"home-clip",c.vid.startsWith("data:video/webm")?"webm":"mp4")});
   if(out.banners)[...out.banners.main,...out.banners.side].forEach(x=>{if(x&&x.img)x.img=move(x.img,"banner")});
   return{out,files};
 }
@@ -327,7 +337,7 @@ function packed(data){
 function merge(base,mine,live){
   const pub=packed(mine).out, res=clone(live);
   const same=(a,b)=>stable(a===undefined?null:a)===stable(b===undefined?null:b);
-  ["categories","collections","banners","info"].forEach(k=>{
+  ["categories","collections","banners","info","clips"].forEach(k=>{
     if(same(pub[k],base[k])||same(pub[k],live[k]))return;
     if(mine[k]===undefined)delete res[k];else res[k]=clone(mine[k]);
   });
@@ -369,6 +379,7 @@ function changes(){
   const groups=["categories","collections"].filter(k=>stable(LIVE[k])!==stable(D[k]));
   if(stable(LIVE.banners||null)!==stable(D.banners||null))groups.push("banners");
   if(stable(LIVE.info||null)!==stable(D.info||null))groups.push("email and links");
+  if(stable(LIVE.clips||null)!==stable(D.clips||null))groups.push("home clips");
   return{add,edit,del,groups,total:add+edit+del+groups.length};
 }
 const catBy=s=>D.categories.find(c=>c.slug===s);
@@ -398,6 +409,7 @@ function render(){
   renderGroups();
   renderBanners();
   renderInfo();
+  renderClips();
   const sel=$("#fcat").value;fillCatFilter();$("#fcat").value=D.categories.some(c=>c.slug===sel)?sel:"";
   const q=$("#q").value.trim().toLowerCase(), fc=$("#fcat").value;
   const rows=D.products.filter(p=>(!fc||p.cat===fc)&&(!q||p.name.toLowerCase().includes(q)||((p.sku||"")+" "+(p.batch||"")).toLowerCase().includes(q)||String(p.id)===q)).slice().sort((a,b)=>b.id-a.id);
@@ -763,9 +775,8 @@ function showVid(){
 }
 $("#vidAdd").onclick=()=>$("#vfile").click();
 $("#vidDel").onclick=()=>{fVid="";showVid()};
-$("#vfile").onchange=e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  const no=m=>{$("#ferr").textContent=m;toast(m)};
+// checks a chosen video, then hands it over as text to keep in the draft
+function readClip(f,no,done){
   if(!/^video\/(mp4|webm)$/.test(f.type))return no("Please choose an MP4 video.");
   if(f.size>10*1024*1024)return no(`This clip is ${(f.size/1048576).toFixed(1)} MB. The limit is 10 MB, so trim it or save it at a lower quality.`);
   const url=URL.createObjectURL(f),v=document.createElement("video");v.preload="metadata";
@@ -774,10 +785,42 @@ $("#vfile").onchange=e=>{
     URL.revokeObjectURL(url);
     if(!v.videoWidth)return no("This video could not be played. Please save it as a normal MP4.");
     if(v.duration>61)return no("Please keep the clip to 60 seconds or less.");
-    const r=new FileReader();r.onload=()=>{fVid=r.result;$("#ferr").textContent="";showVid()};r.readAsDataURL(f);
+    const r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f);
   };
   v.src=url;
+}
+$("#vfile").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  readClip(f,m=>{$("#ferr").textContent=m;toast(m)},s=>{fVid=s;$("#ferr").textContent="";showVid()});
 };
+
+/* ---------- home page clips ---------- */
+const MAXCLIPS=8;
+function renderClips(){
+  const list=D.clips||[];
+  $("#cbody").innerHTML=list.map((c,i)=>`<div class="rv" data-i="${i}"><video src="${esc(c.vid)}" controls playsinline preload="metadata" style="max-height:200px;max-width:100%;border-radius:10px;background:#000"></video>
+    <input data-c="t" placeholder="Title (optional)" maxlength="60" value="${esc(c.t||"")}" aria-label="Title">
+    <select data-c="pid" aria-label="Product to open"><option value="">No product link</option>${D.products.map(p=>`<option value="${p.id}" ${p.id===c.pid?"selected":""}>Opens: ${esc(p.name)}</option>`).join("")}</select>
+    <button type="button" class="btn ghost sm" data-c="del" style="color:var(--red);justify-self:start">Remove clip</button></div>`).join("");
+  $("#hcAdd").disabled=list.length>=MAXCLIPS;
+}
+function saveClips(list,msg){if(list.length)D.clips=list;else delete D.clips;persist();render();toast(msg+" (not published yet)")}
+$("#hcAdd").onclick=()=>$("#hcFile").click();
+$("#hcFile").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  readClip(f,toast,s=>saveClips([...(D.clips||[]),{vid:s}],"Clip added"));
+};
+$("#cbody").addEventListener("change",e=>{
+  const k=e.target.dataset.c;if(!k)return;
+  const list=clone(D.clips),c=list[+e.target.closest(".rv").dataset.i],v=e.target.value.trim();
+  if(v)c[k]=k==="pid"?+v:v;else delete c[k];
+  D.clips=list;persist();renderBanner();toast("Saved (not published yet)");   // no list redraw while typing
+});
+$("#cbody").addEventListener("click",e=>{
+  if(e.target.dataset.c!=="del")return;
+  const i=+e.target.closest(".rv").dataset.i;
+  confirmBox("Remove this clip?","It will be removed from your home page when you publish.","Remove",()=>saveClips(D.clips.filter((x,j)=>j!==i),"Clip removed"));
+});
 function shrink(file,MAX=1100){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file), img=new Image();
@@ -854,7 +897,7 @@ function fmt(d){
    This file is written by admin.html ("Download update package"). You can also edit it by hand.
    Upload it next to index.html to publish product changes. */
 window.STORE = {
-  nextId: ${d.nextId},${d.banners?"\n  banners: "+JSON.stringify(d.banners)+",":""}${d.info?"\n  info: "+JSON.stringify(d.info)+",":""}
+  nextId: ${d.nextId},${d.banners?"\n  banners: "+JSON.stringify(d.banners)+",":""}${d.info?"\n  info: "+JSON.stringify(d.info)+",":""}${d.clips?"\n  clips: "+JSON.stringify(d.clips)+",":""}
   categories: [
 ${L(d.categories)}
   ],
@@ -905,7 +948,7 @@ async function backup(){
     files.forEach(([n,s])=>z.file(n,s.split(",")[1],{base64:true}));
     const have=new Set(files.map(f=>f[0]));
     const used=[...out.products.flatMap(p=>[...(p.imgs||[]),p.vid,...(p.reviews||[]).flatMap(r=>r.imgs||[])]),...out.categories.map(c=>c.img),...out.collections.map(c=>c.img),
-      ...(out.banners?[...out.banners.main,...out.banners.side].map(x=>x&&x.img):[])];
+      ...(out.banners?[...out.banners.main,...out.banners.side].map(x=>x&&x.img):[]),...(out.clips||[]).map(c=>c.vid)];
     for(const n of new Set(used)){
       if(!n||have.has(n)||!n.startsWith("images/"))continue;
       try{const r=await fetch(n);if(!r.ok)throw 0;z.file(n,await r.blob())}catch(e){missing.push(n)}

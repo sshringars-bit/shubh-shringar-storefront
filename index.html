@@ -1348,6 +1348,7 @@ function sumHtml(t){
 /* ---------- components ---------- */
 function media(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">` : `<span class="emo">${p.em}</span>`; }
 function stars(p){
+  return ""; // ratings hidden until they come from real buyers
   const r=+p.rating; if(!(r>0)) return "";
   return `<div class="rate"><span><i>★</i> <b>${r.toFixed(1)}</b>/5</span>${p.rcount>0?`<small>${p.rcount} review${p.rcount>1?"s":""}</small>`:""}</div>`;
 }
@@ -2260,6 +2261,9 @@ buildChrome(); updateBadges(); renderDrawer(); route();
 @media(min-width:900px){#acBtn{bottom:18px}}
 @media(max-width:899px){#acBtn{background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 20px rgba(60,20,30,.25),inset 0 1px 0 rgba(255,255,255,.8);text-shadow:0 0 6px rgba(255,255,255,.9)}}
 #acBox{display:none;position:fixed;left:12px;bottom:124px;z-index:96;width:min(300px,calc(100% - 24px));background:#fff;color:#2b2024;border-radius:16px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#acWait{position:absolute;inset:0;z-index:2;background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:700}
+#acWait i{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:acSpin .8s linear infinite}
+@keyframes acSpin{to{transform:rotate(360deg)}}
 #acBox.gate{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;z-index:110;box-shadow:0 0 0 100vmax rgba(30,10,14,.55)}
 #acBox b{display:block;padding-right:30px}
 #acBox #acX{position:absolute;right:8px;top:8px;width:30px;margin:0;padding:4px;background:none;color:var(--brand);font-size:22px;line-height:1}
@@ -2331,14 +2335,16 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   }).observe(wl,{attributes:true,attributeFilter:["class"]});
   function googleStep(credential,mobile,pin){
     var err=box.querySelector("#acE"), go=box.querySelector("#acGo");
-    if(err)err.textContent="Please wait..."; if(go)go.disabled=true;
+    if(err)err.textContent=""; if(go)go.disabled=true;
+    box.insertAdjacentHTML("beforeend",'<div id="acWait" role="status"><i></i>Please wait...<span style="font-weight:400;font-size:14px;color:#75645f;text-align:center;padding:0 20px">Good things take a moment. Yours is on the way ✨</span></div>'); box.scrollTop=0;
+    var done=function(){ var w=box.querySelector("#acWait"); if(w)w.remove(); };
     call({action:"google",credential:credential,mobile:mobile||"",pin:pin||""}).then(function(r){
-      if(go)go.disabled=false;
+      done(); if(go)go.disabled=false;
       if(r.needMobile){ askMobile(credential,r,mobile); return; }
       if(r.error||!r.token){ if(err)err.textContent=r.error||"Could not sign in. Please try again."; return; }
       if(r.isNew)addToCustomerSheet(r.mobile,r.name,null,r.email);
       signedIn(r,r.mobile);
-    }).catch(function(){ if(go)go.disabled=false; if(err)err.textContent="Could not connect. Please try again."; });
+    }).catch(function(){ done(); if(go)go.disabled=false; if(err)err.textContent="Could not connect. Please try again."; });
   }
   function askMobile(credential,r,mobile){
     if(box.style.display!=="block")return;

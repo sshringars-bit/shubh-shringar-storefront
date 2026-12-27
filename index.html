@@ -2283,7 +2283,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function call(d){ return fetch(API,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}); }
   function auth(d){ d.mobile=me.mobile; d.token=me.token; return call(d).then(function(r){ if(r.logout){me=null;store.set("ssc_acct",null);show()} return r; }); }
   function push(){ if(!me)return Promise.resolve(); var sent=JSON.stringify(cart);
-    return auth({action:"save",cart:cart}).then(function(r){ if(r.ok&&sent===JSON.stringify(cart))store.set("ssc_dirty",0); }).catch(function(){}); }
+    var items=Object.keys(cart).map(function(k){var p=byId(k);return p?p.name+" x "+cart[k]+" ("+money(p.price*cart[k])+")":""}).filter(Boolean).join("\n");
+    return auth({action:"save",cart:cart,items:items}).then(function(r){ if(r.ok&&sent===JSON.stringify(cart))store.set("ssc_dirty",0); }).catch(function(){}); }
   function apply(c){ cart=c; plainSave(); }
   function pull(){ if(!me||!API)return; if(store.get("ssc_dirty",0))return push();
     auth({action:"load"}).then(function(r){ if(r.cart&&!store.get("ssc_dirty",0))apply(r.cart); }).catch(function(){}); }

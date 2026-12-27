@@ -2173,6 +2173,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     <form class="wl-form" id="wlForm" novalidate>
       <h2 id="wlTitle">Unlock your welcome offer</h2>
       <p class="wl-sub">Register for new designs and offers.</p>
+      <div id="wlG" style="margin-top:12px;display:flex;justify-content:center"></div>
+      <div id="wlOr" class="wl-sub" hidden style="margin-top:10px">or fill in your details</div>
       <label for="wlName">Your name</label>
       <input type="text" id="wlName" autocomplete="name" placeholder="Enter your name">
       <label for="wlMobile">Mobile number</label>
@@ -2208,7 +2210,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     if(busy()){later(15000);return}
     var first=!get(sessionStorage,SKIP);
     ov.classList.add("show");document.body.style.overflow="hidden";
-    if(first)setTimeout(function(){document.getElementById("wlName").focus()},300)}
+    if(first)setTimeout(function(){document.getElementById("wlName").focus({preventScroll:true})},300)}
   function close(){ov.classList.remove("show");document.body.style.overflow=""}
   function skip(){set(sessionStorage,SKIP,String(Date.now()));close();clearTimeout(timer)}
   document.getElementById("wlX").onclick=skip;
@@ -2300,19 +2302,32 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   };
   /* ---------- Sign in with Google ---------- */
   var GID="771946845554-pc9us4clg6st7ikdbed6crrub9hiv4f4.apps.googleusercontent.com", gReady=false;
-  function googleButton(){
-    var slot=box.querySelector("#acG"); if(!slot)return;
+  // used by the login box and by the welcome popup
+  function googleButton(slot,or){
+    slot=slot||box.querySelector("#acG"); if(!slot)return;
     var draw=function(){
       var g=window.google&&google.accounts&&google.accounts.id; if(!g||!slot.isConnected)return;
-      if(!gReady){g.initialize({client_id:GID,callback:function(x){googleStep(x.credential)}});gReady=true}
+      if(!gReady){g.initialize({client_id:GID,callback:function(x){fromGoogle(x.credential)}});gReady=true}
       g.renderButton(slot,{theme:"outline",size:"large",text:"continue_with",width:Math.min(300,slot.clientWidth||260)});
-      box.querySelector("#acOr").hidden=false;
+      (or||box.querySelector("#acOr")).hidden=false;
     };
     if(window.google&&google.accounts)return draw();
     var sc=document.getElementById("gsi");
     if(!sc){sc=document.createElement("script");sc.id="gsi";sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onerror=function(){sc.remove()};document.head.appendChild(sc)}
     sc.addEventListener("load",draw);
   }
+  // from the welcome popup: close it and carry on in the login box
+  function fromGoogle(credential){
+    if(document.getElementById("wlOv").classList.contains("show")){
+      document.getElementById("wlSkip").click(); openBox(); box.className="gate";
+    }
+    googleStep(credential);
+  }
+  var wl=document.getElementById("wlOv"), wlDrawn=false;
+  new MutationObserver(function(){
+    if(wlDrawn||!wl.classList.contains("show"))return;
+    wlDrawn=true; googleButton(document.getElementById("wlG"),document.getElementById("wlOr"));
+  }).observe(wl,{attributes:true,attributeFilter:["class"]});
   function googleStep(credential,mobile,pin){
     var err=box.querySelector("#acE"), go=box.querySelector("#acGo");
     if(err)err.textContent="Please wait..."; if(go)go.disabled=true;

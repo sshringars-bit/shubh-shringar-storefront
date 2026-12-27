@@ -2310,6 +2310,13 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     closeAll(); openBox("Please log in or sign up to continue"); waiting=next;
     box.className="gate"; return true;
   };
+  // new signups from this box also go to the Store Customers sheet (the welcome popup sends its own)
+  function addToCustomerSheet(id,name,saved){
+    if(!name || (saved && saved.mobile===id)) return;   // logging in, or already sent from this device
+    var isMail=id.indexOf("@")>-1, data={name:name,mobile:isMail?"":id,email:isMail?id:""};
+    try{ fetch("https://script.google.com/macros/s/AKfycbw38OPI_zevNq9m9DrxCE166EFAA-mPOSqKQP9ZuwFkc7PFB5D7UlwumxW836rOV-MX/exec",{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).catch(function(){}); }catch(x){}
+    try{ localStorage.setItem("ssc_member",JSON.stringify({name:name,mobile:id})); }catch(x){}
+  }
   function openBox(title){
     box.style.display="block";
     if(me){
@@ -2323,7 +2330,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
       };
       return;
     }
-    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b></b><div>New here? Enter your mobile number, a new password and your name.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div>';
+    box.innerHTML='<button id="acX" type="button" aria-label="Close">&times;</button><b></b><div>New here? Enter your mobile number, a new password and your name.</div><input id="acM" autocomplete="username" placeholder="Mobile number or email"><input id="acP" type="password" autocomplete="current-password" maxlength="50" placeholder="Password"><input id="acN" placeholder="Name (new customers only)"><button id="acGo">Continue</button><div id="acE" role="alert"></div><div style="font-size:12px;color:#75645f;margin-top:8px">New customers: by signing up you agree we may contact you about orders and offers.</div>';
     box.querySelector("b").textContent=title||"Log in or sign up";
     box.querySelector("#acX").onclick=hide;
     var saved=store.get("ssc_member",null);
@@ -2331,9 +2338,11 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     box.querySelector("#acGo").onclick=function(){
       var go=this, err=box.querySelector("#acE"), mob=box.querySelector("#acM").value.trim();
       go.disabled=true; err.textContent="Please wait...";
-      window.sscLogin(mob,box.querySelector("#acP").value,box.querySelector("#acN").value.trim()).then(function(r){
+      var name=box.querySelector("#acN").value.trim();
+      window.sscLogin(mob,box.querySelector("#acP").value,name).then(function(r){
         go.disabled=false;
         if(r.error){err.textContent=r.error;return}
+        addToCustomerSheet(r.mobile||mob, name, saved);
       }).catch(function(){go.disabled=false;err.textContent="Could not connect. Please try again.";});
     };
   };

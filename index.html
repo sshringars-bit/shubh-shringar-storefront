@@ -1550,30 +1550,61 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-slide]"); if(!b) return;
   const r=b.closest("section").querySelector(".srow"); r.scrollBy({left:b.dataset.slide*r.clientWidth*.85,behavior:"smooth"});
 });
-/* Festival picks. Each line: name, icon, next date(s), words looked for in the product name and category.
-   Change the words to control which products show under a festival. */
+/* Festival picks. The next festival is found from today's date and shown first.
+   Each line: name, icon, date(s) as "start" or "start:end", words looked for in the product name and category.
+   Dates are for New Delhi. Add the 2028 dates before the end of 2027. */
+const POOJA=/toran|pooja|puja|thali|kalash|diya|home decor/i;
 const FESTS=[
   ["New Year","🎆",["2027-01-01","2028-01-01"],/gift|home decor|charm|bracelet|key ?chain|hamper/i],
-  ["Holi","🎨",["2027-03-21"],/holi\b|toran|gift|hamper|home decor/i],
-  ["Raksha Bandhan","🎁",["2027-08-17"],/rakhi|lumba|bracelet/i],
-  ["Janmashtami","🦚",["2027-08-24"],/kanha|krishna|laddu|gopal|poshak|mukut|shreenath|shrinath|shyam|jagannath|peacock/i],
-  ["Ganesh Chaturthi","🌺",["2027-09-04"],/ganesh|ganpati|ganpathi|toran|pooja|puja/i],
-  ["Navratri","🪔",["2027-04-07","2027-09-30"],/mata|durga|devi|navratri|chunri|toran|pooja|puja/i],
-  ["Karwa Chauth","🌕",["2027-10-18"],/karwa|bangle|thali/i],
-  ["Diwali","✨",["2027-10-28"],/diwali|diya|toran|shubh|laxmi|lakshmi|rangoli|pooja|puja|home decor/i],
+  ["Lohri","🔥",["2027-01-14"],/gift|hamper|bangle|brooch/i],
+  ["Makar Sankranti","🪁",["2027-01-15"],POOJA],
+  ["Vasant Panchami","🌼",["2027-02-11"],POOJA],
+  ["Maha Shivratri","🔱",["2027-03-06"],/shiv|mahadev|rudraksh|pooja|puja|thali/i],
+  ["Holi","🎨",["2027-03-21:2027-03-22"],/holi\b|toran|gift|hamper|home decor/i],
+  ["Chaitra Navratri","🪔",["2027-04-07:2027-04-15"],/mata|durga|devi|navratri|chunri|toran|pooja|puja/i],
+  ["Ram Navami","🏹",["2027-04-15"],/ram\b|sita|toran|pooja|puja/i],
+  ["Hanuman Jayanti","🚩",["2027-04-20"],/hanuman|bajrang|pooja|puja/i],
+  ["Akshaya Tritiya","🪙",["2027-05-09"],/laxmi|lakshmi|pooja|puja|gift|bangle/i],
+  ["Guru Purnima","📿",["2027-07-18"],/gift|pooja|puja/i],
+  ["Hariyali Teej","🌿",["2027-08-04"],/bangle|kada|mehndi|thali/i],
+  ["Nag Panchami","🐍",["2027-08-06"],POOJA],
+  ["Raksha Bandhan","🎁",["2027-08-17"],/rakhi|lumba|bracelet|bangle|kada/i],
+  ["Janmashtami","🦚",["2027-08-24:2027-08-25"],/kanha|krishna|laddu|gopal|poshak|mukut|shreenath|shrinath|shyam|jagannath|peacock/i],
+  ["Ganesh Chaturthi","🌺",["2027-09-04:2027-09-14"],/ganesh|ganpati|ganpathi|toran|pooja|puja/i],
+  ["Navratri","🪔",["2027-09-30:2027-10-08"],/mata|durga|devi|navratri|chunri|toran|pooja|puja/i],
+  ["Dussehra","🏹",["2027-10-09"],POOJA],
+  ["Karwa Chauth","🌕",["2027-10-18"],/karwa|bangle|kada|thali/i],
+  ["Ahoi Ashtami","⭐",["2027-10-22"],POOJA],
+  ["Dhanteras","🪙",["2027-10-27"],/laxmi|lakshmi|shubh|diya|toran|pooja|puja/i],
+  ["Diwali","✨",["2027-10-28:2027-10-29"],/diwali|diya|toran|shubh|laxmi|lakshmi|rangoli|pooja|puja|home decor/i],
+  ["Govardhan Puja","🐄",["2027-10-30"],/krishna|govardhan|pooja|puja/i],
+  ["Bhai Dooj","🎁",["2027-10-31"],/thali|gift|bracelet|hamper/i],
+  ["Chhath Puja","🌅",["2027-11-04:2027-11-05"],POOJA],
+  ["Tulsi Vivah","🌿",["2027-11-11"],POOJA],
   ["Wedding","💍",[],/wedding|bride|groom|patka|shagun|kalash|brooch|varmala|mehndi|haldi/i]
 ];
-const festList=f=>PRODUCTS.filter(p=>!p.out&&f[3].test(p.name+" "+((catBy(p.cat)||{}).name||"")));
-const festDays=f=>{ const t=new Date(); t.setHours(0,0,0,0); const d=f[2].map(x=>Math.round((new Date(x+"T00:00:00")-t)/864e5)).filter(n=>n>=0); return d.length?Math.min(...d):1e9; };
+const FEST_AHEAD=4;   // how many coming festivals get a tab
+const festMatch=f=>PRODUCTS.filter(p=>!p.out&&f[3].test(p.name+" "+((catBy(p.cat)||{}).name||"")));
+/* days until the festival starts (0 while it is on) and its start date */
+function festNext(f){
+  const t=new Date(); t.setHours(0,0,0,0);
+  for(const x of f[2]){
+    const [from,to]=x.split(":"), start=new Date(from+"T00:00:00");
+    if(new Date((to||from)+"T00:00:00")>=t) return {days:Math.max(0,Math.round((start-t)/864e5)),start};
+  }
+  return null;
+}
 function festBody(i){
-  const f=FESTS[i], l=festList(f), d=festDays(f);
-  const when=d===0?"Today!":d<1e9?`${d} day${d===1?"":"s"} to go`:"All year round";
-  return `<p class="pinfo"><b>${f[0]}</b> · ${when} · ${l.length} pick${l.length===1?"":"s"}</p><div class="grid">${l.slice(0,10).map(card).join("")}</div>`;
+  const f=FESTS[i], n=festNext(f), m=festMatch(f);
+  const l=m.length?m:PRODUCTS.filter(p=>!p.out).sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.id-a.id);
+  const when=!n?"All year round":n.days===0?"On now!":`${n.start.toLocaleDateString("en-IN",{day:"numeric",month:"long"})} · ${n.days} day${n.days===1?"":"s"} to go`;
+  return `<p class="pinfo"><b>${f[0]}</b> · ${when}${m.length?"":" · showing our popular picks"}</p><div class="grid">${l.slice(0,10).map(card).join("")}</div>`;
 }
 function festPicks(){
-  const tabs=FESTS.map((f,i)=>i).filter(i=>festList(FESTS[i]).length).sort((a,b)=>festDays(FESTS[a])-festDays(FESTS[b]));
-  if(!tabs.length) return "";
-  return `<section class="blk wrap"><div class="pshop"><div class="sh"><h2>Festival picks</h2></div><p class="psub">Get ready for your next celebration.</p>
+  if(!PRODUCTS.some(p=>!p.out)) return "";
+  const tabs=FESTS.map((f,i)=>({i,n:festNext(f)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days).slice(0,FEST_AHEAD).map(x=>x.i);
+  tabs.push(FESTS.length-1);   // Wedding is always there
+  return `<section class="blk wrap"><div class="pshop"><div class="sh"><h2>Festival picks</h2></div><p class="psub">Coming up next: <b>${FESTS[tabs[0]][0]}</b></p>
     <div class="pchips">${tabs.map((i,k)=>`<button type="button" data-fest="${i}" aria-pressed="${!k}">${FESTS[i][1]} ${FESTS[i][0]}</button>`).join("")}</div><div id="festBody">${festBody(tabs[0])}</div></div></section>`;
 }
 document.addEventListener("click",e=>{

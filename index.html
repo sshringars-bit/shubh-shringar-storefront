@@ -929,6 +929,13 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
   .dgo{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #eee;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
 }
 </style>
+<!-- Top menu: show every category, wrapping to a second line when needed -->
+<style>
+@media(min-width:641px){
+ .navrow{flex-wrap:wrap;justify-content:center;overflow:visible}
+ .navrow a{padding:9px 11px}
+}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->

@@ -577,14 +577,14 @@ header .logo img{height:128px;max-width:200px}
 @media(max-width:600px){.srow{grid-auto-columns:64%;gap:10px}}
 .cpromos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-block:22px}
 .cpromo{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center;padding:22px;border-radius:18px;background:linear-gradient(140deg,var(--brand),var(--brand-dark));color:#fff}
-.cpromo:nth-child(2){background:#f6efe3;color:var(--text)}
+.cpromo:nth-child(even){background:#f6efe3;color:var(--text)}
 .cpromo small{font-size:13px;font-weight:700;color:#e6c681}
-.cpromo:nth-child(2) small{color:var(--brand)}
+.cpromo:nth-child(even) small{color:var(--brand)}
 .cpromo h3{color:inherit;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,2.6vw,30px);line-height:1.1;margin:6px 0}
 .cpromo p{font-size:13px;opacity:.8}
 .cpromo strong{display:block;font-size:20px;margin:10px 0}
 .pgo{display:inline-block;background:#fff;color:var(--brand-dark);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap}
-.cpromo:nth-child(2) .pgo{background:var(--brand-dark);color:#fff}
+.cpromo:nth-child(even) .pgo{background:var(--brand-dark);color:#fff}
 .pshot{position:relative;padding-bottom:18px}
 .pshot i{display:flex;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;align-items:center;justify-content:center;font-size:64px;font-style:normal;rotate:3deg}
 .pshot i img{width:100%;height:100%;object-fit:cover}
@@ -592,6 +592,36 @@ header .logo img{height:128px;max-width:200px}
 .ptag{position:absolute;left:-8px;bottom:0;max-width:100%;background:#fff;color:var(--text);border-radius:10px;padding:7px 12px;font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptag b{display:block;font-size:15px}
 @media(max-width:420px){.cpromo{padding:14px;gap:10px}}
+/* sliding category banners: 2 on computers, 1 and a peek of the next on phones */
+.srow.cpromos{grid-template-columns:none;grid-auto-columns:calc((100% - 14px)/2);margin:0}
+@media(max-width:900px){.srow.cpromos{grid-auto-columns:88%;gap:10px}}
+.pfoot{grid-column:1/-1;border-top:1px solid rgba(166,130,70,.35);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.pmini{display:flex;align-items:center;gap:8px}
+.pmini i{width:44px;height:44px;border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
+.pmini img{width:100%;height:100%;object-fit:cover}
+.pmini em{font-style:normal;font-size:12px;font-weight:700}
+.pperks{font-size:12px;line-height:1.5;opacity:.85}
+</style>
+<!-- Category showcase rows -->
+<style>
+.show{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,4fr);gap:14px}
+.showb{position:relative;display:flex;align-items:flex-end;min-height:420px;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#7a2638,#2e0b14);color:#fff;border:1px solid #c6a15b;box-shadow:0 14px 30px rgba(58,15,26,.18)}
+.showb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s ease}
+.showb>i{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:110px;font-style:normal}
+.showb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(46,11,20,0) 30%,rgba(58,15,26,.82) 66%,#2e0b14)}
+.showb::before{content:"";position:absolute;inset:9px;border:1px solid rgba(236,217,174,.6);border-radius:10px;z-index:2;pointer-events:none}
+.showb>div{position:relative;z-index:1;padding:26px 24px}
+.showb h3{font-size:28px;line-height:1.15;color:#f6e7c1}
+.showb p{font-size:13.5px;line-height:1.55;margin:8px 0 16px;color:#f3e6e8}
+.showb span{display:inline-block;background:linear-gradient(135deg,#f6e3b4,#c99a4a);color:#2e0b14;border-radius:8px;padding:10px 18px;font-size:13.5px;font-weight:700}
+@media(hover:hover){.showb:hover>img{scale:1.05}}
+.showl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){
+ .show{grid-template-columns:minmax(0,1fr);gap:10px}
+ .showb{min-height:0;aspect-ratio:4/5;max-height:460px;width:100%}
+ .showl{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+ .showl>*{scroll-snap-align:start}
+}
 </style>
 <!-- Closing sections -->
 <style>
@@ -784,7 +814,7 @@ nav.cats,.navrow a{background:#4a1420}
 .navrow a:hover,.navrow a.on{color:#f6e7c1;border-bottom-color:#c6a15b}
 .card,.cat,.panel,.way,.wcard,.terms,.page{background:#fffdf9;border-color:#e6d9c0}
 .trust,.pshop{background:#f1e8d8;border-color:#e6d9c0}
-.cpromo:nth-child(2){background:#f1e8d8}
+.cpromo:nth-child(even){background:#f1e8d8}
 .topbar{background:#2e0b14}
 footer{background:#2e0b14;border-top:3px solid #c6a15b}
 @media(max-width:760px){.rcats{background:#fffaf0!important;border-bottom-color:#c6a15b!important}.rcats a[data-k="all"]{box-shadow:-12px 0 0 #f8f3ea,6px 0 10px #f8f3ea!important}}
@@ -1505,17 +1535,79 @@ function arrivals(){
     <p class="psub">Fresh additions to our store.</p><div class="srow">${PRODUCTS.slice().reverse().slice(0,10).map(card).join("")}</div></section>`;
 }
 function promos(){
-  const top=CATEGORIES.map(c=>({c,l:PRODUCTS.filter(p=>p.cat===c.slug&&!p.out)})).filter(x=>x.l.length).sort((a,b)=>b.l.length-a.l.length).slice(0,2);
+  const top=CATEGORIES.map(c=>({c,l:PRODUCTS.filter(p=>p.cat===c.slug&&!p.out)})).filter(x=>x.l.length).sort((a,b)=>b.l.length-a.l.length);
   if(!top.length) return "";
-  return `<div class="wrap cpromos">${top.map(({c,l})=>{
+  const lines=["Handpicked for every occasion","Made with love, by hand","Perfect for gifting","Add a festive touch"];
+  return `<section class="blk wrap"><div class="sh"><h2>Shop by category</h2>${top.length>2?`<div class="arrows"><button type="button" data-slide="-1" aria-label="Previous categories">‹</button><button type="button" data-slide="1" aria-label="Next categories">›</button></div>`:""}</div><div class="srow cpromos">${top.map(({c,l},i)=>{
     const p=l.slice().sort((a,b)=>(b.mrp>0?off(b):0)-(a.mrp>0?off(a):0))[0];
-    return `<a class="cpromo" href="#/c/${c.slug}"><div><small>${esc(c.name)}</small><h3>Handpicked for every occasion</h3><p>${l.length} product${l.length===1?"":"s"}</p><strong>from ${money(Math.min(...l.map(q=>q.price)))}</strong><span class="pgo">Shop now →</span></div>
-      <div class="pshot"><i>${thumb(p)}</i>${p.mrp>p.price?`<em>-${off(p)}%</em>`:""}<span class="ptag">${esc(p.name)}<b>${money(p.price)}</b></span></div></a>`;}).join("")}</div>`;
+    const prices=l.map(q=>q.price), lo=Math.min(...prices), hi=Math.max(...prices), best=Math.max(...l.map(q=>q.mrp>q.price?off(q):0));
+    const more=l.filter(q=>q!==p), mini=more.slice(0,3);
+    return `<a class="cpromo" href="#/c/${c.slug}"><div><small>${esc(c.name)}</small><h3>${lines[i%lines.length]}</h3><p>${l.length} product${l.length===1?"":"s"}${best?` · up to <b>${best}% off</b>`:""}</p><strong>${lo===hi?money(lo):money(lo)+" – "+money(hi)}</strong><span class="pgo">Shop now →</span></div>
+      <div class="pshot"><i>${thumb(p)}</i>${p.mrp>p.price?`<em>-${off(p)}%</em>`:""}<span class="ptag">${esc(p.name)}<b>${money(p.price)}</b></span></div>
+      <div class="pfoot">${mini.length?`<span class="pmini">${mini.map(q=>`<i>${thumb(q)}</i>`).join("")}${more.length>3?`<em>+${more.length-3} more</em>`:""}</span>`:""}<span class="pperks">🤲 Handmade · 🎁 Gift packing on request · 🚚 Free shipping on ${money(CONFIG.freeShipAbove)}+</span></div></a>`;}).join("")}</div></section>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-slide]"); if(!b) return;
   const r=b.closest("section").querySelector(".srow"); r.scrollBy({left:b.dataset.slide*r.clientWidth*.85,behavior:"smooth"});
 });
+/* Festival picks. Each line: name, icon, next date(s), words looked for in the product name and category.
+   Change the words to control which products show under a festival. */
+const FESTS=[
+  ["New Year","🎆",["2027-01-01","2028-01-01"],/gift|home decor|charm|bracelet|key ?chain|hamper/i],
+  ["Holi","🎨",["2027-03-21"],/holi\b|toran|gift|hamper|home decor/i],
+  ["Raksha Bandhan","🎁",["2027-08-17"],/rakhi|lumba|bracelet/i],
+  ["Janmashtami","🦚",["2027-08-24"],/kanha|krishna|laddu|gopal|poshak|mukut|shreenath|shrinath|shyam|jagannath|peacock/i],
+  ["Ganesh Chaturthi","🌺",["2027-09-04"],/ganesh|ganpati|ganpathi|toran|pooja|puja/i],
+  ["Navratri","🪔",["2027-04-07","2027-09-30"],/mata|durga|devi|navratri|chunri|toran|pooja|puja/i],
+  ["Karwa Chauth","🌕",["2027-10-18"],/karwa|bangle|thali/i],
+  ["Diwali","✨",["2027-10-28"],/diwali|diya|toran|shubh|laxmi|lakshmi|rangoli|pooja|puja|home decor/i],
+  ["Wedding","💍",[],/wedding|bride|groom|patka|shagun|kalash|brooch|varmala|mehndi|haldi/i]
+];
+const festList=f=>PRODUCTS.filter(p=>!p.out&&f[3].test(p.name+" "+((catBy(p.cat)||{}).name||"")));
+const festDays=f=>{ const t=new Date(); t.setHours(0,0,0,0); const d=f[2].map(x=>Math.round((new Date(x+"T00:00:00")-t)/864e5)).filter(n=>n>=0); return d.length?Math.min(...d):1e9; };
+function festBody(i){
+  const f=FESTS[i], l=festList(f), d=festDays(f);
+  const when=d===0?"Today!":d<1e9?`${d} day${d===1?"":"s"} to go`:"All year round";
+  return `<p class="pinfo"><b>${f[0]}</b> · ${when} · ${l.length} pick${l.length===1?"":"s"}</p><div class="grid">${l.slice(0,10).map(card).join("")}</div>`;
+}
+function festPicks(){
+  const tabs=FESTS.map((f,i)=>i).filter(i=>festList(FESTS[i]).length).sort((a,b)=>festDays(FESTS[a])-festDays(FESTS[b]));
+  if(!tabs.length) return "";
+  return `<section class="blk wrap"><div class="pshop"><div class="sh"><h2>Festival picks</h2></div><p class="psub">Get ready for your next celebration.</p>
+    <div class="pchips">${tabs.map((i,k)=>`<button type="button" data-fest="${i}" aria-pressed="${!k}">${FESTS[i][1]} ${FESTS[i][0]}</button>`).join("")}</div><div id="festBody">${festBody(tabs[0])}</div></div></section>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-fest]"); if(!b) return;
+  b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.getElementById("festBody").innerHTML=festBody(+b.dataset.fest);
+});
+/* Category banners slide by themselves. Change 4000 for speed (milliseconds). */
+let promoWait=0;
+["touchstart","touchend","pointerdown","wheel"].forEach(n=>document.addEventListener(n,e=>{ if(e.target.closest&&e.target.closest("section:has(.cpromos)")) promoWait=Date.now()+6000; },{passive:true}));
+setInterval(()=>{
+  const r=$(".srow.cpromos");
+  if(!r||document.hidden||Date.now()<promoWait||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=r.closest("section"), q=r.getBoundingClientRect();
+  if(q.bottom<0||q.top>innerHeight||box.contains(document.activeElement)||(matchMedia("(hover:hover)").matches&&box.matches(":hover"))) return;
+  if(r.scrollLeft+r.clientWidth>=r.scrollWidth-5) r.scrollTo({left:0,behavior:"smooth"});
+  else if(r.children.length>1) r.scrollBy({left:r.children[1].offsetLeft-r.children[0].offsetLeft,behavior:"smooth"});
+},4000);
+/* Category showcase: tall picture banner with 4 products beside it.
+   The banner uses the category's picture from admin, else one of its product photos. */
+const SHOW_ROWS=3;   // how many categories get a row
+const SHOW_TEXT=[[/brooch/i,"Statement brooches for weddings, festivals and gifting."],[/decor/i,"Handmade touches that brighten every corner of your home."],[/wedding/i,"Thoughtful pieces for every wedding ritual."],[/toran/i,"Welcome guests with a festive doorway."],[/pooja|puja/i,"Beautiful essentials for your temple and daily pooja."],[/bangle|bracelet/i,"Pretty pieces to complete your festive look."]];
+function showRows(){
+  return CATEGORIES.map(c=>({c,l:PRODUCTS.filter(p=>p.cat===c.slug&&!p.out)})).filter(x=>x.l.length>1).sort((a,b)=>b.l.length-a.l.length).slice(0,SHOW_ROWS).map(({c,l})=>{
+    const list=l.slice().sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.id-a.id);
+    const cover=c.img?null:list.slice().reverse().find(p=>p.imgs&&p.imgs[0]);
+    const src=c.img||(cover&&cover.imgs[0]);
+    const rest=list.length>4?list.filter(p=>p!==cover):list;
+    const text=(SHOW_TEXT.find(x=>x[0].test(c.name))||[0,"Handpicked, handmade designs for every occasion."])[1];
+    return `<section class="blk wrap"><div class="sh"><h2>${esc(c.name)}</h2><a href="#/c/${c.slug}">View all →</a></div><div class="show">
+      <a class="showb" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<i>${c.icon}</i>`}<div><h3>${esc(c.name)}</h3><p>${text}</p><span>From ${money(Math.min(...l.map(p=>p.price)))} →</span></div></a>
+      <div class="showl">${rest.slice(0,4).map(card).join("")}</div></div></section>`;
+  }).join("");
+}
 /* Closing sections of the home page */
 function closing(){
   const li=a=>a.map(t=>`<li>${t}</li>`).join("");
@@ -1658,6 +1750,8 @@ function homeView(){
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
       <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.img?`linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7)),url('${esc(c.img)}') center/cover`:c.grad}">${c.img?"":`<span class="art">${c.icon}</span>`}<h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
     ${rowSection("New arrivals", PRODUCTS.filter(p=>p.isNew), "#/all")}
+    ${festPicks()}
+    ${showRows()}
     ${clipRow()}
     <section class="blk wrap"><div class="promo"><div><h3>Welcome offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME.label)}. Valid with Pay now.</p></div><code>WELCOME</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>

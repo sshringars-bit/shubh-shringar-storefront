@@ -671,9 +671,9 @@ header .logo img{height:128px;max-width:200px}
 <style>
 .lbox{position:fixed;inset:0;z-index:200;background:rgba(15,10,12,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 .lbox img{max-width:92vw;max-height:92vh}
-@media(min-width:761px){
- body,input,select,textarea,button,.btn,.ibtn,h1,h2,h3,h4,.serif,.slide h1,.coltile h3,.panel h2,.wl-ov h2,.wl-form h2,.cpromo h3{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
-}
+/* Same font on phones and computers */
+body,input,select,textarea,button,.btn,.ibtn,h1,h2,h3,h4,.serif,.slide h1,.coltile h3,.panel h2,.wl-ov h2,.wl-form h2,.cpromo h3{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.lux,.lux .price,.lux .price s,.lux .price small,.lux .acc summary{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
 @media(min-width:821px){
  .dpdp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:48px;margin:10px auto 30px;width:100%}
  .dpdp .gal{position:sticky}
@@ -2467,7 +2467,7 @@ function route(){
 
 /* ---------- static parts ---------- */
 function buildChrome(){
-  $("#topbar").textContent = `✨ Free shipping above ${money(CONFIG.freeShipAbove)} · Free handmade gift above ${money(CONFIG.giftAbove)} · Order easily on WhatsApp ✨`;
+  $("#topbar").textContent = `✨ Free shipping above ${money(CONFIG.freeShipAbove)} · Free handmade gift above ${money(CONFIG.giftAbove)} · Pay by UPI, Credit/Debit Card, Net Banking or Wallet · Or order directly on WhatsApp ✨`;
   $("#nav").innerHTML = `<a href="#/" data-k="">Home</a><a href="#/all" data-k="all">All products</a><span class="sep"></span>` +
     CATEGORIES.map(c=>`<a href="#/c/${c.slug}" data-k="c/${c.slug}">${esc(c.name)}</a>`).join("") + `<span class="sep"></span>` +
     COLLECTIONS.map(c=>`<a href="#/col/${c.slug}" data-k="col/${c.slug}">${esc(c.name)}</a>`).join("");

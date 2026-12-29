@@ -936,6 +936,114 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
  .navrow a{padding:9px 11px}
 }
 </style>
+<!-- Category page banner and chips -->
+<style>
+.chero{display:flex;min-height:250px;border-radius:20px;overflow:hidden;background:linear-gradient(120deg,#2e0b14,#641f2e);color:#fff;border:1px solid #c6a15b}
+.ctxt{flex:1;min-width:0;padding:32px 36px;align-self:center}
+.ctxt h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;color:#f6e7c1}
+.ctxt p{font-size:15px;line-height:1.55;margin:12px 0 18px;max-width:520px;color:#f3e6e8}
+.ctxt span{display:inline-block;border:1px solid rgba(236,217,174,.45);background:rgba(255,255,255,.08);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;margin:0 8px 8px 0}
+.cpics{flex:0 0 52%;display:flex;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.cpics img{flex:1;min-width:0;height:100%;max-height:300px;object-fit:cover}
+.cchips{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 8px;scrollbar-width:thin;position:relative}
+.cchips a{flex:none;display:flex;align-items:center;gap:10px;min-width:170px;max-width:230px;padding:7px 18px 7px 8px;border-radius:14px;border:2px solid transparent;background:#f8e2b8;color:#2a1c1f;font-size:13.5px;line-height:1.25}
+.cchips a:nth-child(5n+2){background:#f7d9dd}
+.cchips a:nth-child(5n+3){background:#dfe9cf}
+.cchips a:nth-child(5n+4){background:#e6dbf6}
+.cchips a:nth-child(5n){background:#d3ebe5}
+.cchips img,.cchips i{width:48px;height:48px;flex:none;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+.cchips a:first-child{min-width:0;background:#4a1420;color:#f6e7c1}
+.cchips a.on{border-color:#a8813c;box-shadow:0 4px 12px rgba(58,15,26,.18)}
+.cchips a.on b::after{content:" ✓";color:#a81f3a}
+.cchips a:first-child.on b::after{color:#f6e7c1}
+.cshow{font-weight:700;color:var(--brand)}
+@media(max-width:700px){
+ .chero{flex-direction:column;min-height:0;border-radius:16px}
+ .ctxt{padding:20px 18px 8px}
+ .ctxt p{font-size:13px;margin:8px 0 12px}
+ .ctxt span{font-size:11px;padding:5px 10px;margin:0 4px 6px 0}
+ .cpics{flex:none;height:120px;-webkit-mask-image:none;mask-image:none}
+ .cchips a{min-width:0;padding-right:14px;font-size:12px}
+ .cchips img,.cchips i{width:38px;height:38px;font-size:20px}
+}
+</style>
+<!-- Premium maroon look for the sliding category banners: delete this block to undo -->
+<style>
+.cpromo,.cpromo:nth-child(even){position:relative;color:#fff;background:linear-gradient(140deg,#5a1a28,#2e0b14);border:1px solid #c6a15b;padding:28px 26px 22px}
+.cpromo:nth-child(even){background:linear-gradient(140deg,#a3495c,#732739)}
+.cpromo::before{content:"";position:absolute;inset:9px;border:1px solid rgba(236,217,174,.45);border-radius:11px;pointer-events:none}
+.cpromo small,.cpromo:nth-child(even) small{color:#f0d596;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.cpromo h3{color:#fff8e7}
+.cpromo p{opacity:.92}
+.cpromo strong{color:#f6e3b4}
+.cpromo .pgo,.cpromo:nth-child(even) .pgo{background:linear-gradient(135deg,#f6e3b4,#c99a4a);color:#2e0b14}
+.cpromo .pshot i{rotate:none;border:3px solid #d9bd7c;box-shadow:0 12px 26px rgba(20,4,8,.35)}
+.cpromo .ptag{left:8px;right:8px;background:#fffaf0;border:1px solid #d9bd7c}
+.cpromo .pmini i{border:1px solid #d9bd7c}
+.cpromo .pfoot{border-top-color:rgba(236,217,174,.4)}
+@media(max-width:420px){.cpromo,.cpromo:nth-child(even){padding:18px 16px}}
+</style>
+<!-- Luxury Top Categories: delete this block to undo -->
+<style>
+#app .topcat{background:radial-gradient(circle at 15% 0,#6d2133,#3a0f1a 55%,#24070f);border:1px solid #c6a15b;border-radius:24px;padding:28px 22px 24px;box-shadow:0 22px 50px rgba(58,15,26,.28);max-width:1208px}
+.topcat .sh{margin-bottom:20px}
+.topcat .sh em{display:block;font-style:normal;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:#d9bd7c;margin-bottom:4px}
+#app .topcat .sh h2{font-size:clamp(28px,3.6vw,40px);background:linear-gradient(100deg,#c99a4a,#fff0c2 25%,#c99a4a 50%,#fff0c2 75%,#c99a4a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tgold 7s linear infinite}
+.topcat .sh a{border:1px solid #d9bd7c;color:#f6e3b4;border-radius:999px;padding:9px 18px;transition:background .3s,color .3s}
+.topcat .sh a:hover{background:#f6e3b4;color:#2e0b14}
+.topcat .mosaic{gap:14px}
+.topcat .mtile{border:1px solid #d9bd7c;border-radius:16px;background:#2e0b14;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:tin .8s cubic-bezier(.16,1,.3,1) both}
+.topcat .mtile:nth-child(2){animation-delay:.07s}.topcat .mtile:nth-child(3){animation-delay:.14s}.topcat .mtile:nth-child(4){animation-delay:.21s}.topcat .mtile:nth-child(5){animation-delay:.28s}.topcat .mtile:nth-child(6){animation-delay:.35s}.topcat .mtile:nth-child(7){animation-delay:.42s}.topcat .mtile:nth-child(8){animation-delay:.49s}.topcat .mtile:nth-child(n+9){animation-delay:.56s}
+.topcat .mtile img{transition:scale .9s cubic-bezier(.16,1,.3,1)}
+.topcat .mtile:first-child img{animation:tzoom 14s ease-in-out infinite alternate}
+.topcat .mtile::before{content:"";position:absolute;inset:7px;border:1px solid rgba(246,227,180,.7);border-radius:11px;z-index:2;pointer-events:none}
+.topcat .mtile::after{content:"";position:absolute;z-index:3;top:-20%;bottom:-20%;left:-60%;width:35%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.45),transparent);rotate:18deg;pointer-events:none;animation:tshine 7s ease-in-out infinite}
+.topcat .mtile:nth-child(3n+2)::after{animation-delay:1.4s}.topcat .mtile:nth-child(3n)::after{animation-delay:2.8s}
+.topcat .mtile b{z-index:1;border-radius:0;padding:40px 8px 14px;background:linear-gradient(transparent,rgba(46,11,20,.86) 55%,#2e0b14);color:#fff3d1;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.02em}
+.topcat .mtile b small{display:block;margin-top:3px;font:500 10.5px Jost,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d9bd7c}
+.topcat .mtile:first-child b{font-size:clamp(28px,3vw,38px);padding:70px 10px 22px}
+.topcat .mtile:first-child b small{font-size:12px}
+@media(hover:hover){.topcat .mtile:hover{transform:translateY(-7px);box-shadow:0 0 0 2px #f6e3b4,0 20px 36px rgba(0,0,0,.5)}.topcat .mtile:hover img{scale:1.1}}
+@keyframes tgold{to{background-position:-300% 0}}
+@keyframes tin{from{opacity:0;translate:0 30px;scale:.94}}
+@keyframes tzoom{to{transform:scale(1.08)}}
+@keyframes tshine{0%,65%{left:-60%}90%,100%{left:140%}}
+@media(max-width:760px){
+ #app .topcat{margin:12px 10px;width:auto!important;align-self:stretch;padding:18px 12px;border-radius:18px}
+ #app .topcat .mosaic{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 10px!important}
+ #app .topcat .mtile,#app .topcat .mtile:first-child{border:0;background:none;box-shadow:none}
+ #app .topcat .mtile::before,#app .topcat .mtile::after{display:none}
+ #app .topcat .mtile img,#app .topcat .mtile .mic{aspect-ratio:4/5!important;border:2px solid #d9bd7c;border-radius:999px 999px 14px 14px!important;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:none!important}
+ #app .topcat .mtile b,#app .topcat .mtile:first-child b{font-size:13.5px!important;color:#fff3d1;line-height:1.2}
+ #app .topcat .mtile b small,#app .topcat .mtile:first-child b small{font-size:8.5px;letter-spacing:.1em}
+}
+</style>
+<!-- Gift sets, customer reviews and Our story -->
+<style>
+#app:has(.love)~#share-experience{display:none}
+.gsets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.gset{display:flex;flex-direction:column;gap:10px;background:#fffdf9;border:1px solid #c6a15b;border-radius:18px;padding:20px;box-shadow:0 10px 26px rgba(58,15,26,.1)}
+.gset h3{font-size:24px;color:var(--brand)}
+.gset>p{font-size:13px;color:var(--muted)}
+.gpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:11.5px;line-height:1.3}
+.gpics i{display:flex;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--accent-soft);align-items:center;justify-content:center;font-size:30px;font-style:normal}
+.gpics img{width:100%;height:100%;object-fit:cover}
+.gpics span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.gtot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;border-top:1px dashed #c6a15b;padding-top:10px;font-size:13px}
+.gtot b{font-size:21px}
+.gask{text-align:center;font-size:12.5px;text-decoration:underline;color:var(--brand)}
+.lgridr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-bottom:14px}
+.lcard{background:#fffdf9;border:1px solid #e6d9c0;border-radius:14px;padding:6px 16px 14px}
+.lcard .rvw{border:0}.lcard>a{font-size:12.5px;font-weight:700;color:var(--brand)}
+.lask{text-align:center;border:1px dashed #c6a15b;border-radius:16px;padding:20px}.lask p{margin-bottom:12px}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:30px;align-items:center;background:linear-gradient(135deg,#4a1420,#2e0b14);color:#fff;border:1px solid #c6a15b;border-radius:22px;padding:30px}
+.story img{width:100%;max-width:300px;justify-self:center;background:#fffaf0;border-radius:999px 999px 18px 18px;border:2px solid #d9bd7c;padding:18px}
+.story em{font-style:normal;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#d9bd7c}
+#app .story h2{color:#f6e3b4;margin:6px 0 12px}
+.story p{margin-bottom:10px;color:#f3e6e8}
+.story a{display:inline-block;margin-top:6px;border:1px solid #d9bd7c;border-radius:999px;padding:9px 18px;color:#f6e3b4;font-weight:600;font-size:13px}
+@media(max-width:700px){.story{grid-template-columns:minmax(0,1fr);text-align:center;padding:22px 18px;gap:18px}.story img{max-width:200px}}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->
@@ -1513,9 +1621,10 @@ function ticker(){
 }
 /* Category tile: uses the category's picture if it has one, else a product photo from it, else its icon */
 const gicon = c => c.img ? `<img class="gimg" src="${esc(c.img)}" alt="">` : c.icon;
+const catCount=c=>{ const n=PRODUCTS.filter(p=>p.cat===c.slug).length; return n?`${n} design${n===1?"":"s"}`:"Explore"; };
 function tileCat(c){
   const p=PRODUCTS.find(p=>p.cat===c.slug&&p.imgs&&p.imgs[0]), src=c.img||(p&&p.imgs[0]);
-  return `<a class="mtile" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="mic">${c.icon}</span>`}<b>${esc(c.name)}</b></a>`;
+  return `<a class="mtile" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="mic">${c.icon}</span>`}<b>${esc(c.name)}<small>${catCount(c)}</small></b></a>`;
 }
 /* Shop by price: change the budgets here (name, lowest price, highest price) */
 const BANDS=[["Under ₹100",0,99],["₹100 – ₹199",100,199],["₹200 – ₹299",200,299],["₹300 – ₹499",300,499],["₹500 & above",500,Infinity]];
@@ -1633,7 +1742,7 @@ setInterval(()=>{
 /* Category showcase: tall picture banner with 4 products beside it.
    The banner uses the category's picture from admin, else one of its product photos. */
 const SHOW_ROWS=3;   // how many categories get a row
-const SHOW_TEXT=[[/brooch/i,"Statement brooches for weddings, festivals and gifting."],[/decor/i,"Handmade touches that brighten every corner of your home."],[/wedding/i,"Thoughtful pieces for every wedding ritual."],[/toran/i,"Welcome guests with a festive doorway."],[/pooja|puja/i,"Beautiful essentials for your temple and daily pooja."],[/bangle|bracelet/i,"Pretty pieces to complete your festive look."]];
+const SHOW_TEXT=[[/brooch/i,"Statement brooches for weddings, festivals and gifting."],[/decor/i,"Handmade touches that brighten every corner of your home."],[/wedding/i,"Thoughtful pieces for every wedding ritual."],[/toran/i,"Welcome guests with a festive doorway."],[/dress|poshak/i,"Beautiful dresses and shringar for your deity."],[/pooja|puja/i,"Beautiful essentials for your temple and daily pooja."],[/bangle|bracelet/i,"Pretty pieces to complete your festive look."]];
 function showRows(){
   return CATEGORIES.map(c=>({c,l:PRODUCTS.filter(p=>p.cat===c.slug&&!p.out)})).filter(x=>x.l.length>1).sort((a,b)=>b.l.length-a.l.length).slice(0,SHOW_ROWS).map(({c,l})=>{
     const list=l.slice().sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.id-a.id);
@@ -1773,6 +1882,68 @@ function watchClips(){
   clipWatch = new IntersectionObserver(list => { list.forEach(x => seenClips[x.intersectionRatio >= .6 ? "add" : "delete"](x.target)); playSeen(); }, {threshold:[0,.6]});
   $$(".vbox").forEach(b => clipWatch.observe(b));
 }
+/* Cuts off plain white edges that are part of a category photo, so it fills its frame */
+const trimmed={};
+function trimEdges(src){
+  return trimmed[src]||(trimmed[src]=new Promise(done=>{
+    const im=new Image();
+    im.onerror=()=>done(src);
+    im.onload=()=>{ try{
+      const w=200, h=Math.max(1,Math.round(200*im.height/im.width)), c=document.createElement("canvas"), g=c.getContext("2d");
+      c.width=w; c.height=h; g.drawImage(im,0,0,w,h);
+      const d=g.getImageData(0,0,w,h).data;
+      const white=(x,y)=>{ const i=(y*w+x)*4; return d[i+3]<10||(d[i]>242&&d[i+1]>242&&d[i+2]>242); };
+      const blank=(len,at)=>{ let n=0; for(let k=0;k<len;k++) if(at(k)) n++; return n>=len*.98; };
+      const edge=(max,len,at)=>{ let n=0; while(n<max&&blank(len,k=>at(n,k))) n++; return n>2?n+1:0; };
+      const mx=Math.round(w*.25), my=Math.round(h*.25);
+      const l=edge(mx,h,(n,k)=>white(n,k)), r=edge(mx,h,(n,k)=>white(w-1-n,k)), t=edge(my,w,(n,k)=>white(k,n)), b=edge(my,w,(n,k)=>white(k,h-1-n));
+      if(!(l||r||t||b)) return done(src);
+      const k=im.width/w, sw=(w-l-r)*k, sh=(h-t-b)*k, z=Math.min(1,900/Math.max(sw,sh));
+      c.width=Math.round(sw*z); c.height=Math.round(sh*z);
+      g.drawImage(im,l*k,t*k,sw,sh,0,0,c.width,c.height);
+      done(c.toDataURL("image/jpeg",.9));
+    }catch(e){ done(src); } };
+    im.src=src;
+  }));
+}
+function trimPhotos(){
+  $$(".mtile img,.showb>img").forEach(el=>{ const src=el.getAttribute("src"); trimEdges(src).then(x=>{ if(x!==src) el.src=x; }); });
+}
+/* Gift and bridal sets: one in-stock product from each kind listed. Prices are the normal prices added up. */
+const GIFT_SETS=[
+  ["Bridal set","💍","For the bride and the wedding rituals.",[/brooch/i,/bangle|bracelet/i,/wedding/i]],
+  ["Festive home set","🪔","Dress up your doorway and home.",[/toran|bandhanwar/i,/decor/i,/pooja|puja/i]],
+  ["Devotion set","🦚","For your temple and daily seva.",[/laddu|gopal/i,/mata/i,/pooja|puja/i]]
+];
+const setItems=x=>{ const got=[]; x[3].forEach(re=>{ const p=PRODUCTS.filter(p=>!p.out&&!got.includes(p)&&re.test((catBy(p.cat)||{}).name||"")).sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.id-a.id)[0]; if(p) got.push(p); }); return got; };
+function giftSets(){
+  const cards=GIFT_SETS.map(x=>{
+    const l=setItems(x); if(l.length<2) return "";
+    return `<div class="gset"><h3>${x[1]} ${x[0]}</h3><p>${x[2]}</p><div class="gpics">${l.map(p=>`<a href="#/p/${p.id}"><i>${thumb(p)}</i><span>${esc(p.name)}</span><b>${money(p.price)}</b></a>`).join("")}</div>
+      <div class="gtot">Set of ${l.length}<b>${money(l.reduce((n,p)=>n+p.price,0))}</b></div>
+      <button type="button" class="btn" data-set="${l.map(p=>p.id).join(",")}">Add set to cart</button>
+      <a class="gask" target="_blank" rel="noopener" href="${waLink(`Hello, I would like the ${x[0]} with gift packing:\n${l.map(p=>"- "+p.name).join("\n")}`)}">Ask for gift packing on WhatsApp</a></div>`;
+  }).join("");
+  return cards?`<section class="blk wrap"><div class="sh"><h2>Gifting &amp; bridal sets</h2></div><div class="gsets">${cards}</div></section>`:"";
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-set]"); if(!b) return;
+  if(window.sscGate&&window.sscGate(()=>toast("You are logged in. Please tap again."))) return;
+  b.dataset.set.split(",").forEach(id=>addCart(+id,1,false)); toast("Set added to cart"); openCart();
+});
+/* Customer proof: shows only the reviews you add to products in admin */
+function customerLove(){
+  const all=PRODUCTS.flatMap(p=>(p.reviews||[]).map(r=>({r,p}))).slice(-6).reverse();
+  return `<section class="blk wrap love"><div class="sh"><h2>${all.length?"Loved by our customers":"Share your Shubh Shringar moment"}</h2></div>
+    ${all.length?`<div class="lgridr">${all.map(({r,p})=>`<div class="lcard">${reviewHtml(r)}<a href="#/p/${p.id}">${esc(p.name)} →</a></div>`).join("")}</div>`:""}
+    <div class="lask"><p>Bought from us? Send a photo and a few words on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${waLink("Hello, here is my review and photo. You may show them on your website (yes/no): ")}">📷 Send my photo review</a></div></section>`;
+}
+function ourStory(){
+  return `<section class="blk wrap"><div class="story"><img src="images/site-5.png" alt="${esc(CONFIG.store)}" loading="lazy"><div><em>✦ Our story ✦</em><h2>Crafted with love, made by hand</h2>
+    <p>Shubh Shringar Creations is a Delhi-based store for handcrafted brooches, wedding articles, home decor, toran, pooja articles, bangles and bracelets.</p>
+    <p>Everything we sell is chosen and crafted with love, to make your celebrations and your home feel special.</p>
+    <a href="#/page/about">More about us →</a></div></div></section>`;
+}
 function homeView(){
   setTitle("");
   app.innerHTML = `
@@ -1781,9 +1952,10 @@ function homeView(){
     <div class="wrap terms"><strong>Good to know</strong><div><span>🚚</span><p><small>Delivery</small><b>Across India</b></p></div><div><span>📦</span><p><small>Free shipping</small><b>On ₹${CONFIG.freeShipAbove} and above</b></p></div><div><span>🎁</span><p><small>Gifting</small><b>Gift packing available</b></p></div><div><span>💬</span><p><small>Ordering</small><b>Easy on WhatsApp</b></p></div><div><span>🤲</span><p><small>Craft</small><b>Handmade with love</b></p></div></div>
     ${arrivals()}
     ${promos()}
-    <section class="blk wrap topcat"><div class="sh"><h2>Top Categories</h2><a href="#/all">All products →</a></div>
+    <section class="blk wrap topcat"><div class="sh"><div><em>✦ Handcrafted with love ✦</em><h2>Top Categories</h2></div><a href="#/all">All products →</a></div>
       <div class="mosaic">${CATEGORIES.map(tileCat).join("")}</div></section>
     ${rowSection("Bestsellers", PRODUCTS.filter(p=>p.best), "#/all")}
+    ${giftSets()}
     ${priceShop()}
     <section class="blk wrap"><div class="sh"><h2>Our collections</h2></div>
       <div class="colgrid">${COLLECTIONS.map(c=>`<a class="coltile" href="#/col/${c.slug}" style="background:${c.img?`linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7)),url('${esc(c.img)}') center/cover`:c.grad}">${c.img?"":`<span class="art">${c.icon}</span>`}<h3>${esc(c.name)}</h3><span>${PRODUCTS.filter(p=>(p.coll||[]).includes(c.slug)).length} items · Shop now →</span></a>`).join("")}</div></section>
@@ -1793,20 +1965,38 @@ function homeView(){
     ${clipRow()}
     <section class="blk wrap"><div class="promo"><div><h3>Welcome offer</h3><p>Use code at checkout: ${esc(CONFIG.coupons.WELCOME.label)}. Valid with Pay now.</p></div><code>WELCOME</code></div></section>
     <section class="blk wrap"><div class="promo" style="border-style:solid"><div><h3>Get new designs and offers on WhatsApp</h3><p>Tap below and say hello. We will keep you updated.</p></div><a class="btn wa" target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store+", please add me to your updates list.")}">💬 Join on WhatsApp</a></div></section>
+    ${customerLove()}
+    ${ourStory()}
     ${reach()}
     ${closing()}`;
   startSlider();
   watchClips();
+  trimPhotos();
 }
 
 function listingView(title, list, crumbItems){
   setTitle(title); curList = list; LS = {sort:"pop", price:"all"};
-  app.innerHTML = `${crumbs(crumbItems)}<div class="wrap">
-    <div class="lhead"><h1>${esc(title)} <small id="lcount"></small></h1>
+  const hero = /^#\/(all$|c\/|col\/)/.test(location.hash);
+  app.innerHTML = `${crumbs(crumbItems)}<div class="wrap">${hero?catHero(title,list)+catChips():""}
+    <div class="lhead">${hero?`<p class="cshow">Products <small id="lcount"></small></p>`:`<h1>${esc(title)} <small id="lcount"></small></h1>`}
       <select id="sort" aria-label="Sort products"><option value="pop">Sort: Featured</option><option value="lh">Price: low to high</option><option value="hl">Price: high to low</option><option value="disc">Biggest discount</option><option value="az">Name: A to Z</option></select></div>
     <div class="chips" id="chips">${[["all","All prices"],["u300","Under ₹300"],["m","₹300 - ₹600"],["h","₹600 - ₹1000"],["x","Above ₹1000"]].map(([v,l])=>`<button data-act="pf" data-v="${v}" class="${v==="all"?"on":""}">${l}</button>`).join("")}</div>
     <div class="grid" id="lgrid"></div></div>`;
   drawList();
+  const on=$(".cchips a.on"); if(on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth/2 + on.clientWidth/2;
+}
+/* Top of a category page: banner with product photos, then the category chips */
+function catHero(title,list){
+  const pics=list.filter(p=>p.imgs&&p.imgs[0]).slice(0,3);
+  const text=location.hash==="#/all"?"Our full range of handmade pieces for weddings, pooja, gifting and your home.":(SHOW_TEXT.find(x=>x[0].test(title))||[0,"Handpicked, handmade designs for every occasion."])[1];
+  return `<div class="chero"><div class="ctxt"><h1>${esc(title)}</h1><p>${text}</p><div><span>📦 ${list.length} product${list.length===1?"":"s"}</span><span>🧾 Inclusive of all taxes</span><span>🚚 Free shipping on ${money(CONFIG.freeShipAbove)}+</span></div></div>${pics.length?`<div class="cpics">${pics.map(p=>`<img src="${esc(p.imgs[0])}" alt="">`).join("")}</div>`:""}</div>`;
+}
+function catChips(){
+  const chip=(href,name,pic)=>`<a href="${href}" class="${location.hash===href?"on":""}">${pic}<b>${esc(name)}</b></a>`;
+  return `<nav class="cchips" aria-label="Categories">${chip("#/all","All","<i>▦</i>")}${CATEGORIES.map(c=>{
+    const q=PRODUCTS.find(p=>p.cat===c.slug&&p.imgs&&p.imgs[0]), src=c.img||(q&&q.imgs[0]);
+    return chip("#/c/"+c.slug,c.name,src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<i>${c.icon}</i>`);
+  }).join("")}</nav>`;
 }
 function drawList(){
   const R = {all:[0,1e9], u300:[0,299.99], m:[300,600], h:[600.01,1000], x:[1000.01,1e9]}[LS.price];
@@ -2271,7 +2461,7 @@ function route(){
   $$("#bnav [data-b]").forEach(x => x.classList.toggle("on", x.dataset.b === bk));
   $$("#rcats a").forEach(x => x.classList.toggle("on", x.dataset.k === cur));
   const sel = $("#rcats a.on"); if(sel) $("#rcats").scrollLeft = sel.offsetLeft - $("#rcats").clientWidth/2 + sel.clientWidth/2;
-  $("#rcats").style.display = ["p","checkout","track","page"].includes(r) ? "none" : "";
+  $("#rcats").style.display = ["p","checkout","track","page","all","c","col"].includes(r) ? "none" : "";
   window.scrollTo(0,0);
 }
 

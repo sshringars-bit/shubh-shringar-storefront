@@ -932,8 +932,11 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 <!-- Top menu: show every category, wrapping to a second line when needed -->
 <style>
 @media(min-width:641px){
- .navrow{flex-wrap:wrap;justify-content:center;overflow:visible}
- .navrow a{padding:9px 11px}
+ .navrow{display:block;text-align:center;overflow:visible;text-wrap:balance;padding-top:10px;padding-bottom:8px}
+ .navrow a{display:inline-block;margin:2px 1px;padding:8px 11px}
+ /* categories on top, collections below, with a thin line between */
+ .navrow .sep{display:none}
+ .navrow .sep.row{display:block;width:auto;height:1px;margin:5px 24px;background:rgba(198,161,91,.4)}
 }
 </style>
 <!-- Category page banner and chips -->
@@ -1043,6 +1046,17 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 .story p{margin-bottom:10px;color:#f3e6e8}
 .story a{display:inline-block;margin-top:6px;border:1px solid #d9bd7c;border-radius:999px;padding:9px 18px;color:#f6e3b4;font-weight:600;font-size:13px}
 @media(max-width:700px){.story{grid-template-columns:minmax(0,1fr);text-align:center;padding:22px 18px;gap:18px}.story img{max-width:200px}}
+</style>
+<!-- Premium bottom bar. Delete this style block to undo the colours. -->
+<style id="premiumBar">
+#bnav{background:linear-gradient(180deg,#5a1a29,#3a0f1a);border-top:1.5px solid #c99a4a;border-radius:20px 20px 0 0;box-shadow:0 -6px 20px rgba(58,15,26,.28)}
+#bnav>a,#bnav>button{color:#ecd9ae;font-weight:600;letter-spacing:.02em;z-index:1;-webkit-tap-highlight-color:transparent}
+#bnav i svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bnav>.on{color:#3a0f1a}
+#bnav>.on:not(.gl *){background:linear-gradient(135deg,#f6e3b4,#c99a4a)}
+#bnav.gl>.on{background:transparent}
+body #bnav.gl>.gpill{background:linear-gradient(135deg,#f6e3b4,#c99a4a);box-shadow:0 3px 10px rgba(201,154,74,.4);z-index:0}
+#bnav b{background:#fff;color:#4a1420;border:1.5px solid #c99a4a}
 </style>
 </head>
 <body>
@@ -1256,6 +1270,34 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to view this store.</p></noscript>
 
 <div class="topbar" id="topbar"></div>
+<!-- New Year countdown (India time). Delete from here to the end of its script to remove. -->
+<div id="nyc" role="timer" aria-label="Countdown to New Year 2027" hidden></div>
+<style>
+#nyc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:10px 12px;background:linear-gradient(90deg,#1b2342,#4a1420,#1b2342);color:#f6e3b4;font:700 15px/1.3 system-ui,sans-serif;text-align:center}
+#nyc[hidden]{display:none}
+#nyc .units{display:flex;gap:8px}
+#nyc .units span{min-width:54px;padding:4px 6px;border:1px solid #c99a4a;border-radius:8px;font-size:11px;font-weight:500}
+#nyc .units b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+<script>
+(function(){
+  var box=document.getElementById("nyc"), goal=Date.parse("2027-01-01T00:00:00+05:30"), end=goal+2*864e5;
+  function two(n){return (n<10?"0":"")+n}
+  function tick(){
+    var now=Date.now(), left=Math.ceil((goal-now)/1000);
+    if(now>=end){box.hidden=true;return}
+    box.hidden=false;
+    if(left<=0){box.textContent="🎆 Happy New Year 2027! 🎆";}
+    else{
+      var v=[[Math.floor(left/86400),"Days"],[Math.floor(left/3600)%24,"Hours"],[Math.floor(left/60)%60,"Minutes"],[left%60,"Seconds"]];
+      if(!v[0][0])v.shift();
+      box.innerHTML='<div>🎉 New Year 2027 begins in</div><div class="units">'+v.map(function(u){return "<span><b>"+two(u[0])+"</b>"+u[1]+"</span>"}).join("")+"</div>";
+    }
+    setTimeout(tick,1000-Date.now()%1000);
+  }
+  tick();
+})();
+</script>
 
 <header>
   <div class="hrow">
@@ -1301,11 +1343,11 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 </aside>
 <div class="toast" id="toast" role="status"></div>
 <nav class="bnav" id="bnav" aria-label="Quick menu">
-  <a href="#/" data-b="home"><i>🏠</i>Home</a>
-  <button type="button" data-act="cats" data-b="cats"><i>🗂️</i>Categories</button>
-  <button type="button" data-act="cart" data-b="bcart"><i>🛒</i>Cart<b id="bcc" style="display:none">0</b></button>
-  <button type="button" data-b="account" onclick="document.getElementById('hAcc').click()"><i>👤</i>Account</button>
-  <a href="https://wa.me/919625645719" target="_blank" rel="noopener"><i>💬</i>Help</a>
+  <a href="#/" data-b="home"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7.5L21 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></i>Home</a>
+  <button type="button" data-act="cats" data-b="cats"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></i>Categories</button>
+  <button type="button" data-act="cart" data-b="bcart"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg></i>Cart<b id="bcc" style="display:none">0</b></button>
+  <button type="button" data-b="account" onclick="document.getElementById('hAcc').click()"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6"/></svg></i>Account</button>
+  <a href="https://wa.me/919625645719" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1.300-4.200A8.500 8.500 0 1 1 8.400 18.800z"/><path d="M8.500 11.500h.010M12 11.500h.010M15.500 11.500h.010"/></svg></i>Help</a>
 </nav>
 <aside class="csheet" id="csheet" aria-label="Categories"></aside>
 
@@ -2473,8 +2515,8 @@ function route(){
 function buildChrome(){
   $("#topbar").textContent = `✨ Free shipping above ${money(CONFIG.freeShipAbove)} · Free handmade gift above ${money(CONFIG.giftAbove)} · Pay by UPI, Credit/Debit Card, Net Banking or Wallet · Or order directly on WhatsApp ✨`;
   $("#nav").innerHTML = `<a href="#/" data-k="">Home</a><a href="#/all" data-k="all">All products</a><span class="sep"></span>` +
-    CATEGORIES.map(c=>`<a href="#/c/${c.slug}" data-k="c/${c.slug}">${esc(c.name)}</a>`).join("") + `<span class="sep"></span>` +
-    COLLECTIONS.map(c=>`<a href="#/col/${c.slug}" data-k="col/${c.slug}">${esc(c.name)}</a>`).join("");
+    CATEGORIES.map(c=>`<a href="#/c/${c.slug}" data-k="c/${c.slug}">${esc(c.name)}</a>`).join("") + `<span class="sep row"></span>` +
+    COLLECTIONS.filter(c => !CATEGORIES.some(x => x.name.trim().toLowerCase() === c.name.trim().toLowerCase())).map(c=>`<a href="#/col/${c.slug}" data-k="col/${c.slug}">${esc(c.name)}</a>`).join("");
   const soc = Object.entries(CONFIG.social).filter(([k,u])=>u && k!=="instagram" && k!=="facebook" && k!=="youtube").map(([k,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${k[0].toUpperCase()+k.slice(1)}</a>`).join("");
   const ext = u => `target="_blank" rel="noopener" href="${esc(u)}"`;
   const shops = ["Myntra","Amazon","Flipkart","Meesho"].map(n => { const u = INFO[n.toLowerCase()]; return u ? `<a ${ext(u)}>${n} ↗</a>` : `<b>${n}</b>`; }).join("");
@@ -2879,13 +2921,25 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var REST="header .ibtn";  // Wishlist and Cart buttons
   function size(){var r=window.devicePixelRatio||1;w=document.documentElement.clientWidth;h=document.documentElement.clientHeight;c.style.width=w+"px";c.style.height=h+"px";c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
   size();addEventListener("resize",size);
-  for(var i=0,n=w<640?38:80;i<n;i++)flakes.push({star:i%9===0,x:Math.random()*w,y:Math.random()*h-h*0.6,r:1.3+Math.random()*1.5,v:12+Math.random()*16,p:Math.random()*6.3});
-  // six-armed snowflake that turns slowly as it falls
+  // three depths: far flakes are tiny, faint and slow; near ones are bigger, softer and faster
+  for(var i=0,n=w<640?70:160;i<n;i++){
+    var z=Math.pow(Math.random(),1.8);
+    flakes.push({z:z,star:z>0.82&&Math.random()<0.4,x:Math.random()*w,y:Math.random()*h*1.6-h*1.6+h*0.5,
+      r:1+z*3.2,v:16+z*46,p:Math.random()*6.3,s:0.5+Math.random()*1.2,sw:6+Math.random()*16,a:0.5+z*0.45});
+  }
+  // soft round flake drawn once, then reused (the grey-blue edge keeps it visible on white)
+  var soft=document.createElement("canvas");soft.width=soft.height=48;
+  (function(){var g=soft.getContext("2d"),q=g.createRadialGradient(24,24,0,24,24,24);
+    q.addColorStop(0,"rgba(255,255,255,1)");q.addColorStop(0.4,"rgba(244,248,255,.95)");
+    q.addColorStop(0.7,"rgba(165,190,225,.55)");q.addColorStop(1,"rgba(165,190,225,0)");
+    g.fillStyle=q;g.fillRect(0,0,48,48)})();
+  // fine six-armed crystal for a few of the closest flakes
   function snowflake(f){
-    var R=4+f.r*2;
-    x.save();x.translate(f.x,f.y);x.rotate(f.p*0.35);x.strokeStyle="rgba(105,148,215,.9)";x.lineWidth=1.2;x.lineCap="round";x.beginPath();
-    for(var a=0;a<6;a++){x.moveTo(0,0);x.lineTo(0,-R);x.moveTo(-R*0.28,-R*0.85);x.lineTo(0,-R*0.6);x.lineTo(R*0.28,-R*0.85);x.rotate(Math.PI/3)}
-    x.stroke();x.restore();
+    var R=3+f.r*1.5;
+    x.save();x.translate(f.x,f.y);x.rotate(f.p*0.3);x.scale(1,0.55+0.45*Math.abs(Math.cos(f.p*0.7)));x.lineCap="round";x.beginPath();
+    for(var a=0;a<6;a++){x.moveTo(0,0);x.lineTo(0,-R);x.moveTo(-R*0.3,-R*0.8);x.lineTo(0,-R*0.55);x.lineTo(R*0.3,-R*0.8);x.rotate(Math.PI/3)}
+    x.strokeStyle="rgba(140,170,215,.55)";x.lineWidth=2.2;x.stroke();
+    x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=1;x.stroke();x.restore();
   }
   function find(){
     tops=[];
@@ -2916,14 +2970,16 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     x.clearRect(0,0,w,h);x.fillStyle="#fff";x.strokeStyle="rgba(120,160,205,.6)";x.lineWidth=0.6;
     tops.forEach(function(s){s.q=s.el.getBoundingClientRect()});
     flakes.forEach(function(f){
-      var old=f.y;f.y+=f.v*d;f.p+=d;f.x+=Math.sin(f.p)*12*d;
+      var old=f.y;f.y+=f.v*d;f.p+=d*f.s;
+      var wind=(Math.sin(t/4300)+0.6*Math.sin(t/1700))*14*(0.3+f.z); // slow gusts
+      f.x+=(wind+Math.sin(f.p)*f.sw)*d;if(f.x>w+8)f.x=-8;else if(f.x<-8)f.x=w+8;
       var landed=falling&&tops.some(function(s){
         var dx=f.x-s.q.left;if(dx<0||dx>s.q.width)return false;
         var y=surface(s,s.q,dx);if(old>y||f.y<y)return false;
         add(s.p,Math.round(dx/3),1.2);return true;
       });
       if(landed||f.y>h+5){f.y=-5;f.x=Math.random()*w;if(!falling)f.y=1e9}
-      if(f.y<h+5){if(f.star)snowflake(f);else{x.fillStyle="rgba(135,172,230,.8)";x.beginPath();x.arc(f.x,f.y,f.r*1.25,0,6.3);x.fill();x.fillStyle="#fff"}}
+      if(f.y<h+5){x.globalAlpha=f.a;if(f.star)snowflake(f);else x.drawImage(soft,f.x-f.r*1.7,f.y-f.r*1.7,f.r*3.4,f.r*3.4);x.globalAlpha=1;}
     });
     tops.forEach(function(s){
       var q=s.q,p=s.p,n=p.length,i;

@@ -2314,6 +2314,7 @@ function checkoutView(){
       <div class="f2"><div class="fg"><label for="f_city">City *</label><input id="f_city" name="city" autocomplete="address-level2" value="${v("city")}"><div class="err"></div></div>
       <div class="fg"><label for="f_pin">Pincode *</label><input id="f_pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${v("pin")}"><div class="err"></div></div></div>
       <div class="fg"><label for="f_state">State *</label><select id="f_state" name="state"><option value="">Select state</option>${STATES.map(s=>`<option ${saved.state===s?"selected":""}>${s}</option>`).join("")}</select><div class="err"></div></div>
+      <label class="sw"><span><b>🎁 Gift packing</b><small>Request it with your order. We will confirm on WhatsApp.</small></span><input type="checkbox" name="giftpack" value="yes" role="switch"><span class="sw-track" aria-hidden="true"><i></i></span></label>
       <div class="fg"><label for="f_gift">Gift message (optional)</label><textarea id="f_gift" name="giftmsg" rows="2" maxlength="150" placeholder="Is this a gift? Write a short message, up to 150 characters"></textarea><div class="err"></div></div>
       <h2 style="margin-top:8px">Payment</h2>
       <div class="pay">
@@ -2404,6 +2405,7 @@ function placeOrder(d, online){
   msg += `\nShipping: ${t.ship?money(t.ship):"Free"}\n*Total: ${money(t.total)}*\nPayment: ${d.pay}\n\n`;
   msg += `*Customer*\n${d.name.trim()}\nPhone: ${d.phone.trim()}\n${d.email.trim()?`Email: ${d.email.trim()}\n`:""}`;
   msg += `\n*Delivery address*\n${d.addr.trim()}\n${d.city.trim()}, ${d.state} - ${d.pin.trim()}`;
+  if(d.giftpack) msg += `\n\n*Gift packing:* Yes, please`;
   if((d.giftmsg||"").trim()) msg += `\n\n*Gift message*\n${d.giftmsg.trim()}`;
   if(d.note.trim()) msg += `\n\nNote: ${d.note.trim()}`;
   const order = {no, phone: d.phone.trim(), date: now.toLocaleDateString("en-IN"), items, total: t.total, pay: d.pay};
@@ -2412,7 +2414,7 @@ function placeOrder(d, online){
   saveOrder({no, name:d.name.trim(), phone:d.phone.trim(), email:d.email.trim(),
     address:`${d.addr.trim()}, ${d.city.trim()}, ${d.state} - ${d.pin.trim()}`,
     items:items.map(it=>`${it.name} x ${it.qty} = ${money(it.price*it.qty)}${it.code?` (${it.code})`:""}`).join("\n"),
-    total:t.total, pay:d.pay, note:[d.note.trim(), (d.giftmsg||"").trim() && "Gift message: " + d.giftmsg.trim()].filter(Boolean).join(" | ")});
+    total:t.total, pay:d.pay, note:[d.giftpack && "GIFT PACKING requested", d.note.trim(), (d.giftmsg||"").trim() && "Gift message: " + d.giftmsg.trim()].filter(Boolean).join(" | ")});
   const link = waLink(msg);
   if(!online) window.open(link, "_blank");
   cart = {}; couponCode = ""; store.set("ssc_coupon",""); saveCart();
@@ -2523,7 +2525,7 @@ document.addEventListener("click", e => {
       couponCode = code; store.set("ssc_coupon", code);
       const c = CONFIG.coupons[code];
       toast(!code ? "Coupon removed" : c ? (totals().cNote || "Coupon applied") : "Invalid coupon code");
-      renderDrawer(); if(location.hash==="#/checkout"){ const keep = $("#coform") ? Object.fromEntries(new FormData($("#coform")).entries()) : {}; checkoutView(); for(const k in keep){ const el=$(`[name="${k}"]`); if(el && el.type!=="radio") el.value = keep[k]; } }
+      renderDrawer(); if(location.hash==="#/checkout"){ const keep = $("#coform") ? Object.fromEntries(new FormData($("#coform")).entries()) : {}; checkoutView(); for(const k in keep){ const el=$(`[name="${k}"]`); if(el && el.type==="checkbox") el.checked = true; else if(el && el.type!=="radio") el.value = keep[k]; } }
       break; }
     case "pf": LS.price = t.dataset.v; $$("#chips button").forEach(b=>b.classList.toggle("on", b===t)); drawList(); break;
     case "slide": if(window.__showSlide) window.__showSlide(id); break;
@@ -3317,6 +3319,28 @@ document.addEventListener("click",function(e){
   if(document.fonts) document.fonts.ready.then(sync);
   sync();
 })();
+</script>
+<!-- Premium motion 4: toggle squash (the knob stretches like rubber, then turns round again). -->
+<style id="toggleSquash">
+.sw{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;user-select:none}
+.sw>span:first-child{flex:1;font-size:14px}
+.sw small{display:block;color:var(--muted);font-size:12.5px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw-track{flex:none;position:relative;width:56px;height:32px;border-radius:999px;background:#d8cdbd;transition:background .35s}
+.sw-track i{position:absolute;top:3px;bottom:3px;left:3px;right:27px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s,right .2s}
+.sw:active .sw-track i{right:19px}
+.sw input:checked~.sw-track{background:linear-gradient(135deg,#7a2638,#4a1420)}
+.sw input:checked~.sw-track i{left:27px;right:3px}
+.sw:active input:checked~.sw-track i{left:19px}
+.sw input:focus-visible~.sw-track{outline:2px solid #b8863b;outline-offset:3px}
+.sw.moved input:checked~.sw-track i{animation:swOn .55s ease-out}
+.sw.moved input:not(:checked)~.sw-track i{animation:swOff .55s ease-out}
+@keyframes swOn{0%{left:3px;right:19px}40%{left:9px;right:3px;top:6px;bottom:6px}65%{left:31px;right:3px;top:1px;bottom:1px}82%{left:24px;right:3px}100%{left:27px;right:3px}}
+@keyframes swOff{0%{left:19px;right:3px}40%{left:3px;right:9px;top:6px;bottom:6px}65%{left:3px;right:31px;top:1px;bottom:1px}82%{left:3px;right:24px}100%{left:3px;right:27px}}
+@media(prefers-reduced-motion:reduce){.sw-track i{animation:none!important;transition:none!important}}
+</style>
+<script>
+document.addEventListener("change",function(e){ var s=e.target.closest&&e.target.closest(".sw"); if(s) s.classList.add("moved"); });
 </script>
 </body>
 </html>

@@ -1612,9 +1612,9 @@ function sumHtml(t){
 /* ---------- components ---------- */
 function media(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy">` : `<span class="emo">${p.em}</span>`; }
 function stars(p){
-  return ""; // ratings hidden until they come from real buyers
-  const r=+p.rating; if(!(r>0)) return "";
-  return `<div class="rate"><span><i>★</i> <b>${r.toFixed(1)}</b>/5</span>${p.rcount>0?`<small>${p.rcount} review${p.rcount>1?"s":""}</small>`:""}</div>`;
+   const list=p.reviews||[], n=list.length;
+  const r=n?list.reduce((t,v)=>t+(+v.s||0),0)/n:0;
+  return `<div data-stars="${p.id}">${n?`<div class="rate"><span><i>★</i> <b>${r.toFixed(1)}</b>/5</span><small>${n} review${n>1?"s":""}</small></div>`:""}</div>`;
 }
 /* Move the mouse (or swipe) across a card picture to see the other photos */
 function showPhoto(box,i){
@@ -3740,6 +3740,7 @@ document.addEventListener("click",function(e){
     var list=$("#rvList"), p=list&&byId(list.dataset.pid);
     if(p) list.innerHTML=(p.reviews||[]).map(function(r){return "<div>"+reviewHtml(r)+(r.photo?'<img class="rphoto" src="'+esc(r.photo)+'" alt="Customer photo" loading="lazy">':"")+"</div>"}).join("");
     var home=$(".love"); if(home&&(d.reviews||[]).length) home.outerHTML=customerLove();
+        $$("[data-stars]").forEach(function(el){ var p=byId(el.dataset.stars); if(p) el.outerHTML=stars(p); });
   }).catch(function(){});
 })();
 </script>

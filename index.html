@@ -3198,7 +3198,8 @@ document.addEventListener("click",function(e){
 .sk-item>*{opacity:0!important}
 .sk-item{color:transparent!important}
 .sk-item::before{content:"";position:absolute;inset:6px 4px;border-radius:999px;background:rgba(201,162,79,.28)}
-.rcats a.sk-item::before{inset:0;border-radius:18px;background:#ecdfc4}
+.rcats a.sk-item::before{inset:0 auto auto 50%;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:#ecdfc4}
+@media(max-width:760px){.rcats a.sk-item::before{inset:0;width:auto;height:auto;margin:0;border-radius:999px}}
 .sk-done{animation:skin .55s ease both}
 .sk-done>*{animation:skin .55s ease both}
 .sk-shine{position:fixed;z-index:35;pointer-events:none;width:140px;background:linear-gradient(100deg,transparent,rgba(255,236,190,.75),transparent)}
@@ -3211,11 +3212,13 @@ document.addEventListener("click",function(e){
 <script>
 (function(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var HOLD = 500;    // how long the skeleton stays (milliseconds)
-  var SWEEP = 900;   // how long the shine takes to cross the menu
+  var HOLD = 150;    // how long the skeleton stays (milliseconds)
+  var SWEEP = 600;   // how long the shine takes to cross the menu
 
   /* 1. menu: skeleton first, then the shine reveals the real buttons */
   var menus = [].slice.call(document.querySelectorAll("#nav, #rcats")).filter(function(m){ return m.offsetWidth; });
+  /* menu effect plays only on the first page of a visit, so a refresh is instant */
+  try{ if(sessionStorage.getItem("ssc_skel")) menus = []; else sessionStorage.setItem("ssc_skel","1"); }catch(e){}
   menus.forEach(function(m){ m.querySelectorAll("a").forEach(function(a){ a.classList.add("sk-item"); }); });
   function reveal(a){
     if(!a.classList.contains("sk-item")) return;

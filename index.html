@@ -1322,11 +1322,6 @@ body #bnav.gl>.gpill{background:linear-gradient(135deg,#f6e3b4,#c99a4a);box-shad
 <nav class="rcats" id="rcats" aria-label="Shop by category"></nav>
 <main id="app"></main>
 
-<section id="share-experience" style="text-align:center;padding:28px 16px">
-  <h2 style="margin:0 0 8px">Share your experience</h2>
-  <p style="margin:0 0 14px">Bought from us? Send your review and a photo on WhatsApp.</p>
-  <a class="btn wa" href="https://wa.me/919625645719?text=Hello%2C%20here%20is%20my%20review%20of%20my%20order%3A%20" target="_blank" rel="noopener" style="width:auto;padding:12px 24px;text-decoration:none">Send my review</a>
-</section>
 <footer>
   <div class="wrap">
     <div class="fgrid" id="fgrid"></div>
@@ -1982,9 +1977,8 @@ document.addEventListener("click",e=>{
 /* Customer proof: shows only the reviews you add to products in admin */
 function customerLove(){
   const all=PRODUCTS.flatMap(p=>(p.reviews||[]).map(r=>({r,p}))).slice(-6).reverse();
-  return `<section class="blk wrap love"><div class="sh"><h2>${all.length?"Loved by our customers":"Share your Shubh Shringar moment"}</h2></div>
-    ${all.length?`<div class="lgridr">${all.map(({r,p})=>`<div class="lcard">${reviewHtml(r)}<a href="#/p/${p.id}">${esc(p.name)} →</a></div>`).join("")}</div>`:""}
-    <div class="lask"><p>Bought from us? Send a photo and a few words on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${waLink("Hello, here is my review and photo. You may show them on your website (yes/no): ")}">📷 Send my photo review</a></div></section>`;
+  return `<section class="blk wrap love"${all.length?"":' style="display:none"'}><div class="sh"><h2>${all.length?"Loved by our customers":"Share your Shubh Shringar moment"}</h2></div>
+    ${all.length?`<div class="lgridr">${all.map(({r,p})=>`<div class="lcard">${reviewHtml(r)}<a href="#/p/${p.id}">${esc(p.name)} →</a></div>`).join("")}</div>`:""}</section>`;
 }
 function ourStory(){
   return `<section class="blk wrap"><div class="story"><img src="images/site-5.png" alt="${esc(CONFIG.store)}" loading="lazy"><div><em>✦ Our story ✦</em><h2>Crafted with love, made by hand</h2>
@@ -2104,8 +2098,7 @@ function reviewBlock(p){
   const list = (p.reviews || []).map(r => `<div>${reviewHtml(r)}${r.photo ? `<img class="rphoto" src="${esc(r.photo)}" alt="Customer photo" loading="lazy">` : ""}</div>`).join("");
   const msg = `Hello, here is my review of ${p.name}.\nMy rating (1 to 5): \nMy comments: \nI am attaching a photo. You may show my review and photo on your website (yes/no): `;
   return `<section class="blk wrap"><div class="sh"><h2>Customer reviews</h2></div><div id="rvList" data-pid="${p.id}">${list}</div>
-    <div class="rform"><button type="button" class="btn" id="rvOpen">Write a review</button></div>
-    <div class="rask"><b>📷 Bought this? Share your photo</b><p>Send your photo and review on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${waLink(msg)}">Send photo review</a></div></section>`;
+    <div class="rform"></div></section>`;
 }
 /* ---------- visitor tracking (Google Analytics) ---------- */
 function track(name, data){ if(window.gtag) gtag("event", name, data || {}); }
@@ -2288,11 +2281,18 @@ function orderActions(el){
   const row = document.createElement("div"); row.className = "oact";
   row.append(bill, help); el.append(row);
 }
+// "Write a review" shows only after delivery, for the items in that order
+function reviewButtons(el, r){
+  if(String(r.status || "").trim().toLowerCase() !== "delivered") return;
+  const o = store.get("ssc_orders", []).find(x => String(x.no) === el.dataset.no);
+  if(!o) return;
+  el.insertAdjacentHTML("beforeend", o.items.filter(i => byId(i.id)).map(i => `<p><button type="button" class="btn ghost" data-review="${esc(i.id)}">★ Write a review: ${esc(i.name)}</button></p>`).join(""));
+}
 function loadTracking(){
   $$(".trk").forEach(el => {
     const none = () => { el.innerHTML = `<p>Status is not available yet. Please ask us on WhatsApp.</p><p class="bill" style="color:#75645f">📄 Your invoice will be available to download after delivery.</p>`; orderActions(el); };
     fetch(`${CONFIG.ordersUrl}?no=${encodeURIComponent(el.dataset.no)}&phone=${encodeURIComponent(el.dataset.phone)}`)
-      .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r, el.dataset.no); orderActions(el); }).catch(none);
+      .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r, el.dataset.no); orderActions(el); if(!r.error) reviewButtons(el, r); }).catch(none);
   });
 }
 function accountView(){
@@ -3704,9 +3704,13 @@ document.addEventListener("click",function(e){
     });
   }
   document.addEventListener("click",function(e){
-    if(!e.target.closest||!e.target.closest("#rvOpen")) return;
-    if(window.sscGate&&window.sscGate(openForm)) return;
-    openForm();
+    var b=e.target.closest&&e.target.closest("[data-review]"); if(!b) return;
+    addEventListener("hashchange",function(){ setTimeout(function(){
+      if(window.sscGate&&window.sscGate(openForm)) return;
+      openForm();
+      var f=$("#rvForm"); if(f) f.scrollIntoView({block:"center"});
+    },100); },{once:true});
+    location.hash="#/p/"+b.dataset.review;
   });
   document.addEventListener("submit",function(e){
     var f=e.target; if(f.id!=="rvForm") return;
@@ -3735,7 +3739,7 @@ document.addEventListener("click",function(e){
     });
     var list=$("#rvList"), p=list&&byId(list.dataset.pid);
     if(p) list.innerHTML=(p.reviews||[]).map(function(r){return "<div>"+reviewHtml(r)+(r.photo?'<img class="rphoto" src="'+esc(r.photo)+'" alt="Customer photo" loading="lazy">':"")+"</div>"}).join("");
-    var home=$(".lask"); if(home&&(d.reviews||[]).length) home.closest("section").outerHTML=customerLove();
+    var home=$(".love"); if(home&&(d.reviews||[]).length) home.outerHTML=customerLove();
   }).catch(function(){});
 })();
 </script>

@@ -1721,7 +1721,7 @@ function festPicks(){
   const tabs=FESTS.map((f,i)=>({i,n:festNext(f)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days).slice(0,FEST_AHEAD).map(x=>x.i);
   tabs.push(FESTS.length-1);   // Wedding is always there
   return `<section class="blk wrap"><div class="pshop"><div class="sh"><h2>Festival picks</h2></div><p class="psub">Coming up next: <b>${FESTS[tabs[0]][0]}</b></p>
-    <div class="pchips">${tabs.map((i,k)=>`<button type="button" data-fest="${i}" aria-pressed="${!k}">${FESTS[i][1]} ${FESTS[i][0]}</button>`).join("")}</div><div id="festBody">${festBody(tabs[0])}</div></div></section>`;
+    <div class="pchips">${tabs.map((i,k)=>`<button type="button" data-fest="${i}" aria-pressed="${!k}">${esc(INFO["fest:"+FESTS[i][0]]||FESTS[i][1])} ${FESTS[i][0]}</button>`).join("")}</div><div id="festBody">${festBody(tabs[0])}</div></div></section>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-fest]"); if(!b) return;
@@ -1917,9 +1917,9 @@ const GIFT_SETS=[
 ];
 const setItems=x=>{ const got=[]; x[3].forEach(re=>{ const p=PRODUCTS.filter(p=>!p.out&&!got.includes(p)&&re.test((catBy(p.cat)||{}).name||"")).sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.id-a.id)[0]; if(p) got.push(p); }); return got; };
 function giftSets(){
-  const cards=GIFT_SETS.map(x=>{
+  const cards=GIFT_SETS.map((x,i)=>{
     const l=setItems(x); if(l.length<2) return "";
-    return `<div class="gset"><h3>${x[1]} ${x[0]}</h3><p>${x[2]}</p><div class="gpics">${l.map(p=>`<a href="#/p/${p.id}"><i>${thumb(p)}</i><span>${esc(p.name)}</span><b>${money(p.price)}</b></a>`).join("")}</div>
+    return `<div class="gset"><h3>${esc(INFO["em"+(i+1)]||x[1])} ${x[0]}</h3><p>${x[2]}</p><div class="gpics">${l.map(p=>`<a href="#/p/${p.id}"><i>${thumb(p)}</i><span>${esc(p.name)}</span><b>${money(p.price)}</b></a>`).join("")}</div>
       <div class="gtot">Set of ${l.length}<b>${money(l.reduce((n,p)=>n+p.price,0))}</b></div>
       <button type="button" class="btn" data-set="${l.map(p=>p.id).join(",")}">Add set to cart</button>
       <a class="gask" target="_blank" rel="noopener" href="${waLink(`Hello, I would like the ${x[0]} with gift packing:\n${l.map(p=>"- "+p.name).join("\n")}`)}">Ask for gift packing on WhatsApp</a></div>`;

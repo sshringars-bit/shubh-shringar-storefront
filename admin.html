@@ -125,7 +125,7 @@ label.f textarea{min-height:84px;resize:vertical}
   #info summary{font-weight:700;cursor:pointer}
   #ibody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
   </style>
-  <details id="info"><summary>Email and links</summary><p class="hint" style="margin:8px 0 0">Paste the full link of your own page or shop. Leave a box empty if you have none.</p><div id="ibody"></div></details>
+  <details id="info"><summary>Email, links and emojis</summary><p class="hint" style="margin:8px 0 0">Paste the full link of your own page or shop. Leave a box empty if you have none. For an emoji, an empty box keeps the usual one.</p><div id="ibody"></div></details>
 
   <details class="help" id="hclips"><summary>Home page clips (Watch &amp; shop)</summary>
     <div style="padding:0 14px 14px">
@@ -502,7 +502,9 @@ $("#gfile").onchange=async e=>{
 };
 
 /* ---------- email and links ---------- */
-const INFO_FIELDS=[["email","Email address","support@shubhshringarcreations.in"],["facebook","Facebook page link"],["instagram","Instagram profile link"],["myntra","Myntra shop link"],["amazon","Amazon shop link"],["flipkart","Flipkart shop link"],["meesho","Meesho shop link"]];
+const INFO_FIELDS=[["email","Email address","support@shubhshringarcreations.in"],["facebook","Facebook page link"],["instagram","Instagram profile link"],["myntra","Myntra shop link"],["amazon","Amazon shop link"],["flipkart","Flipkart shop link"],["meesho","Meesho shop link"],["em1","Bridal set emoji","💍"],["em2","Festive home set emoji","🪔"],["em3","Devotion set emoji","🦚"]];
+/* festival tabs on the home page: same names as in index.html */
+INFO_FIELDS.push(...[["New Year","🎆"],["Lohri","🔥"],["Makar Sankranti","🪁"],["Vasant Panchami","🌼"],["Maha Shivratri","🔱"],["Holi","🎨"],["Chaitra Navratri","🪔"],["Ram Navami","🏹"],["Hanuman Jayanti","🚩"],["Akshaya Tritiya","🪙"],["Guru Purnima","📿"],["Hariyali Teej","🌿"],["Nag Panchami","🐍"],["Raksha Bandhan","🎁"],["Janmashtami","🦚"],["Ganesh Chaturthi","🌺"],["Navratri","🪔"],["Dussehra","🏹"],["Karwa Chauth","🌕"],["Ahoi Ashtami","⭐"],["Dhanteras","🪙"],["Diwali","✨"],["Govardhan Puja","🐄"],["Bhai Dooj","🎁"],["Chhath Puja","🌅"],["Tulsi Vivah","🌿"],["Wedding","💍"]].map(([n,e])=>["fest:"+n,n+" festival emoji",e]));
 function renderInfo(){
   const v=D.info||{};
   $("#ibody").innerHTML=INFO_FIELDS.map(([k,n,ph])=>`<label class="f">${n}<input data-info="${k}" value="${esc(v[k]||"")}" placeholder="${ph||"https://..."}"></label>`).join("");
@@ -510,7 +512,7 @@ function renderInfo(){
 $("#ibody").addEventListener("change",e=>{
   const k=e.target.dataset.info;if(!k)return;
   let v=e.target.value.trim();
-  if(v&&k!=="email"&&!/^https?:\/\//i.test(v))v="https://"+v;
+  if(v&&k!=="email"&&!/^(em\d$|fest:)/.test(k)&&!/^https?:\/\//i.test(v))v="https://"+v;
   const info=Object.assign({},D.info);
   if(v)info[k]=v;else delete info[k];
   if(Object.keys(info).length)D.info=info;else delete D.info;

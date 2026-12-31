@@ -3746,8 +3746,9 @@ document.addEventListener("click",function(e){
 </script>
 <!-- Header hides on scroll down, returns on scroll up. Delete this block to undo. -->
 <style>
-header{transition:transform .35s ease}
+header{transition:transform .35s ease;position:sticky!important;top:0!important;z-index:30}
 header.hdr-hide{transform:translateY(-100%)}
+@media(max-width:760px){body{overflow-x:clip!important}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style>
 <script>
@@ -3758,7 +3759,7 @@ header.hdr-hide{transform:translateY(-100%)}
     if(Math.abs(d)<8 && y>0) return;   // ignore tiny movements
     last=y;
     var typing=document.activeElement && document.activeElement.id==="q";
-    h.classList.toggle("hdr-hide", d>0 && !typing && y>h.offsetTop+h.offsetHeight);
+    h.classList.toggle("hdr-hide", d>0 && !typing && y>h.offsetHeight+60);
   },{passive:true});
   h.addEventListener("focusin",function(){h.classList.remove("hdr-hide")});
 })();

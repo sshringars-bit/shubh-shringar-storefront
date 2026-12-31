@@ -1153,6 +1153,7 @@ body #bnav.gl>.gpill{background:linear-gradient(135deg,#f6e3b4,#c99a4a);box-shad
       '<div style="font:800 32px/1.25 system-ui,sans-serif;color:#f6e3b4">'+wish+'</div>'+
       '<div style="font-size:40px;margin-top:10px">'+f[3]+' ✨ '+f[3]+'</div>'+
     '</div>';
+  s.id = 'festOv';
   document.body.appendChild(s);
   window.sscFest = true;
   var close = function(){ s.style.opacity='0'; setTimeout(function(){s.remove();},500); };
@@ -3034,17 +3035,17 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   c.setAttribute("aria-hidden","true");
   c.style.cssText="position:absolute;left:-"+SIDE+"px;width:calc(100% + "+2*SIDE+"px);height:"+H+"px;pointer-events:none;z-index:2";
   box.insertBefore(c,document.getElementById("sugg"));
-  var w=0, full=[], now=[], hold=[], last=0;
+  var w=0, full=[], now=[], hold=[], last=0, openedAt=0, started=false;
   function size(){
     var r=window.devicePixelRatio||1;
     if(!box.clientWidth)return;w=box.clientWidth+2*SIDE;
     c.style.top=(input.offsetTop+4-BASE)+"px";
     c.width=w*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);
-    var n=Math.ceil(w/STEP)+1;full=[];now=[];hold=[];
+    var n=Math.ceil(w/STEP)+1, old=now;full=[];now=[];hold=[];
     for(var i=0;i<n;i++){
       var px=Math.min(i*STEP,w), edge=Math.min(1,Math.min(px,w-px)/55);
       var wave=0.74+0.17*Math.sin(px*0.0125+1)+0.09*Math.sin(px*0.031+2.5);
-      full.push(DEPTH*wave*Math.pow(edge,0.4));now.push(full[i]);hold.push(0);
+      full.push(DEPTH*wave*Math.pow(edge,0.4));now.push(Math.min(old[i]||0,full[i]));hold.push(0); // keeps the snow already there on resize
     }
     paint();
   }
@@ -3123,7 +3124,8 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   function tick(t){
     var d=Math.min(0.1,(t-last)/1000||0);last=t;
     var changed=false;
-    for(var i=0;i<now.length;i++){
+    if(!started&&box.classList.contains("open")){openedAt=openedAt||t;started=t-openedAt>700}
+    if(started)for(var i=0;i<now.length;i++){
       if(hold[i]>0)hold[i]-=d;
       else if(REFILL&&now[i]<full[i]){now[i]=Math.min(full[i],now[i]+REFILL*d);changed=true}
     }
@@ -3239,8 +3241,16 @@ document.addEventListener("click",function(e){
   btn.type="button";btn.className="sxbtn";
   btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
   box.appendChild(btn);box.classList.add("sx");
+  // slides out by itself when the site opens (waits for the welcome box to close)
+  setTimeout(function come(){
+    var o=document.getElementById("wlOv");
+    var intro=document.getElementById("intro");
+    if((o&&o.classList.contains("show"))||document.getElementById("festOv")||(intro&&getComputedStyle(intro).visibility!=="hidden")){setTimeout(come,400);return}
+    set(true);
+  },900);
   function set(open){
-    box.classList.toggle("open",open);
+    if(!open)return; // the search bar stays open once it is out
+    box.classList.add("open");
     btn.setAttribute("aria-label",open?"Search":"Open search");
   }
   var onSearch=function(){return location.hash.indexOf("#/search/")===0};

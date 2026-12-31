@@ -1505,6 +1505,8 @@ function flyToCart(btn, id){
 
 /* ---------- drawer ---------- */
 function openCart(){ renderDrawer(); $("#ov").classList.add("show"); $("#drawer").classList.add("show"); }
+/* computer: open the cart after the button has finished its progress bar */
+function openCartSoon(){ const at=location.hash, n=totals().count; if(n) setTimeout(()=>{ if(location.hash===at) openCart(); }, 1100); }
 function closeAll(){ $("#ov").classList.remove("show"); $("#drawer").classList.remove("show"); $("#csheet").classList.remove("show"); }
 function thumb(p){ return p.imgs && p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="">` : p.em; }
 function addOns(sub){
@@ -2508,9 +2510,9 @@ document.addEventListener("click", e => {
     if(window.sscGate(()=>{ pdpQty = qty; t.isConnected ? t.click() : toast("You are logged in. Please tap again."); })) return;
   }
   switch(act){
-    case "add": addCart(id,1,!onPhone()); if(onPhone()) flyToCart(t,id); break;
+    case "add": addCart(id,1,false); if(onPhone()) flyToCart(t,id); else openCartSoon(); break;
     case "aoadd": addCart(id,1,false); break;
-    case "addq": addCart(id,pdpQty,!onPhone()); if(onPhone()) flyToCart(t,id); break;
+    case "addq": addCart(id,pdpQty,false); if(onPhone()) flyToCart(t,id); else openCartSoon(); break;
     case "buy": addCart(id,pdpQty,false); location.hash = "#/checkout"; break;
     case "wish": toggleWish(id); if(location.hash.startsWith("#/p/")){ t.textContent = wish.includes(id) ? "♥ Saved" : "♥ Save to wishlist"; } break;
     case "cart": closeAll(); openCart(); break;
@@ -3393,6 +3395,162 @@ document.addEventListener("change",function(e){ var s=e.target.closest&&e.target
   };
   window.sscKeep=function(){ if(anim){ anim.onfinish=null; anim.cancel(); anim=null; open=false; box.style.display="none"; } };
 })();
+</script>
+<!-- Premium motion 6: magnetic buttons (computer only). Delete this block to undo. -->
+<script>
+(function(){
+  if(!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var REACH = 60;     // how close the mouse must come (pixels)
+  var PULL = .3;      // how strongly the button leans (0 to 1)
+  var MAXX = 12, MAXY = 8;   // the farthest it can move (pixels)
+  var SEL = ".btn:not(.ghost):not([disabled]), .slide .cta";
+  var mx = -999, my = -999, moving = new Map(), running = false;
+  function nearest(){
+    var under = document.elementFromPoint(mx, my);
+    var area = under && under.closest("#drawer, .overlay, #vpop, .wl-ov, #acBox");
+    var best = null, bd = REACH;
+    (area || document).querySelectorAll(SEL).forEach(function(el){
+      var r = el.getBoundingClientRect(); if(!r.width) return;
+      var o = moving.get(el) || {x:0, y:0};
+      var l = r.left - o.x, t = r.top - o.y;   // where the button rests
+      var d = Math.hypot(Math.max(l - mx, 0, mx - l - r.width), Math.max(t - my, 0, my - t - r.height));
+      if(d < bd){ bd = d; best = {el:el, cx:l + r.width/2, cy:t + r.height/2}; }
+    });
+    return best;
+  }
+  function clamp(v, m){ return Math.max(-m, Math.min(m, v)); }
+  function frame(){
+    var n = mx < 0 ? null : nearest(), busy = false;
+    if(n && !moving.has(n.el)) moving.set(n.el, {x:0, y:0, vx:0, vy:0});
+    moving.forEach(function(o, el){
+      var on = n && n.el === el;
+      var tx = on ? clamp((mx - n.cx) * PULL, MAXX) : 0, ty = on ? clamp((my - n.cy) * PULL, MAXY) : 0;
+      o.vx = (o.vx + (tx - o.x) * .16) * .72; o.vy = (o.vy + (ty - o.y) * .16) * .72;   // soft spring
+      o.x += o.vx; o.y += o.vy;
+      if(Math.abs(tx - o.x) + Math.abs(ty - o.y) + Math.abs(o.vx) + Math.abs(o.vy) > .1) busy = true;
+      else { o.x = tx; o.y = ty; }
+      if(!el.isConnected || (!on && !o.x && !o.y)){ el.style.translate = ""; moving.delete(el); }
+      else el.style.translate = o.x.toFixed(2) + "px " + o.y.toFixed(2) + "px";
+    });
+    if(busy) requestAnimationFrame(frame); else running = false;
+  }
+  function wake(){ if(!running){ running = true; requestAnimationFrame(frame); } }
+  document.addEventListener("pointermove", function(e){ if(e.pointerType === "mouse"){ mx = e.clientX; my = e.clientY; wake(); } }, {passive:true});
+  document.documentElement.addEventListener("mouseleave", function(){ mx = my = -999; wake(); });
+  addEventListener("scroll", wake, {passive:true});
+})();
+</script>
+<!-- Premium motion 7: button to progress. -->
+<style id="btnProgress">
+.btn.bp{position:relative;overflow:hidden;pointer-events:none}
+.btn.bp::after{content:"Adding...";position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:inherit;color:#fff;font-size:inherit;
+  background:linear-gradient(#8a6a2c,#8a6a2c) left/0% 100% no-repeat,#4a1420;animation:bpfill .7s cubic-bezier(.4,0,.2,1) forwards}
+.btn.bp.bp-done::after{content:"\2713  Added";background:#1f7a4d;animation:bppop .35s ease}
+@keyframes bpfill{to{background-size:100% 100%,auto}}
+@keyframes bppop{from{filter:brightness(1.4)}to{filter:none}}
+#coform button[type=submit]:disabled{color:#fff;cursor:progress;background:linear-gradient(#8a6a2c,#8a6a2c) left/0% 100% no-repeat,#4a1420!important;animation:bpwait 8s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes bpwait{to{background-size:94% 100%,auto}}
+@media(prefers-reduced-motion:reduce){.btn.bp::after,#coform button[type=submit]:disabled{animation:none!important}}
+</style>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest('[data-act="add"],[data-act="addq"]'); if(!b||b.disabled) return;
+  var before=totals().count;
+  setTimeout(function(){
+    if(totals().count<=before) return;   // nothing was added (for example, login is needed first)
+    b.classList.add("bp");
+    setTimeout(function(){ b.classList.add("bp-done"); },700);
+    setTimeout(function(){ b.classList.remove("bp","bp-done"); },1900);
+  },0);
+},true);
+</script>
+<!-- Premium motion 8: velocity tilt (cards lean with the speed of the row). Delete this block to undo. -->
+<script>
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ROWS = ".srow, .vrow, .showl";
+  var MAX = 14;        // largest lean (degrees)
+  var FEEL = .45;      // bigger = leans more at the same speed
+  var live = new Map(), running = false, last = 0;
+  function frame(t){
+    var dt = Math.min(50, t - last || 16) / 16.7; last = t;
+    live.forEach(function(o, row){
+      var x = row.scrollLeft, speed = (x - o.x) / dt; o.x = x;
+      var goal = Math.max(-MAX, Math.min(MAX, speed * FEEL));
+      o.v = (o.v + (goal - o.a) * .12) * .78; o.a += o.v;      // spring, so it settles softly
+      o.still = Math.abs(speed) < .1 && Math.abs(o.a) < .15 && Math.abs(o.v) < .1 ? o.still + 1 : 0;
+      var done = o.still > 8 || !row.isConnected;
+      var turn = done ? "" : "y " + o.a.toFixed(2) + "deg", size = done ? "" : String(1 - Math.abs(o.a) / 300);
+      [].forEach.call(row.children, function(c){ c.style.rotate = turn; c.style.scale = size; });
+      row.style.perspective = done ? "" : "800px";
+      if(done) live.delete(row);
+    });
+    if(live.size) requestAnimationFrame(frame); else running = false;
+  }
+  document.addEventListener("scroll", function(e){
+    var row = e.target;
+    if(!row.matches || !row.matches(ROWS)) return;
+    if(!live.has(row)) live.set(row, {x:row.scrollLeft, a:0, v:0, still:0});
+    if(!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
+  }, {capture:true, passive:true});
+})();
+</script>
+<!-- Premium motion 9: hold and confirm on the cart's Remove button. Delete this block to undo. -->
+<style id="holdConfirm">
+.item .rm{position:relative;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-family:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:linear-gradient(#f6c9cd,#f6c9cd) left/0% 100% no-repeat;transition:background-size .25s,scale .15s,color .2s}
+.item .rm.holding{background-size:100% 100%;color:#7a1020;border-color:#c0262d;scale:.96;transition:background-size var(--hold) linear,scale .15s,color .2s}
+</style>
+<script>
+(function(){
+  var HOLD = 900;   // how long to press (milliseconds)
+  var btn = null, timer = 0, sure = false;
+  function start(b){
+    stop(); btn = b;
+    b.style.setProperty("--hold", HOLD + "ms"); b.classList.add("holding");
+    timer = setTimeout(function(){
+      var x = btn; btn = null;
+      if(navigator.vibrate) navigator.vibrate(30);
+      sure = true; x.click(); sure = false;
+      toast("Removed from cart");
+    }, HOLD);
+  }
+  function stop(early){
+    if(!btn) return;
+    clearTimeout(timer); btn.classList.remove("holding"); btn = null;
+    if(early) toast("Press and hold to remove");
+  }
+  function rm(e){ return e.target.closest && e.target.closest('.rm[data-act="rm"]'); }
+  document.addEventListener("pointerdown", function(e){ var b = rm(e); if(b && !e.button) start(b); });
+  document.addEventListener("pointerup", function(){ stop(true); });
+  document.addEventListener("pointercancel", function(){ stop(); });
+  document.addEventListener("pointerout", function(e){ if(e.pointerType === "mouse" && btn && rm(e) === btn) stop(); });
+  document.addEventListener("keydown", function(e){ var b = rm(e); if(b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); if(!e.repeat) start(b); } });
+  document.addEventListener("keyup", function(e){ if(e.key === "Enter" || e.key === " ") stop(true); });
+  document.addEventListener("contextmenu", function(e){ if(rm(e)) e.preventDefault(); });
+  /* a quick tap does nothing: only a full hold may reach the store's remove action */
+  document.addEventListener("click", function(e){ if(rm(e) && !sure){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+})();
+</script>
+<!-- Premium motion 10: liquid heart (the wishlist heart fills like liquid). Delete this block to undo. -->
+<style id="liquidHeart">
+.wish{font-size:0!important}
+.wish::before,.wish::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px}
+.wish::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2021s-8.5-5.2-8.5-11.5A4.8%204.8%200%200%201%2012%206.8a4.8%204.8%200%200%201%208.5%202.7C20.5%2015.8%2012%2021%2012%2021z%27%20fill%3D%27none%27%20stroke%3D%27%239a8a90%27%20stroke-width%3D%271.8%27/%3E%3C/svg%3E") center/contain no-repeat}
+.wish::after{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2748%27%20viewBox%3D%270%200%2024%2048%27%3E%3Cpath%20d%3D%27M0%204Q6%200%2012%204T24%204V48H0Z%27%20fill%3D%27%23d6264f%27/%3E%3C/svg%3E") 0 24px/24px 48px repeat-x;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2021s-8.5-5.2-8.5-11.5A4.8%204.8%200%200%201%2012%206.8a4.8%204.8%200%200%201%208.5%202.7C20.5%2015.8%2012%2021%2012%2021z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2021s-8.5-5.2-8.5-11.5A4.8%204.8%200%200%201%2012%206.8a4.8%204.8%200%200%201%208.5%202.7C20.5%2015.8%2012%2021%2012%2021z%27/%3E%3C/svg%3E") center/contain no-repeat}
+.wish.on::after{background-position:0 -6px}
+.wish.on.pour::after{animation:pour 1.1s cubic-bezier(.4,0,.3,1) both}
+.wish.on.pour{animation:plop .45s 1s ease}
+@keyframes pour{from{background-position:0 24px}to{background-position:-72px -6px}}
+@keyframes plop{40%{scale:1.22}70%{scale:.94}}
+@media(prefers-reduced-motion:reduce){.wish.pour,.wish.pour::after{animation:none!important}}
+</style>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest(".wish"); if(!b) return;
+  b.classList.remove("pour");
+  setTimeout(function(){ if(b.classList.contains("on")) b.classList.add("pour"); },0);
+},true);
 </script>
 </body>
 </html>

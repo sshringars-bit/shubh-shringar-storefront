@@ -2690,7 +2690,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
   var API="https://script.google.com/macros/s/AKfycbypver6-uzrwtW4spogDnOck3SRU3C7VEgftT9iInmQFJxmjcBNQnR4tTXt4hb5_p9uBA/exec";
   var btn=document.getElementById("acBtn"), box=document.getElementById("acBox"), timer;
   var me=store.get("ssc_acct",null), plainSave=saveCart, waiting=null;
-  function hide(){ box.style.display="none"; box.className=""; waiting=null; }
+  function hide(){ waiting=null; var off=function(){ box.style.display="none"; box.className=""; }; if(window.sscShrink&&box.style.display==="block")window.sscShrink(off); else off(); }
   function show(){
     var m=store.get("ssc_member",null), name=me?me.name:(!API&&m?m.name:"");
     btn.hidden=!API&&!name;
@@ -2830,6 +2830,7 @@ buildChrome(); updateBadges(); renderDrawer(); route();
     try{ localStorage.setItem("ssc_member",JSON.stringify({name:name,mobile:id})); }catch(x){}
   }
   function openBox(title){
+    if(window.sscKeep)window.sscKeep();
     box.style.display="block";
     if(me){
       box.innerHTML='<b></b><div>Your cart is saved to your account.</div><button id="acOut">Log out</button>';
@@ -3341,6 +3342,57 @@ document.addEventListener("click",function(e){
 </style>
 <script>
 document.addEventListener("change",function(e){ var s=e.target.closest&&e.target.closest(".sw"); if(s) s.classList.add("moved"); });
+</script>
+<!-- Premium motion 5: origin-aware menus (panels grow out of the tapped button and shrink back into it). -->
+<style id="originMenu">
+@media(max-width:640px){
+  #csheet{transform:scale(.05);opacity:0;transition:transform .34s cubic-bezier(.4,0,.2,1),opacity .26s ease .06s,visibility .34s}
+  #csheet.show{transform:none;opacity:1;transition:transform .48s cubic-bezier(.22,1.12,.36,1),opacity .2s,visibility 0s}
+}
+#acBox.gate{box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#acDim{position:fixed;inset:0;z-index:109;background:rgba(30,10,14,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+#acDim.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#csheet,#csheet.show,#acDim{transition:none!important}}
+</style>
+<script>
+(function(){
+  var box=document.getElementById("acBox"), sheet=document.getElementById("csheet");
+  if(!box||!sheet) return;
+  var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tap=null, from=null, anim=null, open=false;
+  var dim=document.createElement("div"); dim.id="acDim"; document.body.appendChild(dim);
+  /* remember the middle of whatever was tapped */
+  document.addEventListener("click",function(e){
+    var el=e.target.closest&&e.target.closest("button,a"); if(!el) return;
+    var r=el.getBoundingClientRect(); if(!r.width) return;
+    if(!box.contains(el)) tap={x:r.left+r.width/2, y:r.top+r.height/2};
+    if(el.matches('[data-act="cats"]'))
+      sheet.style.transformOrigin=(r.left+r.width/2)+"px "+(r.top+r.height/2-(innerHeight-sheet.offsetHeight))+"px";
+  },true);
+  /* the box squeezed into the button it came from */
+  function small(){
+    var base=box.classList.contains("gate")?"translate(-50%,-50%) ":"";
+    var r=box.getBoundingClientRect(), p=from||{x:r.left+r.width/2,y:r.bottom};
+    return [{transform:base+"translate("+(p.x-r.left-r.width/2)+"px,"+(p.y-r.top-r.height/2)+"px) scale(.06)",opacity:0},
+            {transform:base||"none",opacity:1}];
+  }
+  new MutationObserver(function(){
+    var on=box.style.display==="block";
+    if(on&&!open){ open=true; from=tap;
+      if(!calm&&box.animate) box.animate(small(),{duration:430,easing:"cubic-bezier(.22,1.12,.36,1)"}); }
+    else if(!on) open=false;
+    dim.classList.toggle("on", on&&box.classList.contains("gate")&&!anim);
+  }).observe(box,{attributes:true,attributeFilter:["style","class"]});
+  window.sscShrink=function(done){
+    if(calm||!box.animate){ done(); return; }
+    if(anim) return;
+    var k=small();
+    anim=box.animate([k[1],k[0]],{duration:280,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    dim.classList.remove("on");
+    anim.onfinish=function(){ done(); anim.cancel(); anim=null; };
+  };
+  window.sscKeep=function(){ if(anim){ anim.onfinish=null; anim.cancel(); anim=null; open=false; box.style.display="none"; } };
+})();
 </script>
 </body>
 </html>

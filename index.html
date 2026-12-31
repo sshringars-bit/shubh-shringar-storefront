@@ -1049,7 +1049,10 @@ a.rcard:hover,a.rshop:hover{transform:translateY(-4px);box-shadow:0 12px 26px rg
 </style>
 <!-- Premium bottom bar. Delete this style block to undo the colours. -->
 <style id="premiumBar">
-#bnav{background:linear-gradient(180deg,#5a1a29,#3a0f1a);border-top:1.5px solid #c99a4a;border-radius:20px 20px 0 0;box-shadow:0 -6px 20px rgba(58,15,26,.28)}
+/* concentric corners: bar radius = button radius + the gap between them */
+#bnav{--pill-r:16px;--gap:6px;--bar-r:calc(var(--pill-r) + var(--gap))}
+body #bnav>.on,body #bnav.gl>.gpill{border-radius:var(--pill-r)}
+#bnav{background:linear-gradient(180deg,#5a1a29,#3a0f1a);border-top:1.5px solid #c99a4a;border-radius:var(--bar-r) var(--bar-r) 0 0;box-shadow:0 -6px 20px rgba(58,15,26,.28)}
 #bnav>a,#bnav>button{color:#ecd9ae;font-weight:600;letter-spacing:.02em;z-index:1;-webkit-tap-highlight-color:transparent}
 #bnav i svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #bnav>.on{color:#3a0f1a}

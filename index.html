@@ -3152,5 +3152,45 @@ document.addEventListener("click",function(e){
   c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
 },true);
 </script>
+<!-- Premium motion 1: search icon opens into the full search bar -->
+<style id="searchExpand">
+.searchbox.sx input{display:block;width:46px;height:46px;margin-left:auto;padding:0;border-radius:23px;cursor:pointer;color:transparent;transition:width .55s cubic-bezier(.22,1,.36,1),padding .55s cubic-bezier(.22,1,.36,1),border-radius .4s,color .2s,box-shadow .3s}
+.searchbox.sx input::placeholder{color:transparent;transition:color .25s}
+.searchbox.sx.open input{width:100%;padding:0 52px 0 18px;border-radius:23px;cursor:text;color:var(--text);transition-delay:0s,0s,0s,.15s,0s}
+.searchbox.sx.open input::placeholder{color:var(--muted);transition-delay:.2s}
+.sxbtn{position:absolute;top:0;right:0;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--brand);display:grid;place-items:center;cursor:pointer;z-index:3;transition:right .55s cubic-bezier(.22,1,.36,1),background .2s}
+.sxbtn:hover{background:rgba(122,30,54,.08)}
+.sxbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.searchbox.sx canvas{transition:opacity .2s}
+.searchbox.sx:not(.open) canvas{opacity:0}
+.searchbox.sx.open canvas{transition:opacity .4s .4s}
+@media(max-width:600px){.searchbox.sx input{margin-right:auto}.sxbtn{right:calc(50% - 23px)}.searchbox.sx.open .sxbtn{right:0}}
+@media(prefers-reduced-motion:reduce){.searchbox.sx input,.sxbtn,.searchbox.sx canvas{transition:none!important}}
+</style>
+<script>
+(function(){
+  var box=document.getElementById("sform"), q=document.getElementById("q");
+  if(!box||!q)return;
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="sxbtn";
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  box.appendChild(btn);box.classList.add("sx");
+  function set(open){
+    box.classList.toggle("open",open);
+    btn.setAttribute("aria-label",open?"Search":"Open search");
+  }
+  var onSearch=function(){return location.hash.indexOf("#/search/")===0};
+  btn.addEventListener("click",function(){
+    if(box.classList.contains("open")&&q.value.trim()){box.requestSubmit();return}
+    set(true);q.focus();
+  });
+  q.addEventListener("focus",function(){set(true)});
+  document.addEventListener("click",function(e){ if(!box.contains(e.target)&&!q.value.trim()&&!onSearch()){set(false);q.blur()} });
+  box.addEventListener("focusout",function(e){ if(!box.contains(e.relatedTarget)&&!q.value.trim()&&!onSearch())set(false) });
+  q.addEventListener("keydown",function(e){ if(e.key==="Escape"){q.value="";q.blur();set(false)} });
+  addEventListener("hashchange",function(){ if(onSearch())set(true); else if(document.activeElement!==q){q.value="";set(false)} });
+  set(onSearch());
+})();
+</script>
 </body>
 </html>

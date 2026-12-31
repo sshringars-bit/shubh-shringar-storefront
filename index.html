@@ -3267,5 +3267,56 @@ document.addEventListener("click",function(e){
   }).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
+<!-- Premium motion 3: tab pill glide (front edge runs first, back edge follows). Delete this block to undo. -->
+<style id="pillGlide">
+.gl>.gpill{position:absolute;z-index:0;border-radius:999px;pointer-events:none;margin:0;padding:0}
+.gl>a,.gl>button{z-index:1}
+.gl>a:not([style]),.gl>button{position:relative}
+#nav.gl,.pchips.gl,#chips.gl{position:relative}
+#nav.gl>a{background:transparent!important;border-bottom-color:transparent!important;border-radius:999px;transition:color .3s}
+#nav.gl>a.on{color:#3a0f1a!important}
+#nav.gl>.gpill{background:linear-gradient(135deg,#f6e3b4,#c99a4a)}
+#nav:has(.sk-item)>.gpill{opacity:0}
+.pchips.gl>button,#chips.gl>button{background:rgba(255,255,255,.6);transition:color .3s,border-color .3s}
+.pchips.gl>button[aria-pressed=true],#chips.gl>button.on{background:transparent;border-color:transparent;color:#fff;box-shadow:none}
+.pchips.gl>.gpill,#chips.gl>.gpill{background:linear-gradient(135deg,#7a2638,#3a0f1a);box-shadow:0 6px 16px rgba(58,15,26,.25)}
+#bnav.gl>.gpill{background:#f4e3bd;border-radius:16px}
+</style>
+<script>
+(function(){
+  var FRONT = .26, BACK = .46, LAG = .08;   // seconds: front edge, back edge, back edge's delay
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var SETS = [["#nav","a.on"],["#bnav","[data-b].on"],["#chips","button.on"],[".pchips","button[aria-pressed=true]"]];
+  function place(box, sel){
+    var on = box.querySelector(":scope > " + sel), pill = box.querySelector(":scope > .gpill");
+    if(!on || !on.offsetWidth){ if(pill) pill.remove(); box.classList.remove("gl"); return; }
+    var fresh = !pill;
+    if(fresh){ pill = document.createElement("span"); pill.className = "gpill"; pill.setAttribute("aria-hidden","true"); box.appendChild(pill); }
+    if(!box.classList.contains("gl")) box.classList.add("gl");
+    var inset = box.id === "bnav" ? 6 : 0;
+    var l = on.offsetLeft + inset, t = on.offsetTop + inset, h = on.offsetHeight - inset*2;
+    var r = box.clientWidth - on.offsetLeft - on.offsetWidth + inset;
+    var key = [l,r,t,h].join();
+    if(pill.dataset.key === key) return;
+    var right = l > +pill.dataset.l;   // moving to the right?
+    var front = " " + FRONT + "s cubic-bezier(.3,.9,.3,1)", back = " " + BACK + "s cubic-bezier(.5,0,.2,1) " + LAG + "s";
+    pill.style.transition = fresh || calm ? "none" :
+      "left" + (right ? back : front) + ",right" + (right ? front : back) + ",top .35s ease,height .35s ease";
+    pill.style.left = l + "px"; pill.style.right = r + "px"; pill.style.top = t + "px"; pill.style.height = h + "px";
+    pill.dataset.key = key; pill.dataset.l = l;
+  }
+  var queued = false;
+  function sync(){
+    if(queued) return; queued = true;
+    requestAnimationFrame(function(){ queued = false;
+      SETS.forEach(function(x){ document.querySelectorAll(x[0]).forEach(function(box){ place(box, x[1]); }); });
+    });
+  }
+  new MutationObserver(sync).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["class","aria-pressed"]});
+  addEventListener("resize", sync); addEventListener("hashchange", sync); addEventListener("load", sync);
+  if(document.fonts) document.fonts.ready.then(sync);
+  sync();
+})();
+</script>
 </body>
 </html>

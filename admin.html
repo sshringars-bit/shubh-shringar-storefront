@@ -184,7 +184,7 @@ label.f textarea{min-height:84px;resize:vertical}
       <label class="f">Star rating (1 to 5, optional)<input id="fRate" type="number" min="1" max="5" step="0.1" inputmode="decimal" placeholder="4.6"></label>
       <label class="f">Number of reviews (optional)<input id="fRcount" type="number" min="1" inputmode="numeric" placeholder="39"></label>
       <div>
-        <div class="sec">Customer reviews <span class="hint">- with photos the customer sent, up to 3 each</span></div>
+        <div class="sec">Customer reviews <span class="hint">- with customer and product photos the customer sent, up to 3 in total each</span></div>
         <div id="reviews"></div>
         <button type="button" class="btn ghost sm" id="addReview">＋ Add review</button>
         <input type="file" id="rfile" accept="image/*" multiple hidden>
@@ -764,7 +764,7 @@ function addReviewRow(r={}){
 }
 function reviewPhotos(d){
   $(".photos",d).innerHTML=d.photos.map((s,i)=>`<div class="ph"><img src="${esc(s)}" alt=""><button type="button" class="x" data-rx="${i}" title="Remove">✕</button></div>`).join("")
-   +(d.photos.length<MAXRPH?'<button type="button" class="add" data-r="add">＋<br>Customer photo</button>':"");
+   +(d.photos.length<MAXRPH?'<button type="button" class="add" data-r="add">＋<br>Customer photo</button><button type="button" class="add" data-r="add">＋<br>Product photo</button>':"");
 }
 $("#addReview").onclick=()=>addReviewRow();
 $("#reviews").addEventListener("click",e=>{

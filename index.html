@@ -3192,5 +3192,77 @@ document.addEventListener("click",function(e){
   set(onSearch());
 })();
 </script>
+<!-- Premium motion 2: skeleton hand-off (a shine passes and leaves the real menu behind). Delete this block to undo. -->
+<style id="skeleton">
+.sk-item{position:relative;pointer-events:none}
+.sk-item>*{opacity:0!important}
+.sk-item{color:transparent!important}
+.sk-item::before{content:"";position:absolute;inset:6px 4px;border-radius:999px;background:rgba(201,162,79,.28)}
+.rcats a.sk-item::before{inset:0;border-radius:18px;background:#ecdfc4}
+.sk-done{animation:skin .55s ease both}
+.sk-done>*{animation:skin .55s ease both}
+.sk-shine{position:fixed;z-index:35;pointer-events:none;width:140px;background:linear-gradient(100deg,transparent,rgba(255,236,190,.75),transparent)}
+.sk-load{background-image:linear-gradient(100deg,#f1e8d8 30%,#fffaf0 50%,#f1e8d8 70%)!important;background-size:250% 100%!important;animation:skmove 1.3s linear infinite!important}
+.pimg.sk-load img{opacity:0}
+.pimg img.sk-in{animation:skin .6s ease both}
+@keyframes skmove{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes skin{from{opacity:0}to{opacity:1}}
+</style>
+<script>
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var HOLD = 500;    // how long the skeleton stays (milliseconds)
+  var SWEEP = 900;   // how long the shine takes to cross the menu
+
+  /* 1. menu: skeleton first, then the shine reveals the real buttons */
+  var menus = [].slice.call(document.querySelectorAll("#nav, #rcats")).filter(function(m){ return m.offsetWidth; });
+  menus.forEach(function(m){ m.querySelectorAll("a").forEach(function(a){ a.classList.add("sk-item"); }); });
+  function reveal(a){
+    if(!a.classList.contains("sk-item")) return;
+    a.classList.remove("sk-item"); a.classList.add("sk-done");
+    setTimeout(function(){ a.classList.remove("sk-done"); }, 700);
+  }
+  function sweep(m){
+    var shine = document.createElement("div"), start = null;
+    shine.className = "sk-shine"; shine.setAttribute("aria-hidden","true");
+    document.body.appendChild(shine);
+    function step(t){
+      if(start === null) start = t;
+      var k = Math.min(1, (t - start) / SWEEP), box = m.getBoundingClientRect();
+      var x = box.left - 70 + (box.width + 140) * k;
+      shine.style.left = (x - 70) + "px"; shine.style.top = box.top + "px"; shine.style.height = box.height + "px";
+      m.querySelectorAll("a.sk-item").forEach(function(a){
+        var r = a.getBoundingClientRect();
+        if(r.left + r.width / 2 <= x || k === 1) reveal(a);
+      });
+      if(k < 1) requestAnimationFrame(step); else shine.remove();
+    }
+    requestAnimationFrame(step);
+  }
+  /* wait for the phone opening screens to finish, so the effect is seen */
+  var wait = window.sscFest ? 3900 : document.getElementById("intro") ? 2100 : 0;
+  setTimeout(function(){ menus.forEach(sweep); }, wait + HOLD);
+  /* safety: the menu can never stay hidden */
+  setTimeout(function(){ document.querySelectorAll(".sk-item").forEach(reveal); }, wait + HOLD + SWEEP + 1500);
+
+  /* 2. photos: shimmer in the frame until each picture has loaded */
+  var FRAMES = ".pimg, .mtile, .rcats a>span, .pshot>i, .showb, .gpics i";
+  function watch(img){
+    var f = img.parentElement;
+    if(!f || img.complete || !f.matches(FRAMES)) return;
+    f.classList.add("sk-load");
+    var done = function(){ f.classList.remove("sk-load"); img.classList.add("sk-in"); };
+    img.addEventListener("load", done, {once:true});
+    img.addEventListener("error", done, {once:true});
+  }
+  document.querySelectorAll("img").forEach(watch);
+  new MutationObserver(function(list){
+    list.forEach(function(m){ m.addedNodes.forEach(function(n){
+      if(n.nodeType !== 1) return;
+      if(n.tagName === "IMG") watch(n); else n.querySelectorAll("img").forEach(watch);
+    }); });
+  }).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
 </body>
 </html>

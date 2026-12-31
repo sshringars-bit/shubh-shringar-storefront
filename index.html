@@ -3744,5 +3744,24 @@ document.addEventListener("click",function(e){
   }).catch(function(){});
 })();
 </script>
+<!-- Header hides on scroll down, returns on scroll up. Delete this block to undo. -->
+<style>
+header{transition:transform .35s ease}
+header.hdr-hide{transform:translateY(-100%)}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style>
+<script>
+(function(){
+  var h=document.querySelector("header"), last=scrollY;
+  addEventListener("scroll",function(){
+    var y=Math.max(scrollY,0), d=y-last;
+    if(Math.abs(d)<8 && y>0) return;   // ignore tiny movements
+    last=y;
+    var typing=document.activeElement && document.activeElement.id==="q";
+    h.classList.toggle("hdr-hide", d>0 && !typing && y>h.offsetTop+h.offsetHeight);
+  },{passive:true});
+  h.addEventListener("focusin",function(){h.classList.remove("hdr-hide")});
+})();
+</script>
 </body>
 </html>

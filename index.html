@@ -3611,5 +3611,18 @@ document.addEventListener("click",function(e){
   setTimeout(function(){ if(b.classList.contains("on")) b.classList.add("pour"); },0);
 },true);
 </script>
+<style>
+/* checkout: keep the form inside the screen on phones and tablets */
+@media(max-width:820px){
+  .co{grid-template-columns:minmax(0,1fr)!important}
+  .co>.panel{min-width:0;position:static!important}
+  .co .f2{grid-template-columns:minmax(0,1fr)}
+  .co .fg,.co input,.co select,.co textarea{min-width:0;max-width:100%}
+}
+@media(max-width:640px){.co>.panel{padding:16px}}
+/* pincode and coupon rows: let the box shrink so the button stays on screen */
+.pin .r input,.coupon input{flex:1;min-width:0;width:100%}
+.pin .r .btn,.coupon .btn{flex:none}
+</style>
 </body>
 </html>

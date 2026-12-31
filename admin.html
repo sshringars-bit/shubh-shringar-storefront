@@ -84,7 +84,9 @@ label.f textarea{min-height:84px;resize:vertical}
 <div class="top">
   <h1>Product Manager<small>Private page - only you use this. Customers never see it.</small></h1>
   <button class="btn gold" id="addBtn">＋ Add product</button>
-  <button class="btn ghost" id="pubBtn">⬇ Download update package</button>
+  <button class="btn gold" id="pubBtn">🚀 Publish to website</button>
+  <button class="btn ghost" id="dlBtn">⬇ Download</button>
+  <button class="btn ghost" id="keyBtn">🔑 Publish key</button>
   <button class="btn ghost" id="bkBtn">💾 Backup</button>
 </div>
 
@@ -142,8 +144,8 @@ label.f textarea{min-height:84px;resize:vertical}
     <summary>How do my changes reach the store? (3 steps)</summary>
     <ol>
       <li>Add, edit or delete products, categories and collections here. Everything is saved on this device as a draft, and the store does not change yet.</li>
-      <li>Tap <b>Download update package</b>. You get one ZIP file. Unzip it.</li>
-      <li>Upload what is inside (the file <b>store-data.js</b> and the <b>images</b> folder) to the same place where your store's <b>index.html</b> is. Replace the old <b>store-data.js</b>. In a minute or two the store shows your changes.</li>
+      <li>Tap <b>Publish to website</b>. The first time, you are asked for your publish key.</li>
+      <li>Wait a few minutes, then refresh your store. If publishing fails, use <b>Download</b> and upload the files to GitHub yourself.</li>
     </ol>
   </details>
 
@@ -274,6 +276,13 @@ label.f textarea{min-height:84px;resize:vertical}
   </div>
 </div>
 
+<div class="ov" id="keyBox"><div class="modal" style="max-width:480px">
+    <div class="mh"><h2>Publish key</h2></div>
+    <div class="mb"><p style="margin:0">Paste your GitHub access token. It is saved only in this browser. Never share it, and do not save it on a shared computer.</p>
+      <label class="f">Token<input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label></div>
+    <div class="mf"><button type="button" class="btn danger left" id="keyDel">Remove key</button><button type="button" class="btn ghost" id="keyNo">Cancel</button><button type="button" class="btn" id="keyOk">Save key</button></div>
+  </div></div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -307,9 +316,23 @@ async function persist(){
   try{ if(stable(D)===liveStable) await idb.del("draft"); else await idb.set("draft",{base:LIVE,data:D}); }
   catch(e){idbOK=false;toast("Could not save the draft on this device. Download the package before closing this page.")}
 }
-let note="";
+let note="", busy=false;
+/* After publishing, the website shows the old data for a few minutes. Remember what was sent so it is not undone. */
+let oldVersions=[];
+const isOld=store=>oldVersions.includes(hash(stable(store)));
+async function rememberPublished(before,data){
+  oldVersions=oldVersions.concat(before.map(x=>hash(stable(x)))).slice(-20);
+  try{await idb.set("published",{old:oldVersions,data,at:Date.now()})}catch(e){}
+}
+async function usePublished(){
+  const p=await idb.get("published");
+  if(!p)return;
+  if(Date.now()-p.at>6*3600e3||stable(p.data)===liveStable){await idb.del("published");return}
+  if(p.old.includes(hash(liveStable))){oldVersions=p.old;LIVE=p.data;liveStable=stable(LIVE);D=clone(LIVE)}
+}
 async function loadDraft(){
   try{
+    await usePublished();
     const d=await idb.get("draft");
     if(!d)return;
     if(d.base&&typeof d.base==="object"){
@@ -357,13 +380,14 @@ function merge(base,mine,live){
   return res;
 }
 async function syncLive(){
+  if(busy)return;
   if(document.querySelector(".ov.show"))return;          // do not change things under an open form
   try{
     const r=await fetch("store-data.js?v="+Date.now(),{cache:"no-store"});
     if(!r.ok)return;
     const win={};new Function("window",await r.text())(win);
     const now=win.STORE;
-    if(!now||!Array.isArray(now.products)||stable(now)===liveStable||document.querySelector(".ov.show"))return;
+    if(!now||!Array.isArray(now.products)||isOld(now)||stable(now)===liveStable||document.querySelector(".ov.show"))return;
     D=merge(LIVE,D,now);LIVE=now;liveStable=stable(now);note="fresh";
     await persist();render();
   }catch(e){}   // offline, or opened as a file on the computer
@@ -390,13 +414,14 @@ function renderBanner(){
   const c=changes(), b=$("#banner");
   if(c.total){
     const parts=[];if(c.add)parts.push(c.add+" added");if(c.edit)parts.push(c.edit+" changed");if(c.del)parts.push(c.del+" deleted");c.groups.forEach(g=>parts.push(g+" updated"));
-    b.innerHTML=`<div class="banner"><span><b>Not published yet:</b> ${parts.join(", ")}. The store is not changed yet.</span><span class="acts"><button class="btn sm" id="bPub">Download update package</button><button class="btn ghost sm" id="bDiscard">Discard changes</button></span></div>`;
-    $("#bPub").onclick=exportPkg;$("#bDiscard").onclick=()=>confirmBox("Discard all changes?","Your draft will be thrown away and the list goes back to what is live in the store.","Discard",()=>{D=clone(LIVE);persist();render();toast("Draft discarded")});
+    b.innerHTML=`<div class="banner"><span><b>Not published yet:</b> ${parts.join(", ")}. The store is not changed yet.</span><span class="acts"><button class="btn sm" id="bPub">Publish to website</button><button class="btn ghost sm" id="bDiscard">Discard changes</button></span></div>`;
+    $("#bPub").onclick=publish;$("#bDiscard").onclick=()=>confirmBox("Discard all changes?","Your draft will be thrown away and the list goes back to what is live in the store.","Discard",()=>{D=clone(LIVE);persist();render();toast("Draft discarded")});
   }else{
     b.innerHTML=`<div class="banner ok"><span>${note==="fresh"?"The store was updated, so this page now shows the live products.":"No pending changes. This list is the same as your live store."}</span></div>`;
   }
-  $("#pubBtn").disabled=!c.total;
-  $("#pubBtn").textContent=c.total?`⬇ Download update package (${c.total})`:"⬇ Download update package";
+  $("#pubBtn").disabled=busy||!c.total;
+  $("#pubBtn").textContent=busy?"Publishing...":c.total?`🚀 Publish to website (${c.total})`:"🚀 Publish to website";
+  $("#dlBtn").disabled=!c.total;
 }
 function fillCatFilter(){
   const cur=$("#fcat").value;
@@ -937,7 +962,63 @@ async function exportPkg(){
     toast("ZIP tool could not load, so files were downloaded one by one. Put the photos in an images folder.");
   }
 }
-$("#pubBtn").onclick=exportPkg;
+$("#dlBtn").onclick=exportPkg;
+$("#pubBtn").onclick=publish;
+
+/* ---------- publish straight to GitHub ---------- */
+const REPO="sshringars-bit/shubh-shringar-storefront", BRANCH="main", KEY="ssc-publish-key";
+const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
+function askKey(){ $("#keyIn").value="";$("#keyBox").classList.add("show");$("#keyIn").focus(); }
+const closeKey=()=>{$("#keyIn").value="";$("#keyBox").classList.remove("show")};
+$("#keyBtn").onclick=askKey;
+$("#keyNo").onclick=closeKey;
+$("#keyDel").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}closeKey();toast("Publish key removed")};
+$("#keyOk").onclick=()=>{
+  const v=$("#keyIn").value.trim();if(!v){toast("Paste the token first");return}
+  try{localStorage.setItem(KEY,v)}catch(e){toast("This browser could not save the key");return}
+  closeKey();toast("Key saved. Now tap Publish to website.");
+};
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com/repos/"+REPO+path,{method:opt.method||"GET",cache:"no-store",
+    headers:{Authorization:"Bearer "+getKey(),Accept:opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json"},
+    body:opt.body?JSON.stringify(opt.body):undefined});
+  if(!r.ok){const e=new Error("GitHub "+r.status);e.status=r.status;throw e}
+  return opt.raw?r.text():r.json();
+}
+async function publish(){
+  if(busy)return;
+  if(!getKey()){askKey();return}
+  if(!changes().total){toast("Nothing to publish");return}
+  busy=true;renderBanner();
+  let msg="";
+  try{
+    const head=(await gh("/git/ref/heads/"+BRANCH)).object.sha;
+    const tree=(await gh("/git/commits/"+head)).tree.sha;
+    // start from what is on GitHub now, so nothing uploaded elsewhere is overwritten
+    const win={};new Function("window",await gh("/contents/store-data.js?ref="+head,{raw:true}))(win);
+    const sent=clone(D), ready=merge(LIVE,sent,win.STORE);
+    const {out,files}=packed(ready), text=fmt(out), entries=[{path:"store-data.js",mode:"100644",type:"blob",content:text}];
+    for(const [n,data] of files){
+      const blob=await gh("/git/blobs",{method:"POST",body:{content:data.split(",")[1],encoding:"base64"}});
+      entries.push({path:n,mode:"100644",type:"blob",sha:blob.sha});
+    }
+    const newTree=await gh("/git/trees",{method:"POST",body:{base_tree:tree,tree:entries}});
+    const commit=await gh("/git/commits",{method:"POST",body:{message:"Publish from admin page",tree:newTree.sha,parents:[head]}});
+    await gh("/git/refs/heads/"+BRANCH,{method:"PATCH",body:{sha:commit.sha}});
+    const done={};new Function("window",text)(done);
+    await rememberPublished([LIVE,win.STORE],done.STORE);
+    D=merge(sent,D,done.STORE);                       // keeps anything edited while publishing
+    LIVE=done.STORE;liveStable=stable(LIVE);note="";
+    await persist();
+    msg="Sent to GitHub. Your website updates in a few minutes.";
+  }catch(e){
+    msg=e.status===401?"The publish key is wrong or expired. Tap Publish key and paste a new one."
+      :e.status===403||e.status===404?"This key cannot write to the store. Check its repository and Contents permission."
+      :e.status===422||e.status===409?"GitHub changed while publishing. Please tap Publish again."
+      :"Publishing failed. Check your internet and try again. Your changes are still saved here.";
+  }
+  busy=false;render();alert(msg);
+}
 
 /* ---------- backup: everything on this page plus all its photos, in one ZIP ---------- */
 async function backup(){

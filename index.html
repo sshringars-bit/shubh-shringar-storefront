@@ -604,7 +604,7 @@ header .logo img{height:128px;max-width:200px}
 </style>
 <!-- Category showcase rows -->
 <style>
-.show{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,4fr);gap:14px}
+.showrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,4fr);gap:14px}
 .showb{position:relative;display:flex;align-items:flex-end;min-height:420px;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#7a2638,#2e0b14);color:#fff;border:1px solid #c6a15b;box-shadow:0 14px 30px rgba(58,15,26,.18)}
 .showb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s ease}
 .showb>i{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:110px;font-style:normal}
@@ -617,7 +617,7 @@ header .logo img{height:128px;max-width:200px}
 @media(hover:hover){.showb:hover>img{scale:1.05}}
 .showl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:900px){
- .show{grid-template-columns:minmax(0,1fr);gap:10px}
+ .showrow{grid-template-columns:minmax(0,1fr);gap:10px}
  .showb{min-height:0;aspect-ratio:4/5;max-height:460px;width:100%}
  .showl{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
  .showl>*{scroll-snap-align:start}
@@ -1750,7 +1750,7 @@ function showRows(){
     const src=c.img||(cover&&cover.imgs[0]);
     const rest=list.length>4?list.filter(p=>p!==cover):list;
     const text=(SHOW_TEXT.find(x=>x[0].test(c.name))||[0,"Handpicked, handmade designs for every occasion."])[1];
-    return `<section class="blk wrap"><div class="sh"><h2>${esc(c.name)}</h2><a href="#/c/${c.slug}">View all →</a></div><div class="show">
+    return `<section class="blk wrap"><div class="sh"><h2>${esc(c.name)}</h2><a href="#/c/${c.slug}">View all →</a></div><div class="showrow">
       <a class="showb" href="#/c/${c.slug}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<i>${c.icon}</i>`}<div><h3>${esc(c.name)}</h3><p>${text}</p><span>From ${money(Math.min(...l.map(p=>p.price)))} →</span></div></a>
       <div class="showl">${rest.slice(0,4).map(card).join("")}</div></div></section>`;
   }).join("");

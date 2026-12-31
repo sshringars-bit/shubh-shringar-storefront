@@ -2072,10 +2072,10 @@ function rewardInner(sub, add){
     : add ? `Add this and you're only <em>${money(goal === B ? g.left : goal - sub)}</em> away from ${name}`
     : `Add <em>${money(goal === B ? g.left : goal - sub)}</em> more to unlock ${name}`;
   const note = goal === B ? (add ? "With this item, you get Free Shipping" : "You unlocked Free Shipping") : "";
-  const seen = sub < A ? sub : Math.max(A, g.value), got = v => v === A ? sub >= A : !g.left;
-  const mark = (v, icon, label) => `<div class="rw-m ${got(v) ? "done" : goal === v ? "next" : ""}" style="left:${pos(v)}%"><i>${got(v) ? "✓" : icon}</i><b>${money(v)}</b><small>${label}</small></div>`;
-  return `<div class="rw-head"><span class="rw-ic">🎁</span><div>${add ? "<small>WITH THIS ITEM</small>" : ""}<strong>${title}</strong>${note ? `<p>${note}</p>` : ""}</div></div>
-    <div class="rw-track">${add ? `<span class="rw-tag" style="left:clamp(22px,${pos(seen)}%,calc(100% - 30px))">+${money(add)}</span>` : ""}<div class="rw-fill" style="width:${pos(seen)}%"></div>${mark(A, "🚚", "Free Ship")}${mark(B, "🎁", "Surprise Gift")}</div>`;
+  const f1 = Math.min(1, sub / A), f2 = sub < A ? 0 : Math.max(0, Math.min(1, (g.value - A) / (B - A)));
+  const step = (n, f, done, v, label) => `<div class="rw-s${done ? " done" : ""}"><div class="rw-bar"><span style="width:${f*100}%;animation-delay:${(n-1)*.8}s"></span></div><div class="rw-l"><i>${done ? "✓" : n}</i><div><b>${label}</b><small>${done ? "Unlocked" : "On orders of " + money(v)}</small></div></div></div>`;
+  return `<div class="rw-head"><span class="rw-ic">🎁</span><div>${add ? "<small>With this item</small>" : ""}<strong>${title}</strong>${note ? `<p>${note}</p>` : ""}</div></div>
+    <div class="rw-steps">${step(1, f1, sub >= A, A, "Free delivery")}${step(2, f2, !g.left, B, "Surprise gift")}</div>`;
 }
 const rewardBar = (sub, add) => `<div class="rw" data-base="${sub - add}">${rewardInner(sub, add)}</div>`;
 function updateReward(){ const el = $(".pdp .rw") || $("#app .rw"), q = $("#pqp"); if(el && q){ const add = q.dataset.price * pdpQty; el.innerHTML = rewardInner(+el.dataset.base + add, add); } }
@@ -3744,11 +3744,19 @@ document.addEventListener("click",function(e){
   }).catch(function(){});
 })();
 </script>
-<!-- Header hides on scroll down, returns on scroll up. Delete this block to undo. -->
+<!-- Logo row stays; menu (desktop) or search (phone) hides on scroll down. Delete this block to undo. -->
 <style>
 header{transition:transform .35s ease;position:sticky!important;top:0!important;z-index:30}
-header.hdr-hide{transform:translateY(-100%)}
-@media(max-width:760px){body{overflow-x:clip!important}}
+/* desktop: logo row stays, only the menu tucks away */
+header.hdr-hide{clip-path:inset(0 0 var(--hdr-cut,0px) 0)}
+header .cats{transition:opacity .25s,visibility .25s}
+header.hdr-hide .cats{opacity:0;visibility:hidden}
+@media(max-width:760px){
+  body{overflow-x:clip!important}
+  /* phones: logo row stays, only the search bar tucks away */
+  header .searchbox{transition:opacity .25s,visibility .25s}
+  header.hdr-hide .searchbox{opacity:0;visibility:hidden}
+}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style>
 <script>
@@ -3759,9 +3767,56 @@ header.hdr-hide{transform:translateY(-100%)}
     if(Math.abs(d)<8 && y>0) return;   // ignore tiny movements
     last=y;
     var typing=document.activeElement && document.activeElement.id==="q";
+    var l=h.querySelector(".logo");
+    h.style.setProperty("--hdr-cut",(matchMedia("(max-width:760px)").matches ? Math.max(0,h.offsetHeight-l.offsetTop-l.offsetHeight-4) : h.querySelector(".cats").offsetHeight)+"px");
     h.classList.toggle("hdr-hide", d>0 && !typing && y>h.offsetHeight+60);
   },{passive:true});
   h.addEventListener("focusin",function(){h.classList.remove("hdr-hide")});
+})();
+</script>
+<!-- Offer card and unlock pop-up. Delete this block to undo the styling and pop-up. -->
+<style>
+.rw,.lux .rw{background:linear-gradient(160deg,#fffdf8,#fbf1df);border:1px solid #d9bd80;border-radius:16px;padding:18px;color:#3a1520;box-shadow:0 8px 24px rgba(58,15,26,.07);overflow:hidden}
+.rw .rw-ic{background:#4a1420}
+.rw .rw-head>div{min-width:0}.rw .rw-head small{color:#8a6420;letter-spacing:0;font-size:12px}
+.rw .rw-head strong{line-height:1.4}.rw .rw-head em{color:#8a1e36}
+.rw-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.rw-bar{height:8px;border-radius:8px;background:#eadfc9;overflow:hidden}
+.rw-bar span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7a1e36,#c6a15b);animation:rwfill .8s ease-out both}
+@keyframes rwfill{from{width:0}}
+.rw-l{display:flex;gap:8px;align-items:center;margin-top:10px;min-width:0}
+.rw-l i{flex:none;font-style:normal;font-weight:700;width:28px;height:28px;border-radius:50%;border:1.5px solid #c6a15b;display:grid;place-items:center;background:#fff}
+.rw-s.done .rw-l i{background:#4a1420;border-color:#4a1420;color:#f4d999}
+.rw-l b{display:block;font-size:13px;line-height:1.3}.rw-l small{display:block;font-size:11.5px;color:#75645f}
+#upop{position:fixed;left:50%;top:14px;z-index:130;width:min(380px,calc(100% - 24px));box-sizing:border-box;transform:translate(-50%,-160%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),visibility .45s;display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(135deg,#4a1420,#6b1f31);border:1px solid #c6a15b;color:#fbeed0;box-shadow:0 16px 40px rgba(30,8,14,.4)}
+#upop.show{transform:translate(-50%,0);visibility:visible}
+#upop .ic{font-size:28px}#upop div{flex:1;min-width:0}#upop b{display:block;font-size:15px;color:#fff}#upop small{display:block;font-size:13px;margin-top:2px}
+#upop button{background:none;border:0;color:#fbeed0;font-size:22px;cursor:pointer;padding:4px 6px}
+@media(prefers-reduced-motion:reduce){#upop,.rw-bar span{transition:none;animation:none}}
+</style>
+<div id="upop" role="status" aria-live="polite"><span class="ic"></span><div><b></b><small></small></div><button type="button" aria-label="Close">×</button></div>
+<script>
+(function(){
+  var box=document.getElementById("upop"), timer;
+  function state(){
+    var sub=totals().sub, A=CONFIG.freeShipAbove, g=giftInfo(sub);
+    return {sub:sub, level: sub<A?0 : g.left?1:2, gap: sub<A?A-sub : g.left};
+  }
+  function show(ic,title,text){
+    box.querySelector(".ic").textContent=ic; box.querySelector("b").textContent=title; box.querySelector("small").textContent=text;
+    box.classList.add("show"); clearTimeout(timer); timer=setTimeout(function(){box.classList.remove("show")},4500);
+  }
+  box.querySelector("button").onclick=function(){box.classList.remove("show")};
+  var before=null, save=saveCart;
+  try{ before=state(); }catch(e){}
+  saveCart=function(){
+    save.apply(this,arguments);
+    var now=state(), old=before||{sub:0,level:0}; before=now;
+    if(now.sub<=old.sub){ box.classList.remove("show"); return; }
+    if(now.level===0) show("🚚","Add "+money(now.gap)+" for free delivery","You are on your way.");
+    else if(now.level===1) show("🎁","Add "+money(now.gap)+" for a free gift","Free delivery is unlocked.");
+    else if(old.level<2) show("🎉","Both rewards unlocked","Free delivery and a surprise handmade gift.");
+  };
 })();
 </script>
 </body>

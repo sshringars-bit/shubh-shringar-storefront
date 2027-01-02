@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+/* Photo load na ho to 3 baar dobara koshish (Publish ke turant baad aisa ho sakta hai) */
+addEventListener("error",function(e){
+  var i=e.target; if(!i||i.tagName!=="IMG")return;
+  var src=(i.getAttribute("src")||"").split("?")[0], n=+i.dataset.retry||0;
+  if(src.indexOf("images/")!==0||n>=3)return;
+  i.dataset.retry=n+1;
+  setTimeout(function(){ i.src=src+"?r="+Date.now(); },[1000,5000,15000][n]);
+},true);
+</script>
 <style id="no-flash">html{background:#0a0807}html.loading body{visibility:hidden}</style>
 <script>document.documentElement.classList.add('loading');setTimeout(function(){document.documentElement.classList.remove('loading')},4000);</script>
 <meta charset="utf-8">

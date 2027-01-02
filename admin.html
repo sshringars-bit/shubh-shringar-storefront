@@ -419,7 +419,7 @@ function renderBanner(){
   }else{
     b.innerHTML=`<div class="banner ok"><span>${note==="fresh"?"The store was updated, so this page now shows the live products.":"No pending changes. This list is the same as your live store."}</span></div>`;
   }
-  $("#pubBtn").disabled=busy||!c.total;
+  $("#pubBtn").disabled=busy;
   $("#pubBtn").textContent=busy?"Publishing...":c.total?`🚀 Publish to website (${c.total})`:"🚀 Publish to website";
   $("#dlBtn").disabled=!c.total;
 }
@@ -985,10 +985,59 @@ async function gh(path,opt={}){
   if(!r.ok){const e=new Error("GitHub "+r.status);e.status=r.status;throw e}
   return opt.raw?r.text():r.json();
 }
+/* ---------- har product ka apna page + sitemap (Google ke liye) ---------- */
+const SITE="https://shubhshringarcreations.in/";
+function productPage(p){
+  const url=SITE+"p/"+p.id+".html", img=p.imgs&&p.imgs[0]?new URL(p.imgs[0],SITE).href:"";
+  const desc=String(p.desc||p.name+" - handcrafted by Shubh Shringar Creations.").trim();
+  const short=desc.replace(/\s+/g," ").slice(0,155);
+  const ld={"@context":"https://schema.org","@type":"Product",name:p.name,description:desc,url,brand:{"@type":"Brand",name:"Shubh Shringar Creations"}};
+  if(img)ld.image=img;
+  if(p.price)ld.offers={"@type":"Offer",price:p.price,priceCurrency:"INR",url};
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.name)} | Shubh Shringar Creations</title>
+<meta name="description" content="${esc(short)}">
+<link rel="canonical" href="${url}">
+<link rel="icon" href="../favicon.png">
+<meta property="og:title" content="${esc(p.name)}">
+<meta property="og:description" content="${esc(short)}">
+${img?`<meta property="og:image" content="${esc(img)}">`:""}
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}<\/script>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:20px;background:#fdf8f4;color:#2b2024;text-align:center}img{max-width:100%;border-radius:12px}p{white-space:pre-line}a{color:#7b3a3f}.b{display:inline-block;background:#7b3a3f;color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none}</style>
+</head>
+<body>
+<p><a href="../">Shubh Shringar Creations</a></p>
+${img?`<img src="${esc(img)}" alt="${esc(p.name)}">`:""}
+<h1>${esc(p.name)}</h1>
+${p.price?`<h2>₹${esc(String(p.price))}</h2>`:""}
+<p>${esc(desc)}</p>
+<a class="b" href="../#/p/${p.id}">View &amp; buy</a>
+<p><a href="../#/all">See all products</a></p>
+</body>
+</html>
+`;
+}
+function sitemap(list){
+  const urls=["","privacy.html","returns.html",...list.map(p=>"p/"+p.id+".html")];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
+}
+async function seoEntries(list,head){
+  const file=(path,content)=>({path,mode:"100644",type:"blob",content});
+  const made=list.map(p=>file("p/"+p.id+".html",productPage(p)));
+  let old=[];
+  try{old=await gh("/contents/p?ref="+head)}catch(e){if(e.status!==404)throw e}
+  const keep=new Set(made.map(f=>f.path));
+  old.filter(f=>/^p\/\d+\.html$/.test(f.path)&&!keep.has(f.path)).forEach(f=>made.push({path:f.path,mode:"100644",type:"blob",sha:null}));
+  return [...made,file("sitemap.xml",sitemap(list))];
+}
 async function publish(){
   if(busy)return;
   if(!getKey()){askKey();return}
-  if(!changes().total){toast("Nothing to publish");return}
+  
   busy=true;renderBanner();
   let msg="";
   try{
@@ -1002,6 +1051,7 @@ async function publish(){
       const blob=await gh("/git/blobs",{method:"POST",body:{content:data.split(",")[1],encoding:"base64"}});
       entries.push({path:n,mode:"100644",type:"blob",sha:blob.sha});
     }
+    entries.push(...await seoEntries(out.products,head));
     const newTree=await gh("/git/trees",{method:"POST",body:{base_tree:tree,tree:entries}});
     const commit=await gh("/git/commits",{method:"POST",body:{message:"Publish from admin page",tree:newTree.sha,parents:[head]}});
     await gh("/git/refs/heads/"+BRANCH,{method:"PATCH",body:{sha:commit.sha}});

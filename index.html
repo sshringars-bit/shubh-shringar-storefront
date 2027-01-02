@@ -1420,6 +1420,48 @@ body #app .way,body #app .wcard{padding:24px}
 @media(min-width:641px){.wish{font-size:14px!important}}@media(max-width:640px){.wish{font-size:12px!important}}
 @media(max-width:640px){#app .hside .sban h3{font-size:22px!important}body .pbar>div:first-child,body .pbar>div:first-child *{font-size:12px!important}}
 </style>
+<!-- Layered glass effect. Delete this style block to undo -->
+<style id="glass">
+/* frosted header and menu */
+body header{background:rgba(255,250,240,.72)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 32px rgba(58,15,26,.16)}
+body header nav.cats{background:rgba(74,20,32,.88)!important}
+body header .navrow a:not(.on){background:transparent!important}
+/* product details float over the photo */
+body #app .card{box-shadow:0 2px 4px rgba(58,15,26,.06),0 16px 32px rgba(58,15,26,.12);transition:translate .3s,box-shadow .3s}
+body #app .card .pbody{position:relative;z-index:3;margin:-40px 8px 8px;border-radius:16px;background:rgba(255,253,249,.74);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(58,15,26,.16)}
+body #app .card .otag,body #app .card .pbars{bottom:48px}
+@media(hover:hover){body #app .card:hover{translate:0 -8px;box-shadow:0 4px 8px rgba(58,15,26,.08),0 24px 48px rgba(58,15,26,.22)}}
+/* room for card shadows in sliding rows */
+body #app .srow{padding:8px 8px 40px;margin:-8px -8px -32px;scroll-padding:0 8px}
+/* glass buttons on banners */
+body #app .slide .cta,body #app .sban span{background:rgba(255,248,231,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 24px rgba(0,0,0,.28);border-radius:999px}
+/* lifted boxes */
+body #app .hgrid .slide,body #app .hgrid .sban{box-shadow:0 16px 32px rgba(58,15,26,.22)}
+body #app>.terms,body #app .gset,body #app .way,body #app .wcard{box-shadow:0 2px 4px rgba(58,15,26,.05),0 16px 32px rgba(58,15,26,.11);border-color:rgba(255,255,255,.9)}
+@media(max-width:640px){
+ body #app .card .pbody{margin:-32px 4px 4px}
+ body #app .card .otag,body #app .card .pbars{bottom:40px}
+}
+</style>
+<!-- Ambient light. Delete this style block to undo -->
+<style id="ambient">
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+ background:radial-gradient(40% 35% at 8% 12%,rgba(255,196,92,.38),transparent 70%),
+  radial-gradient(38% 40% at 94% 35%,rgba(214,98,122,.22),transparent 70%),
+  radial-gradient(45% 38% at 20% 85%,rgba(255,176,80,.28),transparent 70%),
+  radial-gradient(35% 32% at 82% 92%,rgba(201,154,74,.30),transparent 70%);
+ animation:ambdrift 18s ease-in-out infinite alternate}
+@keyframes ambdrift{to{transform:translate3d(3%,-3%,0) scale(1.08)}}
+/* warm glow around the showpieces */
+body #app .hgrid .slide{box-shadow:0 0 0 1px rgba(233,196,120,.65),0 0 48px rgba(224,160,64,.45),0 24px 48px rgba(58,15,26,.22)}
+body #app .hgrid .sban{box-shadow:0 0 32px rgba(224,160,64,.34),0 16px 32px rgba(58,15,26,.18)}
+body #app .topcat{box-shadow:0 0 64px rgba(224,160,64,.45),0 24px 48px rgba(58,15,26,.25)}
+body header{box-shadow:0 8px 40px rgba(201,140,50,.24)}
+body #app .card{box-shadow:0 2px 4px rgba(58,15,26,.06),0 16px 32px rgba(150,92,30,.18)}
+@media(hover:hover){body #app .card:hover{box-shadow:0 0 0 1px rgba(233,196,120,.9),0 0 40px rgba(224,160,64,.5),0 24px 48px rgba(58,15,26,.18)}}
+@media(max-width:640px){body #app .hgrid .slide{box-shadow:0 0 24px rgba(224,160,64,.45),0 16px 32px rgba(58,15,26,.2)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->

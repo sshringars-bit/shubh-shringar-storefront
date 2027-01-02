@@ -4542,8 +4542,23 @@ html body header .logo .spinlogo{filter:drop-shadow(0 2px 2px #000c) drop-shadow
   addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
   addEventListener('hashchange',function(){ close(); setTimeout(check,300); });
   new MutationObserver(function(){ requestAnimationFrame(check); }).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
-  addEventListener('load',check); check();
+  document.addEventListener('load',check,true); addEventListener('load',check); check();
 })();
 </script>
+<style id="lowkey-pdp">
+/* Product page ke safed hisse */
+html body .pdp .zhint,html body .zhint{background:#17110fe6!important;color:#f0d6a0!important;border:1px solid #4a3822}
+html body .pdp .pbox .save{background:#14241a!important;border-color:#2f5a3c!important;color:#8fe0a8!important}
+html body .pdp .pbox .save *{color:inherit!important}
+html body #app :has(>.rw-head),html body :has(>.rw-head){background:#1c1511!important;border-color:#6b5330!important;color:#f1e6d6!important}
+html body .rw-head :is(strong,p){color:#f8efe0!important}
+html body .rw-head small{color:#e3c281!important}
+html body .rw-head strong b,html body .rw-head strong span{color:#f0c66a!important}
+html body :has(>.rw-head) [class^="rw-"]:not(.rw-ic,.rw-l,.rw-l *) :is(b,strong){color:#f8efe0!important}
+html body :has(>.rw-head) [class^="rw-"]:not(.rw-ic) small{color:#bfae9c!important}
+html body .rw{background:#1c1511!important;border-color:#6b5330!important;color:#f1e6d6!important}
+html body .rw .rw-steps :is(b,strong){color:#f8efe0!important}
+html body .rw .rw-steps :is(small,p){color:#bfae9c!important}
+</style>
 </body>
 </html>

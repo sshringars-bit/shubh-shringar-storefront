@@ -2691,11 +2691,20 @@ function reviewButtons(el, r){
   if(!o) return;
   el.insertAdjacentHTML("beforeend", o.items.filter(i => byId(i.id)).map(i => `<p><button type="button" class="btn ghost" data-review="${esc(i.id)}">★ Write a review: ${esc(i.name)}</button></p>`).join(""));
 }
+// Cancel option: sirf tab tak jab tak order ship nahi hua
+function cancelOption(el, r){
+  const st = String(r.status || "New").trim().toLowerCase();
+  const ship = STAGES.findIndex(x => /ship|dispatch|out for/i.test(x));
+  const at = st === "new" ? 0 : STAGES.findIndex(x => x.toLowerCase() === st);
+  if(st === "cancelled" || at < 0 || ship < 0 || at >= ship) return;
+  const msg = "Hello, please cancel my order " + el.dataset.no + ". I know cancellation is possible only before it is shipped.";
+  el.insertAdjacentHTML("beforeend", `<p style="margin-top:10px">You can cancel this order until it is shipped.</p><p><a class="btn ghost" target="_blank" rel="noopener" href="${esc(waLink(msg))}">Cancel order on WhatsApp</a></p>`);
+}
 function loadTracking(){
   $$(".trk").forEach(el => {
     const none = () => { el.innerHTML = `<p>Status is not available yet. Please ask us on WhatsApp.</p><p class="bill" style="color:#75645f">📄 Your invoice will be available to download after delivery.</p>`; orderActions(el); };
     fetch(`${CONFIG.ordersUrl}?no=${encodeURIComponent(el.dataset.no)}&phone=${encodeURIComponent(el.dataset.phone)}`)
-      .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r, el.dataset.no); orderActions(el); if(!r.error) reviewButtons(el, r); }).catch(none);
+      .then(r => r.json()).then(r => { if(r.error) none(); else el.innerHTML = trkHtml(r, el.dataset.no); orderActions(el); if(!r.error) reviewButtons(el, r); if(!r.error) cancelOption(el, r); }).catch(none);
   });
 }
 function accountView(){
@@ -2780,6 +2789,7 @@ function checkoutView(){
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
       <button class="btn wa block" type="submit" style="margin-top:14px">Place order</button>
+      <p style="font-size:13px;text-align:center;margin-top:8px">You can cancel your order any time before it is shipped. <a href="returns.html" style="text-decoration:underline">Return &amp; cancellation policy</a></p>
       <p class="note">🚚 Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.<br>↩️ Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>
       <p class="note">Your order is sent to us on WhatsApp. We will confirm availability and delivery time there.</p>
     </div></form></div>`;
@@ -2937,7 +2947,7 @@ function buildChrome(){
       <p style="margin-top:6px">📞 Talk to us<br><a href="tel:+${CONFIG.whatsapp.replace(/\D/g,"")}" style="display:inline;font-weight:700">${esc(CONFIG.phoneDisplay)}</a></p>
       ${CONFIG.email?`<p style="margin-top:6px">✉️ <a href="mailto:${esc(CONFIG.email)}" style="display:inline">${esc(CONFIG.email)}</a></p>`:""}
       <div class="fsoc"><a target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store)}">WhatsApp</a>${soc}</div></div>
-    <div><h4>Help</h4><a href="#/page/policies">Store Policies</a><a href="#/track">Track your Order</a><a target="_blank" rel="noopener" href="${waLink("Hello, I want to request a return for order no: ")}">Request Return</a><a href="#/page/returns">Return Policy</a><a href="#/page/shipping">Shipping &amp; Delivery</a><a href="privacy.html">Privacy Policy</a><a href="#/page/terms">Terms &amp; Conditions</a></div>
+    <div><h4>Help</h4><a href="#/page/policies">Store Policies</a><a href="#/track">Track your Order</a><a target="_blank" rel="noopener" href="${waLink("Hello, I want to request a return for order no: ")}">Request Return</a><a href="#/page/returns">Return Policy</a><a href="#/page/shipping">Shipping &amp; Delivery</a><a href="privacy.html">Privacy Policy</a> <a href="returns.html">Return &amp; Refund Policy</a><a href="#/page/terms">Terms &amp; Conditions</a></div>
     <div><h4>Top Categories</h4>${CATEGORIES.map(c=>`<a href="#/c/${c.slug}">${esc(c.name)}</a>`).join("")}</div>
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;

@@ -293,7 +293,6 @@ footer{background:var(--brand-dark);color:#f1e3e5;margin-top:50px;padding:38px 0
 }
 @media(max-width:640px){
   .hrow{grid-template-columns:1fr auto;grid-template-areas:"logo acts" "search search";gap:8px 10px;padding:6px 12px}
-  .logo img{height:78px}
   .ibtn .lbl{display:none}
   .searchbox{max-width:none}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -1060,6 +1059,34 @@ body #bnav>.on,body #bnav.gl>.gpill{border-radius:var(--pill-r)}
 #bnav.gl>.on{background:transparent}
 body #bnav.gl>.gpill{background:linear-gradient(135deg,#f6e3b4,#c99a4a);box-shadow:0 3px 10px rgba(201,154,74,.4);z-index:0}
 #bnav b{background:#fff;color:#4a1420;border:1.5px solid #c99a4a}
+</style>
+<!-- Step 1: visual hierarchy. Delete this style block to undo -->
+<style id="hierarchy">
+/* 1. first screen: on computers the menu already lists every category, so hide the repeat circles */
+@media(min-width:641px){
+ .rcats{display:none!important}
+ .navrow{padding-top:6px;padding-bottom:6px}
+ .navrow a{padding:6px 11px;font-size:13.5px}
+ .navrow .sep.row{margin:3px 24px}
+ .navrow .sep.row~a{font-size:12.5px;font-weight:500;opacity:.8}
+}
+/* 2. main banner leads, side banners support */
+@media(min-width:761px){.hside .sban h3{font-size:clamp(18px,1.6vw,22px)}}
+/* 3. clear start for every section */
+section.blk{margin:64px auto}
+#app section.blk:not(.topcat) .sh h2{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-.015em}
+#app section.blk:not(.topcat) .sh h2::after{content:"";display:block;width:44px;height:3px;margin-top:8px;border-radius:3px;background:#c6a15b}
+#app section.blk:not(.topcat) .sh a{border:0;border-radius:0;padding:4px 0;border-bottom:1px solid #c6a15b}
+/* 4. product card: photo, then name and price, then button */
+#app .card .pcat{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+#app .card .pname{font-weight:500}
+#app .card .price{font-size:20px;font-weight:700}
+#app .card .btn:not([disabled]){background:transparent;color:#641f2e;border:1px solid #8a4a55}
+#app .card .btn:not([disabled]):hover{background:#641f2e;color:#fff}
+@media(max-width:640px){
+ section.blk{margin:40px auto}
+ #app .card .price{font-size:17px}
+}
 </style>
 </head>
 <body>

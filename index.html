@@ -4435,5 +4435,42 @@ html body .slide p{color:#f1e6d6;text-shadow:0 3px 10px #000}
 html body .sh h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-size:clamp(26px,3.6vw,36px);text-shadow:0 4px 12px #000a}
 @media(max-width:600px){html body .slide{min-height:340px}html body .slide::after{top:14px}}
 </style>
+<style id="scroll-cam-css">
+/* STEP 3: scroll camera. Hatane ke liye yeh style aur neeche wala script delete karein */
+html body .pimg img{scale:var(--cam,1);filter:brightness(var(--lit,1));transition:scale .25s ease-out,filter .25s ease-out;transform-origin:50% 45%}
+</style>
+<script id="scroll-cam">
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var waiting=false;
+  function move(){
+    waiting=false;
+    var h=window.innerHeight;
+    document.querySelectorAll('.pimg').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(!r.height || r.bottom<0 || r.top>h) return;
+      // 0 = screen ke kinare, 1 = screen ke beech
+      var near=Math.max(0,1-Math.abs(r.top+r.height/2-h/2)/(h*0.6));
+      near=near*near*(3-2*near);
+      el.style.setProperty('--cam',(1+near*0.16).toFixed(3));
+      el.style.setProperty('--lit',(0.72+near*0.33).toFixed(3));
+    });
+  }
+  function ask(){ if(!waiting){ waiting=true; requestAnimationFrame(move); } }
+  addEventListener('scroll',ask,{passive:true,capture:true});
+  addEventListener('resize',ask);
+  new MutationObserver(ask).observe(document.body,{childList:true,subtree:true});
+  ask();
+})();
+</script>
+<style id="lowkey-cards">
+/* Card details: safed panel ki jagah dark glass */
+html body #app .card .pbody{background:rgba(23,17,15,.94)!important;border-color:#4a3822!important;box-shadow:0 8px 24px #0009}
+html body #app .card .pbody .pname,html body #app .card .pbody .pname *{color:#f8efe0!important}
+html body #app .card .pbody :is(.pcat,.rate span,.rate small,s,del){color:#bfae9c!important}
+html body #app .card .pbody .azl{background:#241b14!important;border:1px solid #4a3822;color:#f0d6a0!important}
+html body #app .card .pbody .azl *{color:inherit!important}
+html body #app .card .pbody .btn:not([disabled]){background:linear-gradient(180deg,#e3c281,#b8914b)!important;border-color:#e3c281!important;color:#1c1108!important}
+</style>
 </body>
 </html>

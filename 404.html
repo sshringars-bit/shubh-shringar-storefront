@@ -4,8 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page moved | Shubh Shringar Creations</title>
-<meta http-equiv="refresh" content="2; url=https://shubhshringarcreations.in/">
+<noscript><meta http-equiv="refresh" content="2; url=https://shubhshringarcreations.in/"></noscript>
 <style>body{font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;background:#fdf8f4;color:#2b2024}a{color:#7b3a3f;font-weight:700}</style>
+<script>
+/* purani website ke links ko nayi site ke sahi page par bhejta hai */
+(function(){
+  var p; try{p=decodeURIComponent(location.pathname)}catch(e){p=location.pathname}
+  p=p.toLowerCase().replace(/\s+/g,' ').replace(/\/$/,'');
+  var map=[
+    [/termsandconditions/,'#/page/terms'],[/cancellation|refund|return/,'#/page/returns'],
+    [/privacy/,'privacy.html'],[/shipping/,'#/page/shipping'],
+    [/brooch/,'#/c/brooch'],[/wedding collection/,'#/col/wedding-c'],[/wedding articles/,'#/c/wedding'],
+    [/(home|wall) decor/,'#/c/home'],[/toran/,'#/c/toran'],[/pooja/,'#/c/pooja'],[/bangles/,'#/c/bangles'],
+    [/laddu/,'#/c/laddu-gopal-dress'],[/mata rani/,'#/c/mata-rani-dress'],[/kahna/,'#/col/kahnaji'],
+    [/art and craft/,'#/col/art'],[/diy/,'#/col/diy-store'],[/rakhi/,'#/c/handmade-rakhi'],
+    [/all-products|best-sellers|\/product\/|\/category\/|\/collection\//,'#/all']
+  ];
+  var to='';
+  for(var i=0;i<map.length;i++){ if(map[i][0].test(p)){to=map[i][1];break;} }
+  location.replace('https://shubhshringarcreations.in/'+to);
+})();
+</script>
 </head>
 <body>
 <h2>We have a new store!</h2>

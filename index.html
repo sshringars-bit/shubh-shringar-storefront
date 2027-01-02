@@ -1808,7 +1808,7 @@ const PAGES = {
     <p><a class="btn wa" target="_blank" rel="noopener" href="__WALINK__">💬 Chat on WhatsApp</a></p>` },
   policies: { title: "Store Policies", html: `
     <p>Please read our policies before placing an order.</p>
-    <ul><li><a href="#/page/shipping" style="color:var(--brand)">Shipping &amp; Delivery</a></li><li><a href="#/page/returns" style="color:var(--brand)">Return &amp; Replacement Policy</a></li><li><a href="#/page/privacy" style="color:var(--brand)">Privacy Policy</a></li><li><a href="#/page/terms" style="color:var(--brand)">Terms &amp; Conditions</a></li><li><a href="#/page/cookies" style="color:var(--brand)">Cookie Policy</a></li></ul>` },
+    <ul><li><a href="#/page/shipping" style="color:var(--brand)">Shipping &amp; Delivery</a></li><li><a href="#/page/returns" style="color:var(--brand)">Return &amp; Replacement Policy</a></li><li><a href="privacy.html" style="color:var(--brand)">Privacy Policy</a></li><li><a href="#/page/terms" style="color:var(--brand)">Terms &amp; Conditions</a></li><li><a href="#/page/cookies" style="color:var(--brand)">Cookie Policy</a></li></ul>` },
   shipping: { title: "Shipping & Delivery", html: `
     <p>We deliver across India. Orders are usually delivered in <b>__DAYS__</b> after confirmation.</p>
     <p>Shipping is <b>free on orders of __FREE__ and above</b>. For smaller orders a flat shipping fee of __FEE__ applies.</p>
@@ -4589,6 +4589,19 @@ html body :has(>.rw-head) [class^="rw-"]:not(.rw-ic) small{color:#bfae9c!importa
 html body .rw{background:#1c1511!important;border-color:#6b5330!important;color:#f1e6d6!important}
 html body .rw .rw-steps :is(b,strong){color:#f8efe0!important}
 html body .rw .rw-steps :is(small,p){color:#bfae9c!important}
+</style>
+<style id="pdp-buttons">
+html body .pdp .vbadge{background:linear-gradient(135deg,#0f3d27,#1c6b45)!important;border:1px solid #6fd39c!important;color:#eafff2!important}
+html body .pdp .vbadge i{background:#eafff2!important;color:#0f5132!important}
+/* premium animated WhatsApp button */
+html body #app .pdp a.btn.wa:is(.block,.full){position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:8px;padding:17px 18px;border:1.5px solid #e3c281!important;border-radius:999px!important;background:linear-gradient(110deg,#064e3b,#0f9f57 50%,#064e3b)!important;background-size:220% 100%!important;color:#fff!important;font-weight:700;letter-spacing:.3px;animation:waflow 5s ease-in-out infinite,waglow 2.2s ease-in-out infinite}
+html body #app .pdp a.btn.wa:is(.block,.full)::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:skewX(-20deg);animation:washine 2.8s ease-in-out infinite;pointer-events:none}
+html body #app .pdp a.btn.wa:is(.block,.full):active{transform:scale(.97)}
+@keyframes waflow{50%{background-position:100% 0}}
+@keyframes waglow{0%,100%{box-shadow:0 6px 18px #0008,0 0 0 0 #25d36666}50%{box-shadow:0 8px 24px #0009,0 0 0 8px #25d36600}}
+@keyframes washine{0%{left:-45%}60%,100%{left:125%}}
+@media(prefers-reduced-motion:reduce){html body #app .pdp a.btn.wa:is(.block,.full),html body #app .pdp a.btn.wa:is(.block,.full)::after{animation:none}}
+@media(max-width:820px){html body #xbtn{bottom:calc(185px + env(safe-area-inset-bottom,0px))}}
 </style>
 </body>
 </html>

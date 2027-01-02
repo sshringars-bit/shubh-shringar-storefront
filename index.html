@@ -1462,15 +1462,6 @@ body #app .card{box-shadow:0 2px 4px rgba(58,15,26,.06),0 16px 32px rgba(150,92,
 @media(max-width:640px){body #app .hgrid .slide{box-shadow:0 0 24px rgba(224,160,64,.45),0 16px 32px rgba(58,15,26,.2)}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 </style>
-<!-- Full bleed main banner (computer only). Delete this style block to undo -->
-<style id="fullbleed">
-@media(min-width:641px){
-body #app>.hgrid{max-width:none!important;width:100%!important;align-self:stretch;margin:0!important;padding:0!important;grid-template-columns:minmax(0,1fr)!important;gap:16px}
-body #app .hgrid .hmain{min-width:0}
-body #app .hgrid .slide{border-radius:0!important;height:40vw;min-height:440px;max-height:640px;padding-left:max(72px,calc((100% - 1208px)/2 + 64px));padding-right:72px;box-shadow:0 24px 48px rgba(58,15,26,.22)}
-body #app .hgrid .hside{width:calc(100% - 32px);max-width:1208px;margin:0 auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-}
-</style>
 </head>
 <body>
 <!-- FESTIVAL WELCOME SCREEN (phones only) -->

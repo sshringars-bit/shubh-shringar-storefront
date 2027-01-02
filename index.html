@@ -1808,18 +1808,19 @@ const PAGES = {
     <p><a class="btn wa" target="_blank" rel="noopener" href="__WALINK__">💬 Chat on WhatsApp</a></p>` },
   policies: { title: "Store Policies", html: `
     <p>Please read our policies before placing an order.</p>
-    <ul><li><a href="#/page/shipping" style="color:var(--brand)">Shipping &amp; Delivery</a></li><li><a href="#/page/returns" style="color:var(--brand)">Return &amp; Replacement Policy</a></li><li><a href="#/page/privacy" style="color:var(--brand)">Privacy Policy</a></li><li><a href="#/page/terms" style="color:var(--brand)">Terms &amp; Conditions</a></li></ul>` },
+    <ul><li><a href="#/page/shipping" style="color:var(--brand)">Shipping &amp; Delivery</a></li><li><a href="#/page/returns" style="color:var(--brand)">Return &amp; Replacement Policy</a></li><li><a href="#/page/privacy" style="color:var(--brand)">Privacy Policy</a></li><li><a href="#/page/terms" style="color:var(--brand)">Terms &amp; Conditions</a></li><li><a href="#/page/cookies" style="color:var(--brand)">Cookie Policy</a></li></ul>` },
   shipping: { title: "Shipping & Delivery", html: `
     <p>We deliver across India. Orders are usually delivered in <b>__DAYS__</b> after confirmation.</p>
     <p>Shipping is <b>free on orders of __FREE__ and above</b>. For smaller orders a flat shipping fee of __FEE__ applies.</p>
     <p>After you place an order we confirm the details, availability and delivery time with you on WhatsApp. You will receive tracking details once your order is shipped.</p>
     <h3>Free surprise handmade gift</h3>
     <p>Orders with a product total of __GIFT__ or more, counted after discounts and excluding shipping, receive one surprise handmade gift. The design may vary and it cannot be exchanged for cash. If a cancellation or return brings your order below __GIFT__, we may ask for the gift to be returned.</p>` },
-  returns: { title: "Return & Replacement Policy", html: `
-    <p>We want you to be happy with your purchase. If your item arrives damaged, defective or different from what you ordered, message us on WhatsApp within <b>__RET__ days</b> of delivery with photos or an unboxing video, and we will arrange a replacement or refund.</p>
-    <h3>Not eligible</h3>
-    <ul><li>Customised or made-to-order items</li><li>Items used, washed or damaged after delivery</li><li>Minor colour or size variation that is natural in handmade products</li></ul>
-    <p>To raise a request, tap <b>Request Return</b> in the footer or message us on WhatsApp with your order number.</p>` },
+  returns: { title: "Return & Refund Policy", html: `
+    <p>We accept returns if your item arrives broken or damaged, or is wrong or not as described. We offer return and refund only, not replacement.</p>
+    <p>Request within <b>__RET__ days</b> of delivery on WhatsApp or email, with your order number, photos and an opening video. Start the video before opening the sealed parcel and do not stop it.</p>
+    <p>For these items you pay no return charge and get a full refund, including delivery. For any other return that we agree to, the delivery fee is not refunded.</p>
+    <p>Approved refunds are made within 7 working days. You can cancel an order any time before it is shipped.</p>
+` },
   privacy: { title: "Privacy Policy", html: `
     <p>We respect your privacy. This page explains what we collect on this website and why.</p>
     <h3>What we collect</h3>
@@ -1835,9 +1836,28 @@ const PAGES = {
     <p>We do not sell your information. We share it only with services that help us run the store, such as Google and WhatsApp, with delivery partners who need your address, and where the law requires it.</p>
     <h3>Your choices</h3>
     <p>To see, correct or delete your details, or to stop offer messages, message us on WhatsApp or email us. We may need to keep billing records as required by law.</p>` },
+  cookies: { title: "Cookie Policy", html: `
+    <p>Cookies and browser storage are small pieces of data saved on your device.</p>
+    <h3>What we use</h3>
+    <ul><li><b>Needed for the store:</b> your cart, wishlist, sign-in, recent orders and delivery details are saved in your browser.</li><li><b>Analytics:</b> Google Analytics uses cookies to show us which pages and products are viewed and ordered.</li><li><b>Other services:</b> Google Sign-in and Razorpay may set their own cookies when you use them.</li></ul>
+    <h3>Your choice</h3>
+    <p>You can block or delete cookies and site data in your browser settings. Your cart or sign-in may then stop working properly.</p>
+` },
   terms: { title: "Terms & Conditions", html: `
-    <p>By ordering from this website you agree to these terms.</p>
-    <ul><li>Prices are in Indian Rupees (INR) and may change without notice.</li><li>An order is confirmed only after we confirm it with you on WhatsApp.</li><li>Product photos are for reference. As our products are handmade, slight variations in colour, size and finish are normal.</li><li>We may cancel an order if an item is unavailable and will refund any amount paid.</li></ul>` }
+    <p>By using this website or placing an order, you agree to these terms.</p>
+    <h3>Orders and prices</h3>
+    <ul><li>Prices are in Indian Rupees (INR) and may change before you order.</li><li>An order is confirmed only after we confirm it with you on WhatsApp.</li><li>If an item is unavailable or a price is clearly wrong, we may cancel the order and refund any amount paid.</li></ul>
+    <h3>Products</h3>
+    <p>Product photos are for reference. Our products are handmade, so slight variations in colour, size and finish are normal.</p>
+    <h3>Payment, cancellation and returns</h3>
+    <p>Online payments are handled by Razorpay. You can cancel before your order is shipped. Returns follow our <a href="#/page/returns">Return and Refund Policy</a>.</p>
+    <h3>Your account and content</h3>
+    <p>Give correct details and keep your password private. Reviews must be honest and lawful; we may remove abusive or fake ones. Our logo, photos and text may not be copied without permission.</p>
+    <h3>Liability and law</h3>
+    <p>As far as the law allows, our liability for an order is limited to the amount you paid for it. This does not reduce your rights as a consumer. These terms follow Indian law, and courts in Delhi have jurisdiction, subject to your rights under consumer law.</p>
+    <h3>Complaints</h3>
+    <p>Grievance Officer: Sandeep Kumar, support@shubhshringarcreations.in, +91 96256 45719. We acknowledge complaints within 48 hours and resolve them within one month.</p>
+` }
 };
 // Colours for banners (same list as in admin.html)
 const BANNER_GRADS = ["linear-gradient(120deg,#552528,#7b3a3f 55%,#b8863b)","linear-gradient(120deg,#6b4a14,#a1702a 55%,#d3a24c)","linear-gradient(120deg,#1f4556,#2f5d73 55%,#3d8a8f)","linear-gradient(135deg,#8a3b12,#d98a3d)","linear-gradient(135deg,#43295f,#8b68b5)","linear-gradient(135deg,#2f5233,#7a9e58)","linear-gradient(135deg,#8e2f5a,#d9779b)"];
@@ -2789,7 +2809,7 @@ function checkoutView(){
       ${t.cNote?`<div style="color:#c0262d;font-size:13px;margin-bottom:8px">${esc(t.cNote)}</div>`:""}
       ${sumHtml(t)}
       <button class="btn wa block" type="submit" style="margin-top:14px">Place order</button>
-      <p style="font-size:13px;text-align:center;margin-top:8px">You can cancel your order any time before it is shipped. <a href="returns.html" style="text-decoration:underline">Return &amp; cancellation policy</a></p>
+      <p style="font-size:13px;text-align:center;margin-top:8px">You can cancel your order any time before it is shipped. <a href="#/page/returns" style="text-decoration:underline">Return &amp; cancellation policy</a></p>
       <p class="note">🚚 Delivery in ${esc(CONFIG.deliveryDays)} after confirmation. Free shipping on ${money(CONFIG.freeShipAbove)} and above, otherwise ${money(CONFIG.shippingFee)}.<br>↩️ Damaged, defective or wrong item? Message us within ${CONFIG.returnDays} days of delivery with photos. <a href="#/page/returns" style="text-decoration:underline">Return policy</a></p>
       <p class="note">Your order is sent to us on WhatsApp. We will confirm availability and delivery time there.</p>
     </div></form></div>`;
@@ -2947,7 +2967,7 @@ function buildChrome(){
       <p style="margin-top:6px">📞 Talk to us<br><a href="tel:+${CONFIG.whatsapp.replace(/\D/g,"")}" style="display:inline;font-weight:700">${esc(CONFIG.phoneDisplay)}</a></p>
       ${CONFIG.email?`<p style="margin-top:6px">✉️ <a href="mailto:${esc(CONFIG.email)}" style="display:inline">${esc(CONFIG.email)}</a></p>`:""}
       <div class="fsoc"><a target="_blank" rel="noopener" href="${waLink("Hello "+CONFIG.store)}">WhatsApp</a>${soc}</div></div>
-    <div><h4>Help</h4><a href="#/page/policies">Store Policies</a><a href="#/track">Track your Order</a><a target="_blank" rel="noopener" href="${waLink("Hello, I want to request a return for order no: ")}">Request Return</a><a href="#/page/returns">Return Policy</a><a href="#/page/shipping">Shipping &amp; Delivery</a><a href="privacy.html">Privacy Policy</a> <a href="returns.html">Return &amp; Refund Policy</a><a href="#/page/terms">Terms &amp; Conditions</a></div>
+    <div><h4>Help</h4><a href="#/page/policies">Store Policies</a><a href="#/track">Track your Order</a><a target="_blank" rel="noopener" href="${waLink("Hello, I want to request a return for order no: ")}">Request Return</a><a href="#/page/returns">Return Policy</a><a href="#/page/terms">Terms &amp; Conditions</a><a href="#/page/cookies">Cookie Policy</a><a href="#/page/shipping">Shipping &amp; Delivery</a><a href="privacy.html">Privacy Policy</a><a href="#/page/terms">Terms &amp; Conditions</a></div>
     <div><h4>Top Categories</h4>${CATEGORIES.map(c=>`<a href="#/c/${c.slug}">${esc(c.name)}</a>`).join("")}</div>
     <div><h4>Collections</h4>${COLLECTIONS.map(c=>`<a href="#/col/${c.slug}">${esc(c.name)}</a>`).join("")}<h4 style="margin-top:16px">Company</h4><a href="#/page/about">About Us</a><a href="#/page/contact">Contact Us</a></div>`;
   $("#copy").textContent = `© ${new Date().getFullYear()} ${CONFIG.store}. All rights reserved.`;
